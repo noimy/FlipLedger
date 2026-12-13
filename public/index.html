@@ -504,6 +504,111 @@
   .inv-card-cost{font-size:10px;color:var(--text3);}
   .inv-card-actions{display:flex;gap:4px;margin-top:6px;}
 
+  /* ═══════════════════════════════════════════
+     MOBILE LAYOUT (layout only, no behavior changes)
+  ═══════════════════════════════════════════ */
+  @media (max-width: 1024px){
+    .stats-grid{grid-template-columns:repeat(2,1fr);}
+    .an-grid-3{grid-template-columns:1fr 1fr;}
+    .q-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width: 768px){
+    body{font-size:13px;padding-bottom:calc(58px + env(safe-area-inset-bottom));}
+
+    /* Sidebar becomes a compact header (logo + tax rate) with a bottom tab bar */
+    #sidebar{
+      position:static;width:auto;height:auto;border-right:none;border-bottom:1px solid var(--border);
+      flex-direction:row;align-items:center;justify-content:space-between;
+    }
+    .logo{border-bottom:none;padding:10px 14px;}
+    .logo-sub{display:none;}
+    .sidebar-bottom{border-top:none;padding:8px 14px;}
+    .tax-widget{display:flex;align-items:center;gap:8px;}
+    .tax-widget label{margin-bottom:0;}
+    .tax-widget > div:last-child{display:none;}
+    .tax-widget-row input{font-size:16px;width:60px;}
+    .nav{
+      position:fixed;left:0;right:0;bottom:0;z-index:150;
+      display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;
+      padding:0 0 env(safe-area-inset-bottom);
+      background:var(--surface);border-top:1px solid var(--border);
+      -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    }
+    .nav::-webkit-scrollbar{display:none;}
+    .nav-section{display:none;}
+    .nav-item{
+      flex:1 0 auto;flex-direction:column;justify-content:center;gap:3px;
+      min-width:72px;min-height:56px;padding:6px 8px;font-size:10px;white-space:nowrap;
+      border-left:none;border-top:2px solid transparent;
+    }
+    .nav-item.active{border-left-color:transparent;border-top-color:var(--accent);}
+    .nav-item:active{transform:none;}
+    .nav-icon{font-size:15px;width:auto;}
+
+    /* Main + topbar */
+    #main{margin-left:0;}
+    .topbar{flex-wrap:wrap;gap:8px;padding:8px 12px;}
+    .topbar-left{width:100%;justify-content:space-between;}
+    .topbar-actions{
+      width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;
+      -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    }
+    .topbar-actions::-webkit-scrollbar{display:none;}
+    .topbar-actions > *{flex-shrink:0;}
+    .topbar-actions .btn,.sync-btn,.sign-out-btn{padding:8px 12px;font-size:12px;}
+    #syncChip{align-self:center;}
+    #syncChip:not(.show){display:none;}
+
+    /* Pages + grids stack */
+    .page{padding:12px;}
+    .two-col,.an-grid-2,.an-grid-3{grid-template-columns:1fr;}
+    #page-dashboard > div[style*="grid-template-columns"]{grid-template-columns:1fr !important;}
+    .cat-grid,.inv-grid{grid-template-columns:1fr 1fr;}
+    .kpi-row{flex-wrap:wrap;}
+    .kpi-card{flex:1 1 calc(50% - 8px);}
+    .owed-banner,.savings-hero{flex-direction:column;align-items:flex-start;gap:10px;}
+    .owed-right,.savings-hero-right{text-align:left;}
+    #healthScore{flex-wrap:wrap;}
+
+    /* Forms: 2 columns max, bigger touch targets, 16px inputs stop iOS zoom */
+    .fg3,.fg4{grid-template-columns:repeat(2,1fr);}
+    .span3,.span4{grid-column:span 2;}
+    .fgrp label{font-size:10px;}
+    .fgrp label > label{white-space:nowrap;}
+    .fgrp input,.fgrp select,.search-inp,.auth-field input{font-size:16px;padding:8px 10px;}
+    .btn{padding:8px 13px;font-size:12px;}
+    .form-footer{flex-wrap:wrap;}
+    .filters{gap:6px;}
+    .f-btn{padding:6px 11px;}
+    .search-inp{width:100%;}
+    .calc-bar{flex-wrap:wrap;row-gap:8px;}
+    .calc-item{flex:1 1 33%;}
+    .calc-item:nth-child(3n){border-right:none;}
+
+    /* Tables scroll sideways instead of squashing */
+    .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+    .icon-btn{width:30px;height:30px;font-size:12px;}
+    .photos-btn,.no-photos-btn{padding:6px 9px;}
+
+    /* Modals fill the screen width */
+    .modal-overlay{padding:8px;align-items:flex-end;}
+    .modal{width:100% !important;max-height:calc(100dvh - 16px);}
+    .modal-body{padding:12px;}
+    .modal-footer{flex-wrap:wrap;}
+
+    /* Auth + lightbox */
+    .auth-box{width:min(360px,calc(100vw - 24px));padding:24px 18px;}
+    .lb-img-wrap{padding:60px 8px 70px;}
+    .lb-arrow{width:38px;height:38px;}
+    #lbPrev{left:6px;} #lbNext{right:6px;}
+  }
+  @media (max-width: 420px){
+    .fg2,.fg3,.fg4{grid-template-columns:1fr;}
+    .span2,.span3,.span4{grid-column:span 1;}
+    .cat-grid,.inv-grid{grid-template-columns:1fr;}
+    .stat-value{font-size:17px;}
+  }
+
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}
   }
@@ -591,7 +696,7 @@
     <div class="tax-widget">
       <label>Income Tax Rate</label>
       <div class="tax-widget-row">
-        <input type="number" id="globalTaxRate" value="25" min="0" max="100" step="0.5" onchange="refreshAll()">
+        <input type="number" id="globalTaxRate" value="25" min="0" max="100" step="0.5" onchange="refreshAll();onTaxRateChange()">
         <span>%</span>
       </div>
       <div style="font-size:10px;color:var(--text3);margin-top:4px;">Applied to net profit</div>
@@ -2476,7 +2581,7 @@ function confirmImport(){
     deposits  = importData.deposits || [];
     inventory = isArr(importData.inventory) ? importData.inventory : [];
     invLog    = isArr(importData.invLog)    ? importData.invLog    : [];
-    if(importData.taxRate) ge('globalTaxRate').value = importData.taxRate;
+    if(importData.taxRate) { ge('globalTaxRate').value = importData.taxRate; taxRateReady = true; }
   } else {
     const existingSaleIds    = new Set(sales.map(s=>s.id));
     const existingExpenseIds = new Set(expenses.map(e=>e.id));
@@ -3169,6 +3274,8 @@ async function doSignOut() {
     console.error('Sign-out error:', err);
   }
   currentUser = null;
+  taxRateReady = false;
+  ge('globalTaxRate').value = DEFAULT_TAX_RATE;
   // Clear local state
   sales=[]; expenses=[]; deposits=[]; inventory=[]; invLog=[];
   localStorage.removeItem('fl_sales');
@@ -3284,9 +3391,22 @@ function dismissOverlay() {
 //   -- If table already exists, add missing columns:
 //   alter table user_data add column if not exists inventory jsonb default '[]';
 //   alter table user_data add column if not exists invlog    jsonb default '[]';
+//   alter table user_data add column if not exists tax_rate  numeric;
 //
 // ═══════════════════════════════════════════
 let syncTimer = null;
+
+// Income tax rate is saved per account in user_data.tax_rate (numeric).
+// Only sent once it has been loaded from the cloud or changed by the user,
+// so a failed load never overwrites the saved rate with the default.
+const DEFAULT_TAX_RATE = '25';
+let taxRateReady = false;
+
+function onTaxRateChange() {
+  if(!currentUser || guestMode) return;
+  taxRateReady = true;
+  syncToSupabase(false);
+}
 
 async function syncToSupabase(manual=false) {
   if(!supa || !currentUser || guestMode) return;
@@ -3315,6 +3435,10 @@ async function _doSync(showFeedback=false) {
     invlog    : invLog,
     updated_at: new Date().toISOString()
   };
+  if(taxRateReady) {
+    const rate = parseFloat(ge('globalTaxRate').value);
+    if(Number.isFinite(rate)) payload.tax_rate = rate;
+  }
 
   let error = null;
   try {
@@ -3353,7 +3477,7 @@ async function loadFromSupabase(expectedMutationTick=null) {
     const res = await withTimeout(
       supa
         .from('user_data')
-        .select('sales, expenses, deposits, inventory, invlog')
+        .select('sales, expenses, deposits, inventory, invlog, tax_rate')
         .eq('user_id', currentUser.id)
         .single(),
       AUTH_OP_TIMEOUT_MS,
@@ -3382,6 +3506,9 @@ async function loadFromSupabase(expectedMutationTick=null) {
     deposits  = data.deposits  || [];
     inventory = Array.isArray(data.inventory) ? data.inventory : [];
     invLog    = Array.isArray(data.invlog)    ? data.invlog    : [];
+    if(data.tax_rate !== null && data.tax_rate !== undefined && Number.isFinite(+data.tax_rate)) {
+      ge('globalTaxRate').value = +data.tax_rate;
+    }
     // Mirror to localStorage so offline fallback stays current
     localStorage.setItem('fl_sales',     JSON.stringify(sales));
     localStorage.setItem('fl_expenses',  JSON.stringify(expenses));
@@ -3389,6 +3516,7 @@ async function loadFromSupabase(expectedMutationTick=null) {
     localStorage.setItem('fl_inventory', JSON.stringify(inventory));
     localStorage.setItem('fl_invlog',    JSON.stringify(invLog));
   }
+  taxRateReady = true;
   return true;
 }
 
