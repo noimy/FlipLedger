@@ -455,6 +455,27 @@
     .tf-grid{grid-template-columns:1fr 1fr;}
   }
 
+  /* ── TAX FORM PDF EDITOR ── */
+  .tf-ed{position:fixed;inset:0;z-index:400;background:rgba(6,9,8,0.96);display:none;flex-direction:column;}
+  .tf-ed.open{display:flex;}
+  .tf-ed-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);}
+  .tf-ed-tabs{display:flex;gap:4px;flex-wrap:wrap;}
+  .tf-ed-tab{background:transparent;border:1px solid var(--border2);color:var(--text3);font-family:var(--font);font-size:11px;font-weight:600;padding:5px 10px;border-radius:5px;cursor:pointer;}
+  .tf-ed-tab.active{background:var(--accent-dim);color:var(--accent-light);border-color:var(--accent);}
+  .tf-ed-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .tf-ed-status{font-size:10.5px;color:var(--text3);margin-right:4px;}
+  .tf-ed-hint{font-size:10.5px;color:var(--text3);padding:6px 12px;}
+  .tf-ed-pages{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;align-items:safe center;gap:12px;}
+  .tf-ed-loading{color:var(--text3);font-size:12px;padding:40px;}
+  .tf-ed-page{position:relative;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.5);flex-shrink:0;}
+  .tf-ed-page canvas{display:block;}
+  .tf-ed-layer{position:absolute;inset:0;}
+  .tf-ed-text{position:absolute;box-sizing:border-box;border:none;background:rgba(66,133,244,0.10);color:#0b2a6b;font-family:Helvetica,Arial,sans-serif;padding:0 2px;margin:0;outline:none;resize:none;line-height:1.1;}
+  .tf-ed-text:hover{background:rgba(66,133,244,0.18);}
+  .tf-ed-text:focus{background:rgba(255,236,150,0.55);box-shadow:0 0 0 1px #3d8c6e;}
+  .tf-ed-text.comb{font-family:"Courier New",monospace;}
+  .tf-ed-check{position:absolute;margin:0;cursor:pointer;accent-color:#1d4fb8;}
+  @media print{ .tf-ed{display:none !important;} }
   /* ── TAX SAVINGS ── */
   .savings-hero{background:var(--blue-dim);border:1px solid rgba(58,96,144,0.28);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
   .savings-hero-left .lbl{font-size:9px;color:var(--blue-light);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:3px;}
@@ -984,8 +1005,16 @@
         <div class="fgrp span2" style="justify-content:flex-end;"><button class="btn btn-ghost" onclick="window.print()">🖨 Print this page</button></div>
       </div>
       <div class="tf-export">
+        <span class="tf-export-lbl">✏️ Open in PDF editor:</span>
+        <button class="btn btn-primary" onclick="openTfEditor('sc')">Schedule C</button>
+        <button class="btn btn-primary" onclick="openTfEditor('sse')">Schedule SE</button>
+        <button class="btn btn-primary" onclick="openTfEditor('s1')">Schedule 1</button>
+        <button class="btn btn-primary" onclick="openTfEditor('s2')">Schedule 2</button>
+        <button class="btn btn-primary" onclick="openTfEditor('f1040')">Form 1040</button>
+      </div>
+      <div class="tf-export">
         <span class="tf-export-lbl">Download filled 2026 IRS forms (still editable PDFs):</span>
-        <button class="btn btn-primary" onclick="exportAllTaxPdfs()">⬇ All 5 forms</button>
+        <button class="btn btn-ghost" onclick="exportAllTaxPdfs()">⬇ All 5 forms</button>
         <button class="btn btn-ghost" id="tfpdf_sc" onclick="exportTaxPdf('sc')">📄 Schedule C</button>
         <button class="btn btn-ghost" id="tfpdf_sse" onclick="exportTaxPdf('sse')">📄 Schedule SE</button>
         <button class="btn btn-ghost" id="tfpdf_s1" onclick="exportTaxPdf('s1')">📄 Schedule 1</button>
@@ -1010,6 +1039,25 @@
       <tbody id="tf_boundaryBody"></tbody></table>
       <div id="tf_boundaryEmpty"><div class="empty"><div class="empty-icon">📅</div><div class="empty-title">No sales near the year boundary</div><div>Sales made after Dec 20 show up here so you can set the real payout date</div></div></div>
     </div>
+  </div>
+
+
+  <!-- ═══ TAX FORM PDF EDITOR ═══ -->
+  <div id="tfEditor" class="tf-ed">
+    <div class="tf-ed-bar">
+      <div class="tf-ed-tabs" id="tfEdTabs"></div>
+      <div class="tf-ed-actions">
+        <span class="tf-ed-status" id="tfEdStatus"></span>
+        <button class="btn btn-ghost" title="Zoom out" onclick="zoomTfEditor(1/1.25)">−</button>
+        <button class="btn btn-ghost" title="Fit width" onclick="zoomTfEditor(0)">Fit</button>
+        <button class="btn btn-ghost" title="Zoom in" onclick="zoomTfEditor(1.25)">+</button>
+        <button class="btn btn-ghost" onclick="resetTfPdfEdits()">↺ Reset form</button>
+        <button class="btn btn-primary" onclick="downloadFromTfEditor()">⬇ Download PDF</button>
+        <button class="btn btn-ghost" onclick="closeTfEditor()">✕ Close</button>
+      </div>
+    </div>
+    <div class="tf-ed-hint">IRS form <span id="tfEdYear">2026</span> · Boxes start with your FlipLedger numbers. Type anywhere to change or add things; edits save automatically on this device. Your SSN is only put in the downloaded PDF, never saved.</div>
+    <div class="tf-ed-pages" id="tfEdPages"></div>
   </div>
 
   <!-- ═══ INVENTORY PAGE ═══ -->
@@ -2498,7 +2546,7 @@ function loadTaxFormSettings(){
   return {lag: Number.isFinite(+t.lag)&&t.lag!==''&&t.lag!==null ? +t.lag : 2,
           w2:+t.w2||0, sqft:+t.sqft||0,
           begInv:obj(t.begInv), endInv:obj(t.endInv),
-          ov:obj(t.ov), extras:obj(t.extras),
+          ov:obj(t.ov), extras:obj(t.extras), pdf:obj(t.pdf),
           info:Object.assign({},TF_INFO_DEFAULTS,obj(t.info))};
 }
 function writeTaxFormSettings(st){ localStorage.setItem('fl_taxforms', JSON.stringify(st)); }
@@ -2903,7 +2951,7 @@ function loadPdfLib(){
 }
 async function buildTaxPdf(id){
   const PDFLib=await loadPdfLib();
-  const def=TF_PDF[id], data=tfPdfMap()[id];
+  const def=TF_PDF[id], vals=tfFormValues(id);
   const resp=await fetch('forms/'+def.file);
   if(!resp.ok) throw new Error(def.title+' PDF not found');
   const doc=await PDFLib.PDFDocument.load(await resp.arrayBuffer());
@@ -2911,14 +2959,15 @@ async function buildTaxPdf(id){
   try{ form.deleteXFA(); }catch(e){}
   const fields=form.getFields();
   const find=short=>fields.find(f=>f.getName().endsWith('.'+(short.includes('[')?short:short+'[0]')));
-  for(const [k,val] of Object.entries(data.text)){
-    const f=find(k);
-    if(f && f.setText && val!==undefined && val!==null) { try{ f.setText(String(val)); }catch(e){ console.warn('PDF field',k,e); } }
-  }
-  for(const k of data.check){
+  for(const [k,val] of Object.entries(vals)){
     const f=find(k);
     if(!f) continue;
-    try{ if(f.check) f.check(); else if(f.select) f.select(f.getOptions()[0]); }catch(e){ console.warn('PDF box',k,e); }
+    try{
+      if(typeof val==='boolean'){
+        if(f.check){ val?f.check():f.uncheck(); }
+        else if(f.select){ val?f.select(f.getOptions()[0]):f.clear(); }
+      } else if(f.setText && val!==undefined && val!==null){ f.setText(String(val)); }
+    }catch(e){ console.warn('PDF field',k,e); }
   }
   return doc.save();
 }
@@ -2941,6 +2990,161 @@ async function exportTaxPdf(id){
 async function exportAllTaxPdfs(){
   for(const id of Object.keys(TF_PDF)){ await exportTaxPdf(id); await new Promise(r=>setTimeout(r,600)); }
 }
+
+// ═══════════════════════════════════════════
+// TAX FORMS — built-in PDF editor
+// ═══════════════════════════════════════════
+// Shows the real 2026 IRS form pages (rendered with pdf.js) with a typeable
+// box over every form field. Boxes start with FlipLedger's numbers; anything
+// you type is saved per year and form on this device (fl_taxforms.pdf) and
+// wins over the auto numbers. SSN boxes are kept in memory only, never saved.
+// Download writes the values into the PDF with pdf-lib (still fillable).
+const TF_NOSAVE = {sc:['f1_2[0]'], sse:['f1_2[0]'], s1:['f1_02[0]'], s2:['f1_02[0]'], f1040:['f1_16[0]','f1_19[0]']};
+const tfEd = {id:null, mem:{}, renderToken:0, zoom:1};
+function zoomTfEditor(f){ tfEd.zoom=Math.max(0.6,Math.min(3,f===0?1:tfEd.zoom*f)); if(tfEd.id) openTfEditor(tfEd.id); }
+let tfPdfJsPromise=null;
+function loadPdfJs(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(!tfPdfJsPromise) tfPdfJsPromise=new Promise((res,rej)=>{
+    const sc=document.createElement('script'); sc.src='vendor/pdf.min.js';
+    sc.onload=()=>{ window.pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js'; res(window.pdfjsLib); };
+    sc.onerror=()=>{ tfPdfJsPromise=null; rej(new Error('Could not load the PDF viewer')); };
+    document.head.appendChild(sc);
+  });
+  return tfPdfJsPromise;
+}
+function tfShort(fullName){ return String(fullName||'').split('.').pop(); }
+// Auto values (from the Tax Forms page) merged with your saved PDF edits
+function tfFormValues(id){
+  if(!tfLast) renderTaxForms();
+  const m=tfPdfMap()[id], vals={};
+  Object.entries(m.text).forEach(([k,v])=>{ vals[k.includes('[')?k:k+'[0]']=v??''; });
+  m.check.forEach(k=>{ vals[k]=true; });
+  const st=loadTaxFormSettings();
+  const saved=((st.pdf[tfLast.year]||{})[id])||{};
+  return Object.assign(vals, saved, tfEd.mem[id]||{});
+}
+function tfEditedCount(id){
+  const st=loadTaxFormSettings();
+  return Object.keys(((st.pdf[tfLast.year]||{})[id])||{}).length;
+}
+function setTfPdfValue(id, short, value){
+  if((TF_NOSAVE[id]||[]).includes(short)){ (tfEd.mem[id]||(tfEd.mem[id]={}))[short]=value; return; }
+  const st=loadTaxFormSettings(), yr=tfLast.year;
+  const y=st.pdf[yr]||(st.pdf[yr]={}), f=y[id]||(y[id]={});
+  f[short]=value;
+  writeTaxFormSettings(st);
+  tfUpdateEditorStatus();
+}
+function resetTfPdfEdits(){
+  const id=tfEd.id; if(!id) return;
+  if(!confirm(`Clear what you typed on ${TF_PDF[id].title} and go back to FlipLedger's numbers?`)) return;
+  const st=loadTaxFormSettings();
+  if(st.pdf[tfLast.year]) delete st.pdf[tfLast.year][id];
+  writeTaxFormSettings(st);
+  delete tfEd.mem[id];
+  openTfEditor(id);
+  toast('↺ '+TF_PDF[id].title+' back to FlipLedger numbers');
+}
+function tfUpdateEditorStatus(){
+  const el=ge('tfEdStatus'); if(!el||!tfEd.id) return;
+  const n=tfEditedCount(tfEd.id);
+  el.textContent=n?`${n} box${n!==1?'es':''} edited · saved on this device`:'Showing FlipLedger numbers · type in any box';
+}
+function closeTfEditor(){
+  ge('tfEditor').classList.remove('open');
+  document.body.style.overflow='';
+  tfEd.renderToken++;
+  tfEd.id=null;
+  ge('tfEdPages').innerHTML='';
+}
+async function openTfEditor(id){
+  if(!tfLast) renderTaxForms();
+  tfEd.id=id;
+  const token=++tfEd.renderToken;
+  const modal=ge('tfEditor');
+  modal.classList.add('open');
+  document.body.style.overflow='hidden';
+  ge('tfEdTabs').innerHTML=Object.entries(TF_PDF).map(([k,d])=>`<button class="tf-ed-tab${k===id?' active':''}" onclick="openTfEditor('${k}')">${d.title}</button>`).join('');
+  ge('tfEdYear').textContent=tfLast.year===2026?'2026':`2026 form · ${tfLast.year} numbers`;
+  tfUpdateEditorStatus();
+  const wrap=ge('tfEdPages');
+  wrap.innerHTML='<div class="tf-ed-loading">Loading form…</div>';
+  try{
+    const pdfjs=await loadPdfJs();
+    const pdf=await pdfjs.getDocument({url:'forms/'+TF_PDF[id].file, isEvalSupported:false}).promise;
+    if(token!==tfEd.renderToken) return;
+    wrap.innerHTML='';
+    const vals=tfFormValues(id);
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    for(let n=1;n<=pdf.numPages;n++){
+      const page=await pdf.getPage(n);
+      if(token!==tfEd.renderToken) return;
+      const base=page.getViewport({scale:1});
+      const scale=Math.min(1.6,Math.max(0.5,(wrap.clientWidth-16)/base.width))*tfEd.zoom;
+      const vp=page.getViewport({scale});
+      const pageEl=document.createElement('div');
+      pageEl.className='tf-ed-page';
+      pageEl.style.width=vp.width+'px'; pageEl.style.height=vp.height+'px';
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.floor(vp.width*dpr); canvas.height=Math.floor(vp.height*dpr);
+      canvas.style.width=vp.width+'px'; canvas.style.height=vp.height+'px';
+      pageEl.appendChild(canvas);
+      const layer=document.createElement('div'); layer.className='tf-ed-layer';
+      pageEl.appendChild(layer);
+      wrap.appendChild(pageEl);
+      await page.render({canvasContext:canvas.getContext('2d'), viewport:vp, transform:dpr!==1?[dpr,0,0,dpr,0,0]:null,
+        annotationMode:pdfjs.AnnotationMode.DISABLE}).promise;
+      const annots=await page.getAnnotations({intent:'display'});
+      annots.forEach(a=>{
+        if(a.subtype!=='Widget'||a.hidden||!a.fieldName) return;
+        const [x1,y1,x2,y2]=vp.convertToViewportRectangle(a.rect);
+        const left=Math.min(x1,x2), top=Math.min(y1,y2), w=Math.abs(x2-x1), h=Math.abs(y2-y1);
+        if(w<4||h<4) return;                           // hidden/pre-printed fields
+        const short=tfShort(a.fieldName);
+        let el;
+        if(a.fieldType==='Tx'){
+          el=document.createElement(a.multiLine?'textarea':'input');
+          if(!a.multiLine) el.type='text';
+          el.className='tf-ed-text';
+          const fs=Math.max(8,Math.min(h*0.72,11*scale));
+          el.style.fontSize=fs+'px';
+          if(a.maxLen) el.maxLength=a.maxLen;
+          if(a.comb&&a.maxLen){
+            const cell=w/a.maxLen;
+            el.classList.add('comb');
+            el.style.letterSpacing=Math.max(0,cell-fs*0.6)+'px';
+            el.style.paddingLeft=Math.max(0,(cell-fs*0.6)/2)+'px';
+          }
+          if(a.textAlignment===2) el.style.textAlign='right'; else if(a.textAlignment===1) el.style.textAlign='center';
+          const v=vals[short]; el.value=(v===undefined||v===true||v===false)?'':String(v);
+          if(a.readOnly) el.readOnly=true;
+          el.addEventListener('input',()=>setTfPdfValue(id,short,el.value));
+        } else if(a.fieldType==='Btn' && (a.checkBox||a.radioButton)){
+          el=document.createElement('input'); el.type='checkbox'; el.className='tf-ed-check';
+          el.checked=vals[short]===true;
+          el.dataset.group=short.replace(/\[\d+\]$/,'');
+          el.addEventListener('change',()=>{
+            // Yes/No pairs share a base name: ticking one clears the other
+            if(el.checked) layer.parentElement.parentElement.querySelectorAll(`.tf-ed-check[data-group="${el.dataset.group}"]`).forEach(o=>{
+              if(o!==el&&o.checked){ o.checked=false; setTfPdfValue(id,o.dataset.short,false); }
+            });
+            setTfPdfValue(id,short,el.checked);
+          });
+        } else return;
+        el.dataset.short=short;
+        el.title=(TF_NOSAVE[id]||[]).includes(short)?'Not saved in FlipLedger, only put in the downloaded PDF':'';
+        el.style.left=left+'px'; el.style.top=top+'px'; el.style.width=w+'px'; el.style.height=h+'px';
+        layer.appendChild(el);
+      });
+    }
+  }catch(e){
+    console.error(e);
+    if(token===tfEd.renderToken) wrap.innerHTML=`<div class="tf-ed-loading">Couldn't open the form: ${sanitizeText(e.message||String(e))}</div>`;
+  }
+}
+async function downloadFromTfEditor(){ if(tfEd.id) await exportTaxPdf(tfEd.id); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ge('tfEditor')?.classList.contains('open')) closeTfEditor(); });
 
 // ═══════════════════════════════════════════
 // TAX SAVINGS
