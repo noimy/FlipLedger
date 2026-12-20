@@ -123,7 +123,8 @@ export default async function handler(req, res) {
     const minFrom = new Date(Date.now() - 120 * 864e5);
     if (isNaN(fromDate) || fromDate < minFrom) fromDate = minFrom;
     const from = fromDate.toISOString();
-    const to = new Date(Date.now() + 60e3).toISOString();
+    // eBay rejects an end date in the future; stay 2 minutes behind to allow for clock skew.
+    const to = new Date(Date.now() - 120e3).toISOString();
 
     let access;
     try {
