@@ -416,6 +416,45 @@
   .score-ring{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:3px solid;}
   .score-ring-val{font-size:16px;font-weight:700;line-height:1;}
 
+  /* ── TAX FORMS ── */
+  .tf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;}
+  .tf-form .card-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .tf-form .card-title small{font-size:9px;color:var(--text3);font-weight:500;text-transform:none;letter-spacing:0;}
+  .tf-part{font-size:9px;color:var(--accent-light);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin:10px 0 3px;}
+  .tf-line{display:grid;grid-template-columns:34px 1fr auto;gap:6px;padding:4px 0;border-bottom:1px solid var(--border);font-size:11px;align-items:baseline;}
+  .tf-line .no{color:var(--text3);font-weight:700;}
+  .tf-line .lbl{color:var(--text2);}
+  .tf-line .lbl small{display:block;color:var(--text3);font-size:9.5px;margin-top:1px;}
+  .tf-line .val{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;}
+  .tf-line.zero .val{color:var(--text3);font-weight:400;}
+  .tf-line.key{background:var(--accent-dim);border-radius:4px;padding:5px 4px;border-bottom:none;margin:3px 0;}
+  .tf-line.key .val{color:var(--accent-light);}
+  .tf-amt{width:96px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:11px;font-weight:600;padding:3px 6px;border-radius:4px;text-align:right;font-variant-numeric:tabular-nums;outline:none;}
+  .tf-amt:focus,.tf-txt:focus{border-color:var(--accent);}
+  .tf-line.zero .tf-amt{color:var(--text3);font-weight:400;}
+  .tf-line.key .tf-amt{color:var(--accent-light);font-weight:700;}
+  .tf-line.edited .tf-amt{border-color:#b38a3d;color:#e0b45c;}
+  .tf-txt{width:170px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:11px;padding:3px 6px;border-radius:4px;outline:none;}
+  .tf-line .lbl .tf-txt{width:100%;}
+  .tf-sel{width:96px;}
+  .tf-auto{color:#c9a25a !important;}
+  .tf-reset{background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px;padding:0 3px;}
+  .tf-reset:hover{color:var(--text);}
+  .tf-amt-wrap{display:flex;align-items:center;gap:2px;}
+  .tf-export{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
+  .tf-export-lbl{font-size:10.5px;color:var(--text3);margin-right:4px;}
+  @media (max-width: 768px){ .tf-amt{width:88px;font-size:14px;} .tf-txt{width:130px;font-size:14px;} }
+  .tf-note a{color:var(--accent-light);}
+  .tf-note{font-size:10.5px;color:var(--text3);margin-top:8px;line-height:1.5;}
+  .tf-warn{background:var(--red-dim);color:var(--red-light);border-radius:var(--r);padding:8px 11px;font-size:11px;margin-bottom:8px;line-height:1.45;}
+  .tf-boundary-date{background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:11px;padding:3px 5px;border-radius:4px;}
+  @media (max-width: 1024px){ .tf-grid{grid-template-columns:1fr;} }
+  @media print{
+    #sidebar,.topbar,.nav,#tf_boundaryWrap,.tf-boundary-sec{display:none !important;}
+    #main{margin-left:0 !important;}
+    .tf-grid{grid-template-columns:1fr 1fr;}
+  }
+
   /* ── TAX SAVINGS ── */
   .savings-hero{background:var(--blue-dim);border:1px solid rgba(58,96,144,0.28);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
   .savings-hero-left .lbl{font-size:9px;color:var(--blue-light);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:3px;}
@@ -691,6 +730,7 @@
     <div class="nav-section">Taxes</div>
     <div class="nav-item" onclick="goTo('taxes')"><span class="nav-icon">◈</span> Tax Center</div>
     <div class="nav-item" onclick="goTo('savings')"><span class="nav-icon">🏦</span> Tax Savings</div>
+    <div class="nav-item" onclick="goTo('taxforms')"><span class="nav-icon">📄</span> Tax Forms</div>
   </nav>
   <div class="sidebar-bottom">
     <div class="tax-widget">
@@ -866,7 +906,7 @@
         <div class="fgrp"><label>Amount $</label><input type="number" id="e_amount" placeholder="0.00" step="0.01" min="0"></div>
         <div class="fgrp"><label>Date</label><input type="date" id="e_date"></div>
         <div class="fgrp"><label>Category</label>
-          <select id="e_cat"><option>Supplies</option><option>Storage</option><option>Tools</option><option>Software</option><option>Sourcing</option><option>Other</option></select>
+          <select id="e_cat"><option>Supplies</option><option>Storage</option><option>Tools</option><option>Software</option><option>Office</option><option>Advertising</option><option>Postage</option><option>Phone/Internet</option><option>Sourcing</option><option>Other</option></select>
         </div>
         <div class="fgrp span3"><label>Notes</label><input type="text" id="e_notes" placeholder="Optional"></div>
       </div>
@@ -927,6 +967,48 @@
       <table><thead><tr><th>Date</th><th>Note</th><th>Amount</th><th>Running Total</th><th></th></tr></thead>
       <tbody id="depBody"></tbody></table>
       <div id="depEmpty"><div class="empty"><div class="empty-icon">🏦</div><div class="empty-title">No deposits yet</div><div>Record money you've set aside for taxes</div></div></div>
+    </div>
+  </div>
+
+  <!-- ═══ TAX FORMS ═══ -->
+  <div id="page-taxforms" class="page">
+    <div class="sec">Tax Forms · Cash Method</div>
+    <div class="card">
+      <div class="form-grid fg4">
+        <div class="fgrp"><label>Tax Year</label><select id="tf_year" onchange="renderTaxForms()"></select></div>
+        <div class="fgrp"><label>Payout Lag (days after sale)</label><input type="number" id="tf_lag" min="0" max="30" step="1" onchange="saveTaxFormSettings()"></div>
+        <div class="fgrp"><label>W-2 Social Security Wages $</label><input type="number" id="tf_w2" min="0" step="0.01" placeholder="0 if none" onchange="saveTaxFormSettings()"></div>
+        <div class="fgrp"><label>Home Office Sq Ft (simplified)</label><input type="number" id="tf_sqft" min="0" max="300" step="1" placeholder="0 if none" onchange="saveTaxFormSettings()"></div>
+        <div class="fgrp"><label>Inventory at Start of Year $</label><input type="number" id="tf_begInv" min="0" step="0.01" placeholder="0 if you started this year" onchange="saveTaxFormSettings()"></div>
+        <div class="fgrp"><label>Inventory at End of Year $</label><input type="number" id="tf_endInv" min="0" step="0.01" placeholder="auto: stock × cost" onchange="saveTaxFormSettings()"></div>
+        <div class="fgrp span2" style="justify-content:flex-end;"><button class="btn btn-ghost" onclick="window.print()">🖨 Print this page</button></div>
+      </div>
+      <div class="tf-export">
+        <span class="tf-export-lbl">Download filled 2026 IRS forms (still editable PDFs):</span>
+        <button class="btn btn-primary" onclick="exportAllTaxPdfs()">⬇ All 5 forms</button>
+        <button class="btn btn-ghost" id="tfpdf_sc" onclick="exportTaxPdf('sc')">📄 Schedule C</button>
+        <button class="btn btn-ghost" id="tfpdf_sse" onclick="exportTaxPdf('sse')">📄 Schedule SE</button>
+        <button class="btn btn-ghost" id="tfpdf_s1" onclick="exportTaxPdf('s1')">📄 Schedule 1</button>
+        <button class="btn btn-ghost" id="tfpdf_s2" onclick="exportTaxPdf('s2')">📄 Schedule 2</button>
+        <button class="btn btn-ghost" id="tfpdf_f1040" onclick="exportTaxPdf('f1040')">📄 Form 1040</button>
+      </div>
+      <div class="tf-note" id="tf_method"></div>
+    </div>
+    <div id="tf_warnings"></div>
+    <div class="tf-grid">
+      <div class="card tf-form" id="tf_schedC"></div>
+      <div>
+        <div class="card tf-form" id="tf_schedSE"></div>
+        <div class="card tf-form" id="tf_sched1"></div>
+        <div class="card tf-form" id="tf_sched2"></div>
+        <div class="card tf-form" id="tf_1040"></div>
+      </div>
+    </div>
+    <div class="sec">Year-End Sales · Check Payout Dates</div>
+    <div class="tbl-wrap" id="tf_boundaryWrap">
+      <table><thead><tr><th>Sale Date</th><th>Item</th><th>Order</th><th>Gross</th><th>Payout Date</th><th>Counts In</th></tr></thead>
+      <tbody id="tf_boundaryBody"></tbody></table>
+      <div id="tf_boundaryEmpty"><div class="empty"><div class="empty-icon">📅</div><div class="empty-title">No sales near the year boundary</div><div>Sales made after Dec 20 show up here so you can set the real payout date</div></div></div>
     </div>
   </div>
 
@@ -1208,7 +1290,7 @@
         <div class="fgrp"><label>Amount $</label><input type="number" id="ee_amount" step="0.01" min="0"></div>
         <div class="fgrp"><label>Date</label><input type="date" id="ee_date"></div>
         <div class="fgrp"><label>Category</label>
-          <select id="ee_cat"><option>Supplies</option><option>Storage</option><option>Tools</option><option>Software</option><option>Sourcing</option><option>Other</option></select>
+          <select id="ee_cat"><option>Supplies</option><option>Storage</option><option>Tools</option><option>Software</option><option>Office</option><option>Advertising</option><option>Postage</option><option>Phone/Internet</option><option>Sourcing</option><option>Other</option></select>
         </div>
         <div class="fgrp span3"><label>Notes</label><input type="text" id="ee_notes"></div>
       </div>
@@ -1493,6 +1575,7 @@ function renderPageContent(page) {
   if(page==='expenses')  renderExpenses();
   if(page==='taxes')     renderTaxes();
   if(page==='savings')   renderSavings();
+  if(page==='taxforms')  renderTaxForms();
   if(page==='inventory') renderInventory();
 }
 
@@ -1924,8 +2007,8 @@ function photosBtn(photos, label) {
 // ═══════════════════════════════════════════
 // NAV
 // ═══════════════════════════════════════════
-const titles   = {dashboard:'Dashboard',analytics:'Analytics',sales:'Add Sale',history:'Sale History',expenses:'Expenses',inventory:'Inventory',taxes:'Tax Center',savings:'Tax Savings'};
-const navPages = ['dashboard','analytics','sales','history','expenses','inventory','taxes','savings'];
+const titles   = {dashboard:'Dashboard',analytics:'Analytics',sales:'Add Sale',history:'Sale History',expenses:'Expenses',inventory:'Inventory',taxes:'Tax Center',savings:'Tax Savings',taxforms:'Tax Forms'};
+const navPages = ['dashboard','analytics','sales','history','expenses','inventory','taxes','savings','taxforms'];
 
 function goTo(page) {
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -2292,7 +2375,7 @@ function renderHistory(){
 // ═══════════════════════════════════════════
 // EXPENSES
 // ═══════════════════════════════════════════
-const CAT={Supplies:'📦',Storage:'🏭',Tools:'🔧',Software:'💻',Sourcing:'🚗',Other:'📋'};
+const CAT={Supplies:'📦',Storage:'🏭',Tools:'🔧',Software:'💻',Office:'🗂',Advertising:'📣',Postage:'✉️','Phone/Internet':'📶',Sourcing:'🚗',Other:'📋'};
 function renderCatCards(id){
   const cats={};expenses.forEach(e=>{cats[e.category]=(cats[e.category]||0)+(+e.amount||0);});
   ge(id).innerHTML=Object.keys(CAT).map(c=>`<div class="cat-card"><div class="cat-icon">${CAT[c]}</div><div><div class="cat-name">${c}</div><div class="cat-total">$${(cats[c]||0).toFixed(2)}</div></div></div>`).join('');
@@ -2385,6 +2468,478 @@ function renderTaxes(){
       <div style="font-size:10px;color:var(--text3);margin-top:3px;">After exp: <span class="${qNet>=0?'g':'r'} fw">${qNet>=0?'+':'-'}$${Math.abs(qNet).toFixed(2)}</span></div>
       <div style="font-size:10px;color:var(--text3);">Est. Tax: <span class="r fw">$${t.toFixed(2)}</span></div></div>`;
   }).join('');
+}
+
+// ═══════════════════════════════════════════
+// TAX FORMS (cash method): Schedule C, SE, 1, 2 and Form 1040 lines
+// ═══════════════════════════════════════════
+// Cash method: a sale counts in the year its eBay payout arrives. FlipLedger
+// doesn't get payout dates from eBay, so each sale's payout is estimated as
+// sale date + "payout lag" days, unless a real payoutDate is set on the sale
+// (editable in the Year-End Sales table). Inventory is deducted as COGS in the
+// same year the sale counts (small-business inventory rule).
+// Every amount line can be edited; edits are saved per tax year and totals
+// below them recompute from the edited value. "↺" puts a line back to auto.
+// Settings and edits live in localStorage only (this device, key fl_taxforms);
+// they never touch the Supabase sync.
+const SS_WAGE_BASE = {2024:168600, 2025:176100, 2026:184500};
+const TF_EXP_MAP = {          // FlipLedger expense category -> Schedule C line
+  Advertising:'8', Office:'18', Software:'18', Storage:'20b',
+  Supplies:'22', Tools:'22', 'Phone/Internet':'25'
+};                            // everything else -> Part V (line 27b)
+const TF_INFO_DEFAULTS = {first:'', last:'', business:'Online reselling (eBay)', code:'454110', bizName:'',
+  address:'', apt:'', city:'', state:'', zip:'', homeSqft:'', G:'yes', H:false, I:'no', J:''};
+let tfLast = null;            // last computed figures, used by the PDF export
+
+function loadTaxFormSettings(){
+  let t={};
+  try{ t=JSON.parse(localStorage.getItem('fl_taxforms')||'{}')||{}; }catch(e){ t={}; }
+  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+  return {lag: Number.isFinite(+t.lag)&&t.lag!==''&&t.lag!==null ? +t.lag : 2,
+          w2:+t.w2||0, sqft:+t.sqft||0,
+          begInv:obj(t.begInv), endInv:obj(t.endInv),
+          ov:obj(t.ov), extras:obj(t.extras),
+          info:Object.assign({},TF_INFO_DEFAULTS,obj(t.info))};
+}
+function writeTaxFormSettings(st){ localStorage.setItem('fl_taxforms', JSON.stringify(st)); }
+function saveTaxFormSettings(){
+  const st=loadTaxFormSettings();
+  const yr=ge('tf_year').value;
+  st.lag  = Math.max(0, Math.min(30, parseInt(ge('tf_lag').value)||0));
+  st.w2   = Math.max(0, +ge('tf_w2').value||0);
+  st.sqft = Math.max(0, Math.min(300, +ge('tf_sqft').value||0));
+  const b=ge('tf_begInv').value, e=ge('tf_endInv').value;
+  if(b==='') delete st.begInv[yr]; else st.begInv[yr]=Math.max(0,+b||0);
+  if(e==='') delete st.endInv[yr]; else st.endInv[yr]=Math.max(0,+e||0);
+  writeTaxFormSettings(st);
+  renderTaxForms();
+}
+function tfParseAmount(str){
+  let s=String(str||'').trim();
+  if(!s) return null;
+  const neg=/^\(.*\)$/.test(s)||s.startsWith('-');
+  s=s.replace(/[^0-9.]/g,'');
+  if(!s||isNaN(+s)) return null;
+  return (neg?-1:1)*Math.round(+s*100)/100;
+}
+function setTfOverride(key, raw){
+  const st=loadTaxFormSettings(), yr=ge('tf_year').value;
+  const ov=st.ov[yr]||(st.ov[yr]={});
+  const v=tfParseAmount(raw);
+  const auto=tfLast&&tfLast.R.auto[key];
+  if(v===null || (auto!==undefined && Math.abs(v-auto)<0.005)) delete ov[key]; else ov[key]=v;
+  writeTaxFormSettings(st);
+  renderTaxForms();
+}
+function resetTfOverride(key){
+  const st=loadTaxFormSettings(), yr=ge('tf_year').value;
+  if(st.ov[yr]) delete st.ov[yr][key];
+  writeTaxFormSettings(st);
+  renderTaxForms();
+}
+function resetAllTfOverrides(){
+  const yr=ge('tf_year').value;
+  if(!confirm(`Put every edited line for ${yr} back to the numbers worked out from your FlipLedger data? Your extra Part V rows stay.`)) return;
+  const st=loadTaxFormSettings(); delete st.ov[yr]; writeTaxFormSettings(st); renderTaxForms();
+  toast('↺ All lines back to auto');
+}
+function setTfInfo(key, val){
+  const st=loadTaxFormSettings();
+  st.info[key]= typeof val==='boolean' ? val : clampStr(String(val||'').trim(),120);
+  writeTaxFormSettings(st);
+  if(['homeSqft'].includes(key)) renderTaxForms();
+}
+function addTfExtra(){
+  const st=loadTaxFormSettings(), yr=ge('tf_year').value;
+  (st.extras[yr]||(st.extras[yr]=[])).push({d:'',a:0});
+  writeTaxFormSettings(st); renderTaxForms();
+}
+function setTfExtra(i, field, val){
+  const st=loadTaxFormSettings(), yr=ge('tf_year').value;
+  const row=(st.extras[yr]||[])[i]; if(!row) return;
+  if(field==='a') row.a=tfParseAmount(val)||0; else row.d=clampStr(String(val||'').trim(),80);
+  writeTaxFormSettings(st); renderTaxForms();
+}
+function deleteTfExtra(i){
+  const st=loadTaxFormSettings(), yr=ge('tf_year').value;
+  (st.extras[yr]||[]).splice(i,1);
+  writeTaxFormSettings(st); renderTaxForms();
+}
+function salePayoutDate(s, lag){
+  if(s.payoutDate) return s.payoutDate;
+  const d=new Date((s.date||today())+'T12:00:00');
+  d.setDate(d.getDate()+lag);
+  return d.toISOString().split('T')[0];
+}
+function setSalePayoutDate(id, val){
+  const s=sales.find(x=>x.id===id);
+  if(!s) return;
+  if(val && /^\d{4}-\d{2}-\d{2}$/.test(val)) s.payoutDate=val; else delete s.payoutDate;
+  save();
+  renderTaxForms();
+  toast('✓ Payout date saved');
+}
+
+// Works out every line. ov = this year's edits; each line uses the edit if
+// there is one, else the computed value, and later lines build on that.
+function computeTaxForms(year, st){
+  const lag=st.lag, curYear=new Date().getFullYear();
+  const ov=st.ov[year]||{}, auto={}, val={};
+  const v=(k,computed)=>{ auto[k]=Math.round(computed*100)/100; val[k]=ov[k]!==undefined?+ov[k]:auto[k]; return val[k]; };
+  const sum=(arr,f)=>arr.reduce((a,x)=>a+(+f(x)||0),0);
+  const yrSales=sales.filter(s=>salePayoutDate(s,lag).startsWith(year+'-'));
+  const yrExp=expenses.filter(e=>(e.date||'').startsWith(year+'-'));
+
+  // Part I
+  const c1=v('C1',sum(yrSales,s=>(+s.sold||0)-(+s.salestax||0)));  // sales tax eBay remits is excluded
+  const c2=v('C2',sum(yrSales,s=>s.refund));
+  const c3=v('C3',c1-c2);
+  // Part III
+  const autoEnd=sum(inventory,i=>(+i.stock||0)*(+i.cost||0));
+  const c35=v('C35',st.begInv[year]!==undefined?+st.begInv[year]:0);
+  const c41=v('C41',st.endInv[year]!==undefined?+st.endInv[year]:(year===curYear?autoEnd:0));
+  const soldCogs=sum(yrSales,s=>s.cogs);
+  const c36=v('C36',soldCogs+c41-c35);           // purchases, back-solved so Part III ties to sold-item COGS
+  const c37=v('C37',0), c38=v('C38',0), c39=v('C39',0);
+  const c40=v('C40',c35+c36+c37+c38+c39);
+  const c42=v('C42',c40-c41);
+  const c4=v('C4',c42);
+  const c5=v('C5',c3-c4);
+  const c6=v('C6',0);
+  const c7=v('C7',c5+c6);
+  // Part II
+  const bucket={'8':0,'18':0,'20b':0,'22':0,'25':0}, other={};
+  const addOther=(k,a)=>{ if(a) other[k]=(other[k]||0)+a; };
+  yrExp.forEach(e=>{
+    const ln=TF_EXP_MAP[e.category], amt=+e.amount||0;
+    if(ln) bucket[ln]+=amt; else addOther(e.category==='Postage'?'Shipping & postage':(e.category||'Other'),amt);
+  });
+  bucket['8']+=sum(yrSales,s=>s.adfee);                         // eBay promoted listing fees
+  addOther('Shipping & postage',sum(yrSales,s=>s.shipping));    // shipping labels
+  const exp={};
+  exp['8']=v('C8',bucket['8']);
+  exp['10']=v('C10',sum(yrSales,s=>(+s.txfee||0)+(+s.otherfee||0)));  // eBay transaction fees
+  ['9','11','12','13','14','15','16a','16b','16c','17','19','20a','21','23','24a','24b','26','27a'].forEach(k=>exp[k]=v('C'+k,0));
+  exp['18']=v('C18',bucket['18']); exp['20b']=v('C20b',bucket['20b']); exp['22']=v('C22',bucket['22']); exp['25']=v('C25',bucket['25']);
+  // Part V: auto rows (editable) + rows you add
+  const partV=Object.entries(other).sort((a,b)=>b[1]-a[1]).map(([d,a])=>({d,a:v('V:'+d,a),key:'V:'+d}));
+  (st.extras[year]||[]).forEach((r,i)=>partV.push({d:r.d,a:+r.a||0,extra:i}));
+  const c48=v('C48',partV.reduce((a,r)=>a+r.a,0));
+  exp['27b']=v('C27b',c48);
+  const c28=v('C28',Object.values(exp).reduce((a,b)=>a+b,0));
+  const c29=v('C29',c7-c28);
+  const sqft=Math.min(300,st.sqft||0);
+  const c30=v('C30',c29>0?Math.min(sqft*5,c29):0);   // simplified method: $5/sq ft, max 300, can't create a loss
+  const c31=v('C31',c29-c30);
+  // Schedule SE
+  const se2=v('SE2',c31), se3=v('SE3',se2);
+  const se4a=v('SE4a',se3>0?se3*0.9235:se3);
+  const se4c=v('SE4c',se4a);
+  const owesSE=se4c>=400;
+  const se6=v('SE6',owesSE?se4c:0);
+  const base=SS_WAGE_BASE[year]||SS_WAGE_BASE[2026];
+  const se8a=v('SE8a',st.w2), se8d=v('SE8d',se8a);
+  const se9=v('SE9',Math.max(0,base-se8d));
+  const se10=v('SE10',owesSE?Math.min(se6,se9)*0.124:0);
+  const se11=v('SE11',owesSE?se6*0.029:0);
+  const se12=v('SE12',se10+se11);
+  const se13=v('SE13',se12*0.5);
+  // Schedule 1 / 2 / Form 1040
+  const s13=v('S1_3',c31), s110=v('S1_10',s13), s115=v('S1_15',se13), s126=v('S1_26',s115);
+  const s24=v('S2_4',se12), s221=v('S2_21',s24);
+  v('F8',s110); v('F10',s126);
+  v('F13b',Math.max(0,c31-se13)*0.20);
+  v('F23',s221);
+  return {val,auto,ov,partV,yrSales,yrExp,soldCogs,owesSE,base,sqft,autoEnd,curYear};
+}
+
+function renderTaxForms(){
+  const st=loadTaxFormSettings();
+  const lag=st.lag;
+  const curYear=new Date().getFullYear();
+  const years=new Set([curYear]);
+  sales.forEach(s=>years.add(+salePayoutDate(s,lag).slice(0,4)));
+  expenses.forEach(e=>{ if(e.date) years.add(+e.date.slice(0,4)); });
+  const ySel=ge('tf_year');
+  const prevYear=+ySel.value||curYear;
+  const yrList=[...years].filter(Number.isFinite).sort((a,b)=>b-a);
+  ySel.innerHTML=yrList.map(y=>`<option value="${y}">${y}</option>`).join('');
+  const year=yrList.includes(prevYear)?prevYear:curYear;
+  ySel.value=year;
+  ge('tf_lag').value=lag;
+  ge('tf_w2').value=st.w2||'';
+  ge('tf_sqft').value=st.sqft||'';
+  ge('tf_begInv').value=st.begInv[year]??'';
+  ge('tf_endInv').value=st.endInv[year]??'';
+
+  const R=computeTaxForms(year,st);
+  tfLast={year,R,info:st.info,w2:st.w2};
+  const {val,auto,ov,partV,yrSales,yrExp}=R;
+  const info=st.info;
+  const nEdits=Object.keys(ov).length;
+
+  const fmt=n=>(Math.round(n*100)/100).toFixed(2);
+  const money=n=>{ const r=Math.round(n*100)/100; return (r<0?'-$':'$')+Math.abs(r).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  const escA=x=>String(x??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  // Amount line with an editable box
+  const line=(no,lbl,key,opts={})=>{
+    const n=val[key], edited=ov[key]!==undefined;
+    const isZero=Math.abs(n)<0.005;
+    const sub=opts.sub?`<small>${opts.sub}</small>`:'';
+    const autoNote=edited?`<small class="tf-auto">Edited · auto was ${money(auto[key])} <button class="tf-reset" title="Back to auto" onclick="resetTfOverride('${key}')">↺</button></small>`:'';
+    return `<div class="tf-line${isZero&&!opts.key&&!edited?' zero':''}${opts.key?' key':''}${edited?' edited':''}"><span class="no">${no}</span><span class="lbl">${lbl}${sub}${autoNote}</span>
+      <input class="tf-amt" inputmode="decimal" value="${fmt(n)}" onchange="setTfOverride('${key}',this.value)" onfocus="this.select()"></div>`;
+  };
+  // Text / choice lines
+  const txt=(no,lbl,key,ph='')=>`<div class="tf-line"><span class="no">${no}</span><span class="lbl">${lbl}</span><input class="tf-txt" value="${escA(info[key])}" placeholder="${escA(ph)}" onchange="setTfInfo('${key}',this.value)"></div>`;
+  const yn=(no,lbl,key,sub='')=>`<div class="tf-line"><span class="no">${no}</span><span class="lbl">${lbl}${sub?`<small>${sub}</small>`:''}</span><select class="tf-txt tf-sel" onchange="setTfInfo('${key}',this.value)">
+      ${[['yes','Yes'],['no','No'],['','(blank)']].map(([v,l])=>`<option value="${v}"${info[key]===v?' selected':''}>${l}</option>`).join('')}</select></div>`;
+  const fixed=(no,lbl,text,sub='')=>`<div class="tf-line"><span class="no">${no}</span><span class="lbl">${lbl}${sub?`<small>${sub}</small>`:''}</span><span class="val">${text}</span></div>`;
+  const part=t=>`<div class="tf-part">${t}</div>`;
+
+  ge('tf_method').innerHTML=`<b>Cash method.</b> ${yrSales.length} sale${yrSales.length!==1?'s':''} paid out in ${year} (payout = sale date + ${lag} day${lag!==1?'s':''} unless you set the real date below) · ${yrExp.length} expense${yrExp.length!==1?'s':''} dated ${year}.
+    Gross receipts leave out sales tax eBay collected and paid for you. Inventory cost is deducted when each item sells, in the same year the sale counts.
+    <b>Every amount box is editable</b>: type over it and the totals under it update. Edits are saved on this device for ${year}. ${nEdits?`<b>${nEdits} line${nEdits!==1?'s':''} edited</b> · <a href="#" onclick="resetAllTfOverrides();return false;">put all back to auto</a>`:''}`;
+
+  const warns=[];
+  if(val.C36<0) warns.push(`Part III purchases came out negative (${money(val.C36)}). Your start-of-year inventory looks too high or end-of-year too low. Check both inventory boxes.`);
+  if(Math.abs(val.C42-R.soldCogs)>=0.01) warns.push(`Line 42 (${money(val.C42)}) doesn't match the cost of the items you sold in ${year} (${money(R.soldCogs)}). Check your Part III edits.`);
+  const srcAmt=yrExp.filter(e=>e.category==='Sourcing').reduce((a,e)=>a+(+e.amount||0),0);
+  if(srcAmt>0) warns.push(`You have ${money(srcAmt)} of "Sourcing" expenses in ${year}. If any of that is the cost of AirPods you resell, remove it: inventory cost is already deducted through COGS, so it would be counted twice.`);
+  const noCogs=yrSales.filter(s=>!(+s.cogs)&&!(+s.refund)).length;
+  if(noCogs) warns.push(`${noCogs} sale${noCogs!==1?'s':''} in ${year} ha${noCogs!==1?'ve':'s'} no COGS. Without the item cost you'd pay tax on the full sale price.`);
+  if(!SS_WAGE_BASE[year]) warns.push(`The ${year} Social Security wage base isn't published yet, so Schedule SE uses the 2026 figure ($184,500).`);
+  if(year!==2026) warns.push(`The PDF export fills the 2026 IRS forms. For ${year}, use the numbers here with that year's forms.`);
+  ge('tf_warnings').innerHTML=warns.map(w=>`<div class="tf-warn">⚠ ${w}</div>`).join('');
+
+  const partVRows=partV.map(r=>r.extra===undefined
+    ? line('',escA(r.d),r.key)
+    : `<div class="tf-line edited"><span class="no"></span><span class="lbl"><input class="tf-txt" value="${escA(r.d)}" placeholder="Description (e.g. Bank fees)" onchange="setTfExtra(${r.extra},'d',this.value)"></span>
+        <span class="tf-amt-wrap"><input class="tf-amt" inputmode="decimal" value="${fmt(r.a)}" onchange="setTfExtra(${r.extra},'a',this.value)" onfocus="this.select()"><button class="tf-reset" title="Remove row" onclick="deleteTfExtra(${r.extra})">✕</button></span></div>`
+  ).join('')||`<div class="tf-note">No other expenses yet.</div>`;
+
+  ge('tf_schedC').innerHTML=`<div class="card-title">Schedule C · Profit or Loss From Business <small>${year}</small></div>
+    ${part('Your info (for the PDFs)')}
+    ${txt('','First name','first')}
+    ${txt('','Last name','last')}
+    <div class="tf-note" style="margin:2px 0 4px;">Your SSN isn't stored in FlipLedger. Type it into the PDFs after you download them, they stay fillable.</div>
+    ${txt('A','Principal business or profession','business')}
+    ${txt('B','Business code','code')}
+    ${txt('C','Business name','bizName','Leave blank if none')}
+    ${txt('E','Business address','address','Number and street')}
+    ${txt('','Apt. no.','apt')}
+    ${txt('','City','city')}
+    ${txt('','State','state')}
+    ${txt('','ZIP code','zip')}
+    ${fixed('F','Accounting method','Cash')}
+    ${yn('G','Materially participated in 2026?','G')}
+    <div class="tf-line"><span class="no">H</span><span class="lbl">Started or acquired this business in ${year}</span><input type="checkbox" ${info.H?'checked':''} onchange="setTfInfo('H',this.checked)"></div>
+    ${yn('I','Payments requiring Form 1099?','I','Usually No for a solo reseller')}
+    ${yn('J','If Yes, did you file the 1099s?','J')}
+    ${part('Part I · Income')}
+    ${line('1','Gross receipts or sales','C1',{sub:'Order totals minus sales tax eBay collected'})}
+    ${line('2','Returns and allowances','C2',{sub:'Refunds to buyers'})}
+    ${line('3','Subtract line 2 from line 1','C3')}
+    ${line('4','Cost of goods sold (line 42)','C4')}
+    ${line('5','Gross profit','C5')}
+    ${line('6','Other income','C6')}
+    ${line('7','Gross income','C7',{key:true})}
+    ${part('Part II · Expenses')}
+    ${line('8','Advertising','C8',{sub:'eBay promoted listing (ad) fees + Advertising expenses'})}
+    ${line('9','Car and truck expenses','C9',{sub:'Not tracked in FlipLedger'})}
+    ${line('10','Commissions and fees','C10',{sub:'eBay transaction fees + other fees'})}
+    ${line('11','Contract labor','C11')}
+    ${line('12','Depletion','C12')}
+    ${line('13','Depreciation and section 179','C13')}
+    ${line('14','Employee benefit programs','C14')}
+    ${line('15','Insurance (other than health)','C15')}
+    ${line('16a','Interest: mortgage','C16a')}
+    ${line('16b','Interest: vehicle loan','C16b')}
+    ${line('16c','Interest: other','C16c')}
+    ${line('17','Legal and professional services','C17')}
+    ${line('18','Office expense','C18',{sub:'Office + Software expenses'})}
+    ${line('19','Pension and profit-sharing plans','C19')}
+    ${line('20a','Rent: vehicles, machinery, equipment','C20a')}
+    ${line('20b','Rent: other business property','C20b',{sub:'Storage expenses'})}
+    ${line('21','Repairs and maintenance','C21')}
+    ${line('22','Supplies','C22',{sub:'Supplies + Tools expenses'})}
+    ${line('23','Taxes and licenses','C23')}
+    ${line('24a','Travel','C24a')}
+    ${line('24b','Deductible meals','C24b')}
+    ${line('25','Utilities','C25',{sub:'Phone/Internet expenses (business share only)'})}
+    ${line('26','Wages','C26')}
+    ${line('27a','Energy efficient buildings deduction','C27a')}
+    ${line('27b','Other expenses (line 48)','C27b')}
+    ${line('28','Total expenses','C28',{key:true})}
+    ${line('29','Tentative profit or (loss)','C29')}
+    ${txt('30a','Home total sq ft (simplified method)','homeSqft')}
+    ${fixed('30b','Business-use sq ft',R.sqft?String(R.sqft):'—','Set in "Home Office Sq Ft" above')}
+    ${line('30','Business use of home','C30',{sub:R.sqft?`Simplified method: ${R.sqft} sq ft × $5`:'Enter sq ft above if you have a home office'})}
+    ${line('31','Net profit or (loss)','C31',{key:true,sub:'Goes to Schedule 1 line 3 and Schedule SE line 2'})}
+    ${val.C31<0?fixed('32a','All investment is at risk','☑ Checked'):''}
+    ${part('Part III · Cost of Goods Sold')}
+    ${fixed('33','Method used to value closing inventory','a · Cost')}
+    ${fixed('34','Change in determining inventory?','No')}
+    ${line('35','Inventory at beginning of year','C35')}
+    ${line('36','Purchases','C36',{sub:'Worked out so lines 35–42 tie to the cost of items sold'})}
+    ${line('37','Cost of labor','C37')}
+    ${line('38','Materials and supplies','C38')}
+    ${line('39','Other costs','C39')}
+    ${line('40','Add lines 35 through 39','C40')}
+    ${line('41','Inventory at end of year','C41',{sub:st.endInv[year]!==undefined?'Entered above':(year===R.curYear?'Current stock × unit cost':'Enter above')})}
+    ${line('42','Cost of goods sold','C42',{key:true,sub:'Line 40 minus line 41'})}
+    ${part('Part IV · Vehicle')}
+    ${fixed('43–47','Vehicle information','Skip','Only if you claim line 9. Fill it on the PDF.')}
+    ${part('Part V · Other Expenses')}
+    ${partVRows}
+    <div style="margin:5px 0;"><button class="btn btn-ghost" onclick="addTfExtra()">+ Add other expense</button></div>
+    ${line('48','Total other expenses','C48',{key:true})}`;
+
+  ge('tf_schedSE').innerHTML=`<div class="card-title">Schedule SE · Self-Employment Tax <small>${year}</small></div>
+    ${line('2','Net profit from Schedule C line 31','SE2')}
+    ${line('3','Combine lines 1a, 1b, and 2','SE3')}
+    ${line('4a','Line 3 × 92.35%','SE4a')}
+    ${line('4c','Combine 4a and 4b','SE4c',{sub:R.owesSE?'':'Under $400: no SE tax owed, stop here'})}
+    ${line('6','Add lines 4c and 5b','SE6')}
+    ${fixed('7','Social Security wage base',money(R.base))}
+    ${line('8a','W-2 Social Security wages','SE8a',{sub:'From W-2 boxes 3 + 7 (or set above)'})}
+    ${line('8d','Add lines 8a–8c','SE8d')}
+    ${line('9','Subtract line 8d from line 7','SE9')}
+    ${line('10','Social Security: smaller of 6 or 9 × 12.4%','SE10')}
+    ${line('11','Medicare: line 6 × 2.9%','SE11')}
+    ${line('12','Self-employment tax','SE12',{key:true,sub:'Goes to Schedule 2 line 4'})}
+    ${line('13','Deduction for half of SE tax','SE13',{key:true,sub:'Goes to Schedule 1 line 15'})}`;
+
+  ge('tf_sched1').innerHTML=`<div class="card-title">Schedule 1 · Additional Income & Adjustments <small>${year}</small></div>
+    ${line('3','Business income or (loss)','S1_3',{sub:'From Schedule C line 31'})}
+    ${line('10','Additional income','S1_10',{key:true,sub:'Add any other Schedule 1 income here'})}
+    ${line('15','Deductible part of SE tax','S1_15')}
+    ${line('26','Adjustments to income','S1_26',{key:true,sub:'Add any other adjustments here'})}`;
+
+  ge('tf_sched2').innerHTML=`<div class="card-title">Schedule 2 · Additional Taxes <small>${year}</small></div>
+    ${line('4','Self-employment tax','S2_4')}
+    ${line('21','Total additional taxes','S2_21',{key:true,sub:'Add any other Schedule 2 taxes here'})}`;
+
+  ge('tf_1040').innerHTML=`<div class="card-title">Form 1040 · What This Business Adds <small>${year}</small></div>
+    ${line('8','Additional income from Schedule 1 line 10','F8')}
+    ${line('10','Adjustments from Schedule 1 line 26','F10')}
+    ${line('13b','Qualified business income deduction (est.)','F13b',{sub:'20% of (net profit − half SE tax), Form 8995. Capped at 20% of your taxable income, so it may be less.'})}
+    ${line('23','Other taxes incl. SE tax (Schedule 2 line 21)','F23')}
+    <div class="tf-note">The PDF fills only these lines and your name. Your W-2 pay, standard deduction and income tax (line 16) come from the rest of your return, so fill those on the PDF.</div>`;
+
+  // ── Year-end boundary sales: sold within ~10 days of Jan 1 on either side
+  // Late-December sales of this year and last year (their payout can land in
+  // the next year), plus any sale whose payout date you set for this year.
+  const near=sales.filter(s=>{
+    const sy=+(s.date||'').slice(0,4), md=(s.date||'').slice(5);
+    return ((sy===year||sy===year-1)&&md>='12-20') || (s.payoutDate&&s.payoutDate.startsWith(year+'-'));
+  }).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  ge('tf_boundaryEmpty').style.display=near.length?'none':'block';
+  ge('tf_boundaryBody').innerHTML=near.map(s=>{
+    const pd=salePayoutDate(s,lag);
+    return `<tr><td>${s.date||''}</td><td class="td-title" title="${s.title||''}">${s.title||''}</td><td>${s.notes||''}</td>
+      <td>${money((+s.sold||0)-(+s.salestax||0))}</td>
+      <td><input type="date" class="tf-boundary-date" value="${pd}" onchange="setSalePayoutDate(${JSON.stringify(s.id)},this.value)">${s.payoutDate?'':' <span style="font-size:9px;color:var(--text3);">est.</span>'}</td>
+      <td class="fw">${pd.slice(0,4)}</td></tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// TAX FORMS — fill the 2026 IRS PDFs (public/forms) with pdf-lib
+// ═══════════════════════════════════════════
+// Field names were mapped from the IRS 2026 fillable PDFs by position.
+// The PDFs stay fillable after export so anything else can be typed in.
+const TF_PDF = {
+  sc:{file:'f1040sc.pdf', title:'Schedule C'},
+  sse:{file:'f1040sse.pdf', title:'Schedule SE'},
+  s1:{file:'f1040s1.pdf', title:'Schedule 1'},
+  s2:{file:'f1040s2.pdf', title:'Schedule 2'},
+  f1040:{file:'f1040.pdf', title:'Form 1040'}
+};
+function tfPdfMap(){
+  const {R,info}=tfLast, v=R.val;
+  const name=[info.first,info.last].filter(Boolean).join(' ');
+  const amt=(n,keepZero)=>{ const r=Math.round(n*100)/100; if(!keepZero&&Math.abs(r)<0.005) return ''; const s=Math.abs(r).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); return r<0?`(${s})`:s; };
+  const C=(k,z)=>amt(v['C'+k],z);
+  const sc={text:{
+      f1_1:name, f1_3:info.business, f1_4:info.code, f1_5:info.bizName, f1_7:info.address, f1_8:info.apt,
+      f1_9:info.city, f1_10:info.state, f1_11:info.zip,
+      f1_13:C(1,true), f1_14:C(2), f1_15:C(3,true), f1_16:C(4), f1_17:C(5,true), f1_18:C(6), f1_19:C(7,true),
+      f1_20:C(8), f1_21:C(9), f1_22:C(10), f1_23:C(11), f1_24:C(12), f1_25:C(13), f1_26:C(14), f1_27:C(15),
+      f1_28:C('16a'), f1_29:C('16b'), f1_31:C('16c'), f1_32:C(17), f1_33:C(18), f1_34:C(19), f1_35:C('20a'),
+      f1_36:C('20b'), f1_37:C(21), f1_38:C(22), f1_39:C(23), f1_40:C('24a'), f1_41:C('24b'), f1_42:C(25),
+      f1_43:C(26), f1_44:C('27a'), f1_45:C('27b'), f1_46:C(28,true), f1_47:C(29,true),
+      f1_48:R.sqft?String(info.homeSqft||''):'', f1_49:R.sqft?String(R.sqft):'', f1_50:C(30), f1_51:C(31,true),
+      f2_1:C(35,true), f2_2:C(36,true), f2_3:C(37), f2_4:C(38), f2_5:C(39), f2_6:C(40,true), f2_7:C(41,true), f2_8:C(42,true),
+      f2_33:C(48)
+    }, check:['c1_1[0]','c2_1[0]','c2_4[1]']};          // F cash, 33a cost, 34 No
+  if(info.G==='yes') sc.check.push('c1_2[0]'); else if(info.G==='no') sc.check.push('c1_2[1]');
+  if(info.H) sc.check.push('c1_3[0]');
+  if(info.I==='yes') sc.check.push('c1_4[0]'); else if(info.I==='no') sc.check.push('c1_4[1]');
+  if(info.J==='yes') sc.check.push('c1_5[0]'); else if(info.J==='no') sc.check.push('c1_5[1]');
+  if(v.C31<0) sc.check.push('c1_7[0]');                // 32a all investment at risk
+  // Part V: 9 rows on the form; extra rows fold into the last one
+  const rows=R.partV.filter(r=>Math.abs(r.a)>=0.005);
+  const fit=rows.length>9?[...rows.slice(0,8),{d:'Other (see statement)',a:rows.slice(8).reduce((a,r)=>a+r.a,0)}]:rows;
+  fit.forEach((r,i)=>{ sc.text['f2_'+(15+i*2)]=r.d; sc.text['f2_'+(16+i*2)]=amt(r.a); });
+
+  const se=v, S=(k,z)=>amt(se['SE'+k],z);
+  const sse={text:{f1_1:name, f1_5:S(2,true), f1_6:S(3,true), f1_7:S('4a',true), f1_9:S('4c',true)}, check:[]};
+  if(R.owesSE) Object.assign(sse.text,{f1_12:S(6), f1_14:S('8a'), f1_17:S('8d'), f1_18:S(9), f1_19:S(10), f1_20:S(11), f1_21:S(12,true), f1_22:S(13,true)});
+  const s1={text:{f1_01:name, f1_07:amt(v.S1_3,true), f1_38:amt(v.S1_10,true), f2_05:amt(v.S1_15), f2_30:amt(v.S1_26)}, check:[]};
+  const s2={text:{f1_01:name, f1_15:amt(v.S2_4), f2_20:amt(v.S2_21)}, check:[]};
+  const f1040={text:{f1_14:info.first, f1_15:info.last, f1_72:amt(v.F8,true), f1_74:amt(v.F10), f2_05:amt(v.F13b), f2_16:amt(v.F23)}, check:[]};
+  return {sc,sse,s1,s2,f1040};
+}
+let tfPdfLibPromise=null;
+function loadPdfLib(){
+  if(window.PDFLib) return Promise.resolve(window.PDFLib);
+  if(!tfPdfLibPromise) tfPdfLibPromise=new Promise((res,rej)=>{
+    const sc=document.createElement('script'); sc.src='vendor/pdf-lib.min.js';
+    sc.onload=()=>res(window.PDFLib); sc.onerror=()=>{tfPdfLibPromise=null;rej(new Error('Could not load the PDF tool'));};
+    document.head.appendChild(sc);
+  });
+  return tfPdfLibPromise;
+}
+async function buildTaxPdf(id){
+  const PDFLib=await loadPdfLib();
+  const def=TF_PDF[id], data=tfPdfMap()[id];
+  const resp=await fetch('forms/'+def.file);
+  if(!resp.ok) throw new Error(def.title+' PDF not found');
+  const doc=await PDFLib.PDFDocument.load(await resp.arrayBuffer());
+  const form=doc.getForm();
+  try{ form.deleteXFA(); }catch(e){}
+  const fields=form.getFields();
+  const find=short=>fields.find(f=>f.getName().endsWith('.'+(short.includes('[')?short:short+'[0]')));
+  for(const [k,val] of Object.entries(data.text)){
+    const f=find(k);
+    if(f && f.setText && val!==undefined && val!==null) { try{ f.setText(String(val)); }catch(e){ console.warn('PDF field',k,e); } }
+  }
+  for(const k of data.check){
+    const f=find(k);
+    if(!f) continue;
+    try{ if(f.check) f.check(); else if(f.select) f.select(f.getOptions()[0]); }catch(e){ console.warn('PDF box',k,e); }
+  }
+  return doc.save();
+}
+function tfDownload(bytes, name){
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  const a=document.createElement('a'); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+async function exportTaxPdf(id){
+  if(!tfLast) renderTaxForms();
+  const btn=ge('tfpdf_'+id); if(btn){ btn.disabled=true; btn.textContent='Filling…'; }
+  try{
+    const bytes=await buildTaxPdf(id);
+    tfDownload(bytes, `${tfLast.year} ${TF_PDF[id].title} - FlipLedger.pdf`);
+    toast('📄 '+TF_PDF[id].title+' downloaded');
+  }catch(e){ console.error(e); alert('Could not fill '+TF_PDF[id].title+': '+e.message); }
+  finally{ if(btn){ btn.disabled=false; btn.textContent='📄 '+TF_PDF[id].title; } }
+}
+async function exportAllTaxPdfs(){
+  for(const id of Object.keys(TF_PDF)){ await exportTaxPdf(id); await new Promise(r=>setTimeout(r,600)); }
 }
 
 // ═══════════════════════════════════════════
