@@ -6,7 +6,7 @@
 2. Click **New repository** → name it `flipledger` → set to **Private** → click **Create**
 3. Upload these files to the repo (drag & drop works):
    - `public/index.html`
-   - `api/ebay.js`
+   - `api/` (all files)
    - `vercel.json`
    - `package.json`
 4. Go to **vercel.com** → sign up free with your GitHub account
@@ -18,32 +18,44 @@ That URL is your app. Bookmark it — it's always live.
 
 ---
 
-## Step 2 — Set up eBay API Sync (one-time, ~10 minutes)
+## Step 2 — Automatic eBay sync (one-time, ~10 minutes)
 
-### 2a. Create a free eBay Developer account
+FlipLedger reads your orders (Fulfillment API) and each order's earnings breakdown
+(Finances API) straight from eBay. New orders become sales, labels / ad fees / refunds
+that show up later are filled in, and every new sale takes its cost from the **oldest
+inventory batch** that still has units (FIFO), so each sale keeps the real cost of the unit.
 
-1. Go to **developer.ebay.com**
-2. Sign in with your regular eBay seller account
-3. Click **My Account** → **Application Access Keys**
-4. Click **Create an App Key Set** → give it any name (e.g. "FlipLedger")
-5. Select **Production** environment
+### 2a. eBay developer keys
 
-### 2b. Get your User OAuth Token
+1. Sign in at **developer.ebay.com** → **Application Keys** → use (or create) a **Production** key set.
+2. Note the **App ID (Client ID)** and **Cert ID (Client Secret)**.
+3. Click **User Tokens** → **Get a Token from eBay via Your Application** → **Add eBay Redirect URL**:
+   - *Your auth accepted URL*: `https://flipledger-seven.vercel.app/api/ebay-callback`
+   - *Your auth declined URL*: `https://flipledger-seven.vercel.app/`
+   - Turn on **OAuth**, save, and copy the **RuName** (looks like `Name-Name-FlipLe-abcdefg`).
 
-1. In your app's key page, click **Get a Token from eBay via Your Application**
-2. Sign in with your eBay seller account when prompted
-3. Click **Accept** to grant access
-4. Copy the **User Token** (it's a long string starting with `v^1.1#i^1...`)
+### 2b. Add them to Vercel
 
-### 2c. Use it in FlipLedger
+Vercel → the flipledger project → **Settings → Environment Variables** (Production), then redeploy:
 
-1. Open your FlipLedger app (the Vercel URL)
-2. Click **⟳ eBay** in the top bar
-3. Click the **🔗 API Sync** tab
-4. Paste your token in the box → set a date range → click **Sync**
-5. Your orders will auto-import with title, price, fees, shipping, and date filled in
+| Name | Value |
+|---|---|
+| `EBAY_CLIENT_ID` | App ID (Client ID) |
+| `EBAY_CLIENT_SECRET` | Cert ID (Client Secret) |
+| `EBAY_RUNAME` | RuName |
 
-**Token lasts ~18 months.** When it expires, repeat step 2b.
+### 2c. Connect
+
+Open FlipLedger (signed in) → **⟳ eBay** → **🔗 API Sync** → **Connect eBay** → sign in to eBay and accept.
+After that it syncs every 30 minutes while FlipLedger is open, or on **Sync now**.
+The connection lasts about 18 months; then click Connect eBay again.
+
+How figures map: Sold For = order total (incl. sales tax), Sales Tax = eBay-collected tax,
+Transaction Fee = eBay transaction fees, Ad Fee = Ad Fee General, Shipping = label,
+Notes = order number. Full refunds: Refund = Sold For and Sales Tax 0. Orders already in
+Sale History are matched by order number; sales logged by hand are only changed after you
+press **Use eBay** in the review list. A canceled order that never shipped goes back into
+the batch it came from.
 
 ---
 
@@ -51,5 +63,5 @@ That URL is your app. Bookmark it — it's always live.
 
 - **Your data** (sales, expenses, deposits, photos) is still stored in your browser's localStorage on whatever device you're using. The Vercel server only touches eBay — it never stores any of your data.
 - **Photos** are stored as base64 in localStorage. If you use the app on a different browser or device, use **↓ Backup** to export and **↑ Import** to restore.
-- **COGS** (your product cost) will always be blank on imported orders since eBay doesn't know what you paid. Fill those in using the edit button (✎) in Sale History.
+- **COGS** on synced orders comes from your inventory batches (oldest first). Add a batch (✎ on the inventory item → Add batch) whenever you buy more units at a new price.
 - The CSV Import tab works without any of this setup — you can always use that as a fallback.

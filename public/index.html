@@ -1097,10 +1097,21 @@
       <div class="form-grid fg2">
         <div class="fgrp span2"><label>Item Name *</label><input type="text" id="ei_name" maxlength="200"></div>
         <div class="fgrp"><label>SKU / Code</label><input type="text" id="ei_sku" maxlength="80"></div>
-        <div class="fgrp"><label>Unit Cost (COGS) $</label><input type="number" id="ei_cost" step="0.01" min="0" max="999999"></div>
+        <div class="fgrp"><label>Unit Cost for added units $</label><input type="number" id="ei_cost" step="0.01" min="0" max="999999"></div>
         <div class="fgrp"><label>Adjust Stock</label><input type="number" id="ei_adjust" placeholder="e.g. +5 or -2" step="1"></div>
         <div class="fgrp"><label>Adjust Reason</label><input type="text" id="ei_adjust_reason" placeholder="e.g. Restock, damage..." maxlength="150"></div>
         <div class="fgrp span2"><label>Notes</label><input type="text" id="ei_notes" maxlength="300"></div>
+      </div>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;">Batches (oldest sells first)</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px;line-height:1.5;">Each sale takes its cost from the oldest batch that still has units, so every sale keeps the real cost of the unit it used.</div>
+        <div id="ei_lots"></div>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr auto;gap:6px;margin-top:8px;align-items:end;">
+          <div class="fgrp"><label>Units bought</label><input type="number" id="ei_lot_qty" step="1" min="1" placeholder="10"></div>
+          <div class="fgrp"><label>Cost per unit $</label><input type="number" id="ei_lot_cost" step="0.01" min="0" placeholder="8.50"></div>
+          <div class="fgrp"><label>Bought on</label><input type="date" id="ei_lot_date"></div>
+          <button class="btn btn-ghost" type="button" onclick="addLotFromEditor()">+ Add batch</button>
+        </div>
       </div>
     </div>
     <div class="modal-footer">
@@ -1151,30 +1162,42 @@
 
       <!-- API TAB -->
       <div id="ebay-api-tab" style="display:none;">
-        <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:11px;color:var(--text2);line-height:1.6;">
-          <strong style="color:var(--text);">One-time setup (free):</strong><br>
-          1. Go to <strong style="color:var(--accent-light);">developer.ebay.com</strong> → Sign in with your eBay account<br>
-          2. Create an app → get your <strong style="color:var(--accent-light);">User Token</strong> (OAuth)<br>
-          3. Paste it below — it's saved locally, never sent anywhere
-        </div>
-        <div class="fgrp" style="margin-bottom:10px;">
-          <label>eBay User OAuth Token</label>
-          <input type="password" id="ebayToken" placeholder="v^1.1#i^1#r^0#p^3#f^0#I^3#t^..." style="font-family:monospace;font-size:11px;">
-        </div>
-        <div class="form-grid fg2" style="margin-bottom:10px;">
-          <div class="fgrp">
-            <label>From Date</label>
-            <input type="date" id="ebayFromDate">
+        <div id="ebaySyncNotConnected">
+          <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:11px;color:var(--text2);line-height:1.6;">
+            <strong style="color:var(--text);">Automatic eBay sync</strong><br>
+            Connect your eBay store once. FlipLedger then pulls new orders, labels, ad fees and refunds straight from eBay every 30 minutes while it's open, and each new sale takes its AirPods cost from your oldest inventory batch.
           </div>
-          <div class="fgrp">
-            <label>To Date</label>
-            <input type="date" id="ebayToDate">
-          </div>
+          <button class="btn btn-primary" onclick="connectEbay()" style="width:100%;">🔗 Connect eBay</button>
         </div>
-        <div id="ebayApiStatus" style="display:none;padding:8px 10px;border-radius:5px;font-size:11px;margin-bottom:8px;"></div>
-        <button class="btn btn-primary" onclick="syncEbayApi()" style="width:100%;">⟳ Sync Orders from eBay</button>
-        <div style="margin-top:10px;padding:8px 10px;background:var(--surface2);border-radius:5px;font-size:11px;color:var(--text3);">
-          Pulls: order title, sale price, eBay fees, shipping, date. COGS still needs to be filled in manually.
+        <div id="ebaySyncConnected" style="display:none;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:11px;color:var(--text2);">
+            <span id="ebayConnInfo">✓ eBay connected</span>
+            <button class="btn btn-ghost" onclick="disconnectEbay()" style="font-size:11px;padding:4px 8px;">Disconnect</button>
+          </div>
+          <div class="form-grid fg2" style="margin-bottom:10px;">
+            <div class="fgrp">
+              <label>Import new orders from</label>
+              <input type="date" id="ebaySyncFrom" onchange="saveEbaySyncSettings()">
+            </div>
+            <div class="fgrp">
+              <label>Inventory item for new sales</label>
+              <select id="ebaySyncInv" onchange="saveEbaySyncSettings()"></select>
+            </div>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);margin-bottom:10px;cursor:pointer;">
+            <input type="checkbox" id="ebaySyncAuto" onchange="saveEbaySyncSettings()"> Sync automatically every 30 minutes while FlipLedger is open
+          </label>
+          <button class="btn btn-primary" id="ebaySyncBtn" onclick="syncEbayNow(true)" style="width:100%;">⟳ Sync now</button>
+          <div id="ebayLastSync" style="margin-top:6px;font-size:10px;color:var(--text3);"></div>
+        </div>
+        <div id="ebayApiStatus" style="display:none;padding:8px 10px;border-radius:5px;font-size:11px;margin-top:8px;white-space:pre-line;"></div>
+        <div id="ebayReviewWrap" style="display:none;margin-top:10px;">
+          <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;">Logged sales that differ from eBay</div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:6px;">These were logged by hand and don't match eBay's figures yet (often a label, ad fee or refund that came later). Cost and stock are never changed here.</div>
+          <div style="max-height:220px;overflow-y:auto;"><table style="width:100%;border-collapse:collapse;" id="ebayReviewTable"></table></div>
+        </div>
+        <div style="margin-top:10px;padding:8px 10px;background:var(--surface2);border-radius:5px;font-size:11px;color:var(--text3);line-height:1.5;">
+          Sold For = order total, plus Sales Tax, Transaction fees, Ad Fee General, Shipping = label, Notes = order number, all as eBay reports them. Orders already in Sale History are matched by order number and never added twice. Net ex-COGS is checked against eBay's Order earnings.
         </div>
       </div>
 
@@ -1366,6 +1389,8 @@
 const SUPA_URL  = 'https://uacozrldoipvurjrtipd.supabase.co';   // e.g. https://abcxyz.supabase.co
 const SUPA_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVhY296cmxkb2lwdnVyanJ0aXBkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwMjkxMDUsImV4cCI6MjA5MTYwNTEwNX0.zxQx4_5YTZKzRae8N1V2rQOBiZbCVDoSEKlNDhFi75I';
 
+// eBay sign-in returns here with #ebay_connected=… (or #ebay_error=…); read it before anything touches the hash.
+let EBAY_RETURN_HASH = location.hash;
 const supa = (typeof supabase !== 'undefined' && SUPA_URL && SUPA_KEY)
   ? supabase.createClient(SUPA_URL, SUPA_KEY)
   : null;
@@ -2643,7 +2668,7 @@ function computeTaxForms(year, st){
   const c2=v('C2',sum(yrSales,s=>s.refund));
   const c3=v('C3',c1-c2);
   // Part III
-  const autoEnd=sum(inventory,i=>(+i.stock||0)*(+i.cost||0));
+  const autoEnd=inventoryValue();
   const c35=v('C35',st.begInv[year]!==undefined?+st.begInv[year]:0);
   const c41=v('C41',st.endInv[year]!==undefined?+st.endInv[year]:(year===curYear?autoEnd:0));
   const soldCogs=sum(yrSales,s=>s.cogs);
@@ -3424,15 +3449,9 @@ function openEbayModal() {
   ge('ebayImportBtn').style.display   = 'none';
   ge('ebayCsvInput').value            = '';
   ge('ebayApiStatus').style.display   = 'none';
-  // Set default date range to last 90 days
-  const to   = new Date();
-  const from = new Date(); from.setDate(from.getDate()-90);
-  ge('ebayToDate').value   = to.toISOString().split('T')[0];
-  ge('ebayFromDate').value = from.toISOString().split('T')[0];
-  // Restore saved token if any
-  const saved = localStorage.getItem('fl_ebay_token');
-  if(saved) ge('ebayToken').value = saved;
-  switchEbayTab('csv');
+  localStorage.removeItem('fl_ebay_token');   // old pasted-token flow, no longer used
+  renderEbaySyncPanel();
+  switchEbayTab(ebayConn() ? 'api' : 'csv');
   ge('ebayModal').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -3613,80 +3632,344 @@ function confirmEbayImport() {
 }
 
 // ═══════════════════════════════════════════
-// EBAY API SYNC
-// Uses eBay Sell Fulfillment API (OAuth User Token)
+// EBAY AUTO SYNC
+// Connect once (OAuth via /api/ebay-connect → eBay → /api/ebay-callback). The
+// encrypted connection is kept on the FlipLedger account (Supabase user metadata).
+// /api/ebay-sync returns orders + eBay order earnings; they are merged here:
+//   • new order  → new sale, cost taken from the oldest inventory batch (FIFO)
+//   • order already logged by sync → figures kept up to date (labels, ad fees, refunds)
+//   • order logged by hand → adopted if it already matches eBay, otherwise listed for review
+// Before merging we push pending edits and pull the latest cloud copy, because the
+// cloud save is a whole-blob "last write wins" upsert.
 // ═══════════════════════════════════════════
-async function syncEbayApi() {
-  const token = ge('ebayToken').value.trim();
-  if(!token) { alert('Paste your eBay OAuth User Token first.'); return; }
+const EBAY_SYNC_EVERY_MS = 30*60*1000;
+const EBAY_FETCH_DAYS    = 90;
+const EBAY_FIG_KEYS      = ['sold','salestax','txfee','adfee','shipping','refund','otherfee'];
+let ebaySyncInFlight = false;
+let ebaySyncInterval = null;
+let ebayReview = [];
 
-  localStorage.setItem('fl_ebay_token', token);
+function ebayConn()    { return currentUser?.user_metadata?.ebay_conn || null; }
+function ebayConnExp() { return +currentUser?.user_metadata?.ebay_conn_exp || 0; }
+function ebayOrderIdOf(s) {
+  if(s?.ebayOrderId) return s.ebayOrderId;
+  const m = String(s?.notes||'').match(/\b\d{2}-\d{5}-\d{5}\b/);
+  return m ? m[0] : null;
+}
+function ebaySyncSettings() {
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem('fl_ebay_sync')||'{}') || {}; } catch(e) {}
+  if(st.auto === undefined) st.auto = true;
+  return st;
+}
+function defaultEbayFrom() {
+  const ds = sales.filter(s=>ebayOrderIdOf(s) && s.date).map(s=>s.date).sort();
+  return ds.length ? ds[ds.length-1] : today();
+}
+function defaultEbayInvId() {
+  const st = ebaySyncSettings();
+  if(st.invId && inventory.some(i=>i.id===st.invId)) return st.invId;
+  const counts = {};
+  sales.forEach(s=>{ if(s.invItemId) counts[s.invItemId]=(counts[s.invItemId]||0)+1; });
+  const best = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).map(Number).find(id=>inventory.some(i=>i.id===id));
+  return best || inventory[0]?.id || null;
+}
+function saveEbaySyncSettings() {
+  const st = ebaySyncSettings();
+  st.from  = ge('ebaySyncFrom').value || null;
+  st.invId = parseInt(ge('ebaySyncInv').value)||null;
+  st.auto  = !!ge('ebaySyncAuto').checked;
+  localStorage.setItem('fl_ebay_sync', JSON.stringify(st));
+  startEbayAutoSync();
+}
+function ebayLocalDate(iso) {
+  const d = new Date(iso||'');
+  if(isNaN(d)) return today();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function ebayStatus(kind, text) {
+  const el = ge('ebayApiStatus');
+  if(!el) return;
+  const c = {
+    info:['var(--blue-dim)','var(--blue-light)','rgba(58,96,144,0.25)'],
+    ok  :['var(--accent-dim)','var(--accent-light)','rgba(61,140,110,0.25)'],
+    warn:['var(--yellow-dim)','var(--yellow-light)','rgba(138,120,64,0.25)'],
+    err :['var(--red-dim)','var(--red-light)','rgba(140,74,74,0.25)'],
+  }[kind] || [];
+  el.style.display = text ? 'block' : 'none';
+  el.style.background = c[0]; el.style.color = c[1]; el.style.border = '1px solid '+c[2];
+  el.textContent = text||'';
+}
+async function ebayAuthHeader() {
+  const { data } = await supa.auth.getSession();
+  const tok = data?.session?.access_token;
+  if(!tok) throw new Error('Your FlipLedger sign-in expired. Reload the page.');
+  return 'Bearer '+tok;
+}
 
-  const fromDate = ge('ebayFromDate').value;
-  const toDate   = ge('ebayToDate').value;
-  if(!fromDate||!toDate) { alert('Set a date range.'); return; }
-
-  const statusEl = ge('ebayApiStatus');
-  statusEl.style.display    = 'block';
-  statusEl.style.background = 'var(--blue-dim)';
-  statusEl.style.color      = 'var(--blue-light)';
-  statusEl.style.border     = '1px solid rgba(58,96,144,0.25)';
-  statusEl.textContent      = '⟳ Connecting to eBay…';
-
-  try {
-    // Call our Vercel proxy — it handles the eBay API call server-side
-    const resp = await fetch('/api/ebay', {
-      method  : 'POST',
-      headers : { 'Content-Type': 'application/json' },
-      body    : JSON.stringify({ token, fromDate, toDate })
-    });
-
-    const data = await resp.json();
-
-    if(!resp.ok) {
-      throw new Error(data.error || `Server error ${resp.status}`);
-    }
-
-    const orders = data.orders || [];
-
-    if(!orders.length) {
-      statusEl.style.background = 'var(--yellow-dim)';
-      statusEl.style.color      = 'var(--yellow-light)';
-      statusEl.style.border     = '1px solid rgba(138,120,64,0.25)';
-      statusEl.textContent      = 'ℹ No orders found in that date range.';
-      return;
-    }
-
-    // Filter out already-imported orders by their eBay order ID (stored in notes)
-    const existingNotes = new Set(sales.map(s => s.notes || ''));
-    const base          = Date.now();
-    const newOrders     = orders
-      .filter(o => !existingNotes.has(`eBay Order: ${o.orderId}`))
-      .map((o, i) => ({ ...o, id: base + i }));
-
-    if(!newOrders.length) {
-      statusEl.style.background = 'var(--yellow-dim)';
-      statusEl.style.color      = 'var(--yellow-light)';
-      statusEl.style.border     = '1px solid rgba(138,120,64,0.25)';
-      statusEl.textContent      = `ℹ All ${orders.length} orders already imported.`;
-      return;
-    }
-
-    sales = [...newOrders, ...sales];
-    save();
-
-    statusEl.style.background = 'var(--accent-dim)';
-    statusEl.style.color      = 'var(--accent-light)';
-    statusEl.style.border     = '1px solid rgba(61,140,110,0.25)';
-    statusEl.textContent      = `✓ Synced ${newOrders.length} new order${newOrders.length!==1?'s':''}! Closing…`;
-    setTimeout(() => { closeEbayModal(); goTo('history'); toast(`✓ Synced ${newOrders.length} eBay orders!`); }, 1200);
-
-  } catch(err) {
-    statusEl.style.background = 'var(--red-dim)';
-    statusEl.style.color      = 'var(--red-light)';
-    statusEl.style.border     = '1px solid rgba(140,74,74,0.25)';
-    statusEl.textContent      = `✕ Error: ${err.message}`;
+function renderEbaySyncPanel() {
+  const connected = !!ebayConn();
+  ge('ebaySyncNotConnected').style.display = connected ? 'none' : 'block';
+  ge('ebaySyncConnected').style.display    = connected ? 'block' : 'none';
+  if(!connected) return;
+  const st  = ebaySyncSettings();
+  const exp = ebayConnExp();
+  ge('ebayConnInfo').textContent = '✓ eBay connected' + (exp ? ` · reconnect by ${new Date(exp).toLocaleDateString()}` : '');
+  ge('ebaySyncFrom').value = st.from || defaultEbayFrom();
+  const invId = defaultEbayInvId();
+  ge('ebaySyncInv').innerHTML = `<option value="">— Don't link inventory —</option>` +
+    inventory.map(i=>`<option value="${i.id}" ${i.id===invId?'selected':''}>${escHtmlEbay(i.name)} — ${i.stock||0} in stock</option>`).join('');
+  ge('ebaySyncAuto').checked = st.auto !== false;
+  let last = null; try { last = JSON.parse(localStorage.getItem('fl_ebay_last')||'null'); } catch(e) {}
+  ge('ebayLastSync').textContent = last?.at ? `Last sync ${new Date(last.at).toLocaleString()}: ${last.summary||''}` : 'Not synced yet on this device.';
+  renderEbayReview();
+}
+function escHtmlEbay(v) {
+  return String(v??'').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function renderEbayReview() {
+  const wrap = ge('ebayReviewWrap');
+  if(!wrap) return;
+  if(!ebayReview.length) { wrap.style.display='none'; return; }
+  wrap.style.display = 'block';
+  const label = {sold:'Sold',salestax:'Tax',txfee:'Tx fee',adfee:'Ad fee',shipping:'Label',refund:'Refund',otherfee:'Other'};
+  const td = 'padding:5px 8px;font-size:11px;border-bottom:1px solid var(--border);';
+  ge('ebayReviewTable').innerHTML = ebayReview.map((r,i)=>{
+    const s = sales.find(x=>x.id===r.saleId);
+    if(!s) return '';
+    const changes = r.keys.map(k=>`${label[k]} $${(+s[k]||0).toFixed(2)} → $${(+r.fig[k]||0).toFixed(2)}`).join(', ');
+    return `<tr>
+      <td style="${td}color:var(--text2);white-space:nowrap;">${escHtmlEbay(s.date)}<br><span style="color:var(--text3);">${escHtmlEbay(r.orderId)}</span></td>
+      <td style="${td}color:var(--text);">${escHtmlEbay(changes)}</td>
+      <td style="${td}text-align:right;"><button class="btn btn-ghost" style="font-size:11px;padding:3px 8px;" onclick="applyEbayReview(${i})">Use eBay</button></td>
+    </tr>`;
+  }).join('') + (ebayReview.length>1 ? `<tr><td colspan="3" style="padding:6px 8px;text-align:right;"><button class="btn btn-ghost" style="font-size:11px;padding:3px 8px;" onclick="applyEbayReview('all')">Use eBay for all ${ebayReview.length}</button></td></tr>` : '');
+}
+function applyEbayReview(which) {
+  const list = which==='all' ? ebayReview.slice() : [ebayReview[which]].filter(Boolean);
+  for(const r of list) {
+    const s = sales.find(x=>x.id===r.saleId);
+    if(!s) continue;
+    r.keys.forEach(k=>{ s[k] = r.fig[k]; });
+    if(r.fig.refund>0 && !s.refundReason) s.refundReason = 'Refunded on eBay';
+    s.ebayOrderId = r.orderId; s.ebayAuto = true; s.ebayEarnings = r.earnings; s.ebaySyncedAt = new Date().toISOString();
   }
+  ebayReview = ebayReview.filter(r=>!list.includes(r));
+  save();
+  renderEbayReview();
+  refreshAll();
+  toast(`✓ Updated ${list.length} sale${list.length!==1?'s':''} from eBay`);
+}
+
+// Figures FlipLedger stores for an eBay order (naim's rules: Sold For = order total incl. tax,
+// full refunds → Refund = Sold For and Sales Tax 0).
+function ebayFigures(o) {
+  const f = { sold:o.sold, salestax:o.salestax, txfee:o.txfee, adfee:o.adfee, shipping:o.shipping, refund:o.refund, otherfee:o.otherfee||0 };
+  const gross = o.gross!=null ? o.gross : (o.sold - o.salestax);
+  if(o.refund>0 && o.refund >= gross-0.005) { f.refund = o.sold; f.salestax = 0; }
+  return f;
+}
+function ebayFigDiff(s, f) {
+  return EBAY_FIG_KEYS.filter(k=>Math.abs((+s[k]||0)-(+f[k]||0))>0.005);
+}
+
+function mergeEbayOrders(orders, opts) {
+  const res = { added:[], updated:[], adopted:0, review:[], mismatch:[], restocked:[], noStock:[] };
+  const byOrder = new Map();
+  sales.forEach(s=>{ const id=ebayOrderIdOf(s); if(id && !byOrder.has(id)) byOrder.set(id, s); });
+  const nowIso = new Date().toISOString();
+  // Oldest order first so the oldest sale gets the oldest batch.
+  const sorted = [...orders].sort((a,b)=>String(a.created||'').localeCompare(String(b.created||'')));
+  let seq = 0;
+  for(const o of sorted) {
+    if(!o?.orderId) continue;
+    const hasEarnings = o.earnings!==null && o.earnings!==undefined;
+    const f = ebayFigures(o);
+    const shipped = o.fulfillment==='FULFILLED' || o.fulfillment==='IN_PROGRESS' || f.shipping>0;
+    const keepsItem = o.canceled && !shipped;   // canceled before shipping: unit never left
+    const s = byOrder.get(o.orderId);
+
+    if(!s) {
+      if(ebayLocalDate(o.created) < opts.from) continue;
+      if(keepsItem && Math.abs(o.earnings||0)<0.005) continue;   // canceled, no money moved: nothing to log
+      const item = (o.sku && inventory.find(i=>i.sku && i.sku===o.sku)) || inventory.find(i=>i.id===opts.invId) || null;
+      const sale = {
+        id: Date.now()*10 + (seq++),
+        title: clampStr(sanitizeText(item ? item.name : (o.title||'eBay Item')), 200),
+        date: ebayLocalDate(o.created),
+        platform: 'eBay',
+        ...f,
+        cogs: 0,
+        notes: o.orderId,
+        refundReason: f.refund>0 ? (o.canceled ? 'Canceled on eBay' : 'Refunded on eBay') : '',
+        photos: [],
+        invItemId: null,
+        invQty: Math.max(1, parseInt(o.qty)||1),
+        ebayOrderId: o.orderId, ebayAuto: true, ebayEarnings: hasEarnings ? o.earnings : null, ebaySyncedAt: nowIso
+      };
+      if(item && !keepsItem) {
+        if((item.stock||0) < sale.invQty) res.noStock.push(o.orderId);
+        sale.invItemId = item.id;
+        adjustStockForSale(sale, 'eBay sync');
+        sale.cogs = Math.round(lotsCost(sale.lotsUsed)*100)/100;
+      }
+      sales.unshift(sale);
+      byOrder.set(o.orderId, sale);
+      res.added.push(sale);
+      if(o.mismatch) res.mismatch.push(o);
+      continue;
+    }
+
+    if(!hasEarnings) continue;   // eBay's earnings breakdown missing this time; try next sync
+    const diff = ebayFigDiff(s, f);
+    if(s.ebayAuto) {
+      if(diff.length) { diff.forEach(k=>{ s[k]=f[k]; }); res.updated.push({ sale:s, keys:diff }); }
+      if(f.refund>0 && !s.refundReason) s.refundReason = o.canceled ? 'Canceled on eBay' : 'Refunded on eBay';
+      s.ebayEarnings = o.earnings; s.ebaySyncedAt = nowIso;
+      if(keepsItem && s.invItemId) {
+        restoreStockForSale(s, 'Canceled on eBay before shipping');
+        s.invItemId = null; s.lotsUsed = null; s.cogs = 0;
+        res.restocked.push(s);
+      }
+      if(o.mismatch) res.mismatch.push(o);
+    } else if(!diff.length) {
+      s.ebayAuto = true; s.ebayOrderId = o.orderId; s.ebayEarnings = o.earnings; s.ebaySyncedAt = nowIso;
+      res.adopted++;
+    } else {
+      res.review.push({ orderId:o.orderId, saleId:s.id, fig:f, keys:diff, earnings:o.earnings });
+    }
+  }
+  return res;
+}
+
+async function syncEbayNow(manual=false) {
+  if(ebaySyncInFlight) return;
+  if(!supa || !currentUser || guestMode) { if(manual) ebayStatus('err','Sign in to your FlipLedger account to use eBay sync.'); return; }
+  const conn = ebayConn();
+  if(!conn) { if(manual) ebayStatus('err','Connect eBay first.'); return; }
+  ebaySyncInFlight = true;
+  const btn = ge('ebaySyncBtn');
+  if(btn) { btn.disabled = true; btn.textContent = '⟳ Syncing…'; }
+  if(manual) ebayStatus('info','⟳ Getting your latest FlipLedger data…');
+  try {
+    // 1) Push any pending local edit, then pull the newest cloud copy to merge into.
+    if(syncPending) { clearTimeout(syncTimer); await _doSync(false); }
+    const loaded = await loadFromSupabase(localMutationTick);
+    if(!loaded) throw new Error('Could not load your latest data from the cloud, so nothing was changed. Try again in a minute.');
+    refreshAll();
+
+    // 2) Ask eBay.
+    if(manual) ebayStatus('info','⟳ Reading orders and earnings from eBay…');
+    const st = ebaySyncSettings();
+    const from = st.from || defaultEbayFrom();
+    const fetchFrom = new Date(Date.now()-EBAY_FETCH_DAYS*864e5);
+    const fetchFromStr = (from < ebayLocalDate(fetchFrom.toISOString())) ? from : ebayLocalDate(fetchFrom.toISOString());
+    const resp = await fetch('/api/ebay-sync', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', Authorization: await ebayAuthHeader() },
+      body: JSON.stringify({ conn, from: fetchFromStr })
+    });
+    const data = await resp.json().catch(()=>({}));
+    if(!resp.ok) { const e = new Error(data.error || `Server error ${resp.status}`); e.code = data.code; throw e; }
+
+    // 3) Merge and save straight away.
+    const tickBefore = localMutationTick;
+    const res = mergeEbayOrders(data.orders||[], { from, invId: st.invId || defaultEbayInvId() });
+    ebayReview = res.review;
+    const changed = res.added.length || res.updated.length || res.adopted || res.restocked.length;
+    if(changed) {
+      save();
+      clearTimeout(syncTimer);
+      await _doSync(false);
+    }
+    if(tickBefore !== localMutationTick || changed) refreshAll();
+
+    const parts = [];
+    parts.push(`${res.added.length} new sale${res.added.length!==1?'s':''}`);
+    parts.push(`${res.updated.length} updated`);
+    if(res.restocked.length) parts.push(`${res.restocked.length} canceled (back in stock)`);
+    if(res.review.length) parts.push(`${res.review.length} to review`);
+    const summary = parts.join(', ');
+    localStorage.setItem('fl_ebay_last', JSON.stringify({ at: new Date().toISOString(), summary }));
+
+    const lines = ['✓ eBay sync done: '+summary+'.'];
+    if(res.added.length) lines.push('Added: '+res.added.map(s=>`${s.notes} ($${(+s.sold).toFixed(2)}, cost $${(+s.cogs).toFixed(2)})`).join('; '));
+    if(res.noStock.length) lines.push('⚠ Inventory ran out for: '+res.noStock.join(', ')+'. Add a batch so the cost is right.');
+    if(res.mismatch.length) lines.push('⚠ Net ex-COGS differs from eBay Order earnings for: '+res.mismatch.map(o=>`${o.orderId} (off $${Math.abs(o.mismatch).toFixed(2)})`).join(', '));
+    if(data.earningsError) lines.push('⚠ eBay earnings were unavailable this time ('+data.earningsError+'). New sales were added; fees fill in on the next sync.');
+    if(manual) ebayStatus(res.mismatch.length||res.noStock.length||data.earningsError ? 'warn' : 'ok', lines.join('\n'));
+    else if(res.added.length || res.updated.length) toast(`✓ eBay: ${res.added.length} new, ${res.updated.length} updated`);
+    if(ge('ebayModal').classList.contains('open')) renderEbaySyncPanel();
+  } catch(err) {
+    console.error('eBay sync error:', err);
+    if(manual) ebayStatus('err', '✕ '+err.message);
+    else if(err.code==='ebay_auth') toast('⚠ eBay connection expired — open ⟳ eBay → API Sync to reconnect');
+  } finally {
+    ebaySyncInFlight = false;
+    if(btn) { btn.disabled = false; btn.textContent = '⟳ Sync now'; }
+  }
+}
+
+function startEbayAutoSync() {
+  clearInterval(ebaySyncInterval);
+  ebaySyncInterval = null;
+  if(!ebayConn() || guestMode || ebaySyncSettings().auto === false) return;
+  const due = () => {
+    let last = null; try { last = JSON.parse(localStorage.getItem('fl_ebay_last')||'null'); } catch(e) {}
+    return !last?.at || (Date.now() - new Date(last.at).getTime()) >= EBAY_SYNC_EVERY_MS - 60000;
+  };
+  const tick = () => { if(document.visibilityState==='visible' && due()) syncEbayNow(false); };
+  ebaySyncInterval = setInterval(tick, 60*1000);
+  setTimeout(tick, 4000);
+}
+
+async function connectEbay() {
+  if(!supa || !currentUser || guestMode) return ebayStatus('err','Sign in to your FlipLedger account first. The eBay connection is saved to your account.');
+  ebayStatus('info','⟳ Opening eBay sign-in…');
+  try {
+    const r = await fetch('/api/ebay-connect', { headers:{ Authorization: await ebayAuthHeader() } });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok || !d.url) throw new Error(d.error || `Server error ${r.status}`);
+    if(syncPending) { clearTimeout(syncTimer); await _doSync(false); }
+    location.href = d.url;
+  } catch(err) {
+    ebayStatus('err','✕ '+err.message);
+  }
+}
+
+async function disconnectEbay() {
+  if(!confirm('Disconnect eBay? Automatic syncing stops until you connect again. Your sales stay as they are.')) return;
+  const { data, error } = await supa.auth.updateUser({ data:{ ebay_conn:null, ebay_conn_exp:null } });
+  if(error) return ebayStatus('err','✕ '+error.message);
+  if(data?.user) currentUser = data.user;
+  startEbayAutoSync();
+  renderEbaySyncPanel();
+  ebayStatus('ok','eBay disconnected.');
+}
+
+// Called once the signed-in app has loaded its cloud data.
+async function afterCloudBoot() {
+  const h = new URLSearchParams((EBAY_RETURN_HASH||'').replace(/^#/,''));
+  if(h.has('ebay_connected') || h.has('ebay_error')) {
+    EBAY_RETURN_HASH = '';
+    history.replaceState(null, '', location.pathname + location.search);
+    if(h.get('ebay_error')) {
+      toast('✕ eBay: '+h.get('ebay_error'));
+    } else {
+      const { data, error } = await supa.auth.updateUser({ data:{ ebay_conn:h.get('ebay_connected'), ebay_conn_exp: +h.get('ebay_exp')||null } });
+      if(error) { toast('✕ Could not save the eBay connection: '+error.message); }
+      else {
+        if(data?.user) currentUser = data.user;
+        toast('✓ eBay connected');
+        openEbayModal();
+        switchEbayTab('api');
+        startEbayAutoSync();
+        syncEbayNow(true);
+        return;
+      }
+    }
+  }
+  startEbayAutoSync();
 }
 
 // ═══════════════════════════════════════════
@@ -3730,6 +4013,7 @@ function addInventoryItem() {
     cost  : Math.max(0, parseFloat(ge('inv_cost').value)||0),
     notes : clampStr(sanitizeText(ge('inv_notes').value.trim()), 300)
   };
+  newItem.lots = stock>0 ? [{ id:newLotId(), date:today(), qty:stock, orig:stock, cost:newItem.cost, note:'First batch' }] : [];
   inventory.push(newItem);
   save();
   flagHighlight('inventory', newItem.id);
@@ -3751,24 +4035,65 @@ function deleteInventoryItem(id) {
   toast('✕ Item deleted');
 }
 
+let editLots = [];
+
 function openEditInv(id) {
   const item = inventory.find(i=>i.id===id);
   if(!item) return;
   editingInvId = id;
+  editLots = JSON.parse(JSON.stringify(lotsOf(item)));
   ge('ei_name').value          = item.name  || '';
   ge('ei_sku').value           = item.sku   || '';
   ge('ei_cost').value          = item.cost  || '';
   ge('ei_notes').value         = item.notes || '';
   ge('ei_adjust').value        = '';
   ge('ei_adjust_reason').value = '';
+  ge('ei_lot_qty').value       = '';
+  ge('ei_lot_cost').value      = '';
+  ge('ei_lot_date').value      = today();
+  renderLotEditor();
   ge('editInvModal').classList.add('open');
   document.body.style.overflow = 'hidden';
+}
+
+function readLotEditor() {
+  editLots.forEach(l=>{
+    const c = ge('ei_lc_'+l.id), d = ge('ei_ld_'+l.id);
+    if(c) l.cost = Math.max(0, parseFloat(c.value)||0);
+    if(d) l.date = d.value || '';
+  });
+}
+
+function renderLotEditor() {
+  const box = ge('ei_lots');
+  if(!box) return;
+  const lots = fifoOrder(editLots);
+  if(!lots.length) { box.innerHTML = '<div style="font-size:11px;color:var(--text3);">No batches yet. Add one below.</div>'; return; }
+  box.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:11px;">
+    <thead><tr style="color:var(--text3);text-align:left;"><th style="padding:3px 4px;">Bought on</th><th style="padding:3px 4px;">Left / bought</th><th style="padding:3px 4px;">Cost per unit $</th><th style="padding:3px 4px;">Note</th></tr></thead>
+    <tbody>${lots.map(l=>`<tr style="${(+l.qty||0)>0?'':'opacity:.5;'}">
+      <td style="padding:3px 4px;"><input type="date" id="ei_ld_${l.id}" value="${escHtmlEbay(l.date||'')}" style="font-size:11px;padding:3px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:4px;color-scheme:dark;"></td>
+      <td style="padding:3px 4px;color:var(--text);">${+l.qty||0} / ${+l.orig||+l.qty||0}</td>
+      <td style="padding:3px 4px;"><input type="number" id="ei_lc_${l.id}" value="${(+l.cost||0).toFixed(2)}" step="0.01" min="0" style="width:80px;font-size:11px;padding:3px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:4px;color-scheme:dark;"></td>
+      <td style="padding:3px 4px;color:var(--text3);">${escHtmlEbay(l.note||'')}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+function addLotFromEditor() {
+  const qty  = Math.max(0, Math.min(99999, parseInt(ge('ei_lot_qty').value)||0));
+  const cost = Math.max(0, parseFloat(ge('ei_lot_cost').value)||0);
+  if(!qty) return alert('Enter how many units you bought.');
+  readLotEditor();
+  editLots.push({ id:newLotId(), date: ge('ei_lot_date').value || today(), qty, orig:qty, cost, note:'Batch', isNew:true });
+  ge('ei_lot_qty').value = ''; ge('ei_lot_cost').value = '';
+  renderLotEditor();
 }
 
 function closeEditInv() {
   ge('editInvModal').classList.remove('open');
   document.body.style.overflow = '';
   editingInvId = null;
+  editLots = [];
 }
 
 function saveEditInv() {
@@ -3778,7 +4103,17 @@ function saveEditInv() {
   if(idx===-1) return;
   const item   = inventory[idx];
   const adjust = parseInt(ge('ei_adjust').value)||0;
-  const newStock = Math.max(0, (item.stock||0) + adjust);
+  readLotEditor();
+  const lots = editLots.map(l=>({...l}));
+  const added = lots.filter(l=>l.isNew);
+  lots.forEach(l=>delete l.isNew);
+  const unitCost = Math.max(0, parseFloat(ge('ei_cost').value)||0);
+  // Single batch and no stock change: the cost box edits that batch (same as before batches).
+  if(adjust===0 && !added.length && lots.length===1 && Math.abs(unitCost-(+item.cost||0))>0.004) lots[0].cost = unitCost;
+  const before = lotsSum(lots);
+  if(adjust>0) lots.push({ id:newLotId(), date:today(), qty:adjust, orig:adjust, cost:unitCost, note:clampStr(sanitizeText(ge('ei_adjust_reason').value.trim()),60) || 'Stock adjustment' });
+  if(adjust<0) takeFromLots(lots, -adjust);
+  const newStock = lotsSum(lots);
   if(adjust!==0 && newStock===0 && adjust<0) {
     if(!confirm('This will bring stock to 0. Continue?')) return;
   }
@@ -3786,12 +4121,14 @@ function saveEditInv() {
     ...item,
     name,
     sku   : clampStr(sanitizeText(ge('ei_sku').value.trim()), 80),
-    cost  : Math.max(0, parseFloat(ge('ei_cost').value)||0),
     notes : clampStr(sanitizeText(ge('ei_notes').value.trim()), 300),
-    stock : newStock
+    lots
   };
+  syncItemFromLots(inventory[idx]);
+  let running = before - added.reduce((a,l)=>a+l.qty,0);
+  added.forEach(l=>{ running += l.qty; logInvMovement(editingInvId, name, l.qty, `New batch @ $${(+l.cost).toFixed(2)}`, running); });
   if(adjust!==0) {
-    logInvMovement(editingInvId, name, adjust,
+    logInvMovement(editingInvId, name, newStock-before,
       clampStr(sanitizeText(ge('ei_adjust_reason').value.trim()), 150) || 'Manual adjustment',
       newStock);
   }
@@ -3830,7 +4167,7 @@ function renderInventory() {
           <div class="inv-card-stock ${s===0?'r':s<=3?'y':'g'}">${s}</div>
           ${badge}
         </div>
-        ${item.cost?`<div style="font-size:10px;color:var(--text3);">Cost: $${(+item.cost).toFixed(2)}</div>`:''}
+        ${lotsSummary(item)?`<div style="font-size:10px;color:var(--text3);" title="Batches, oldest first">${lotsSummary(item)}</div>`:''}
         ${item.notes?`<div style="font-size:10px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.notes}</div>`:''}
         <div class="inv-card-row" style="margin-top:6px;">
           <button class="icon-btn edit-btn" onclick="openEditInv(${item.id})" title="Edit">✎</button>
@@ -3856,6 +4193,59 @@ function renderInventory() {
 }
 
 // ═══════════════════════════════════════════
+// INVENTORY — Batches (FIFO cost)
+// item.lots = [{id, date, qty (left), orig, cost, note}]. Sales take units from the
+// oldest batch first and remember them in sale.lotsUsed, so each sale keeps the real
+// cost of the unit it used and a delete/cancel puts it back into the same batch.
+// Items saved before batches existed get one "Starting stock" batch at their cost.
+// ═══════════════════════════════════════════
+function fifoOrder(lots) {
+  return [...lots].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')) || (a.id-b.id));
+}
+function lotsSum(lots) { return lots.reduce((a,l)=>a+(Math.max(0,+l.qty||0)),0); }
+function lotsCost(used) { return (used||[]).reduce((a,u)=>a+(+u.qty||0)*(+u.cost||0),0); }
+function newLotId() { newLotId.n = (newLotId.n||0)+1; return Date.now()*100 + (newLotId.n%100); }
+function lotsOf(item) {
+  if(!Array.isArray(item.lots)) {
+    const st = Math.max(0, parseInt(item.stock)||0);
+    item.lots = st>0 ? [{ id:newLotId(), date:'', qty:st, orig:st, cost:+item.cost||0, note:'Starting stock' }] : [];
+  }
+  // Stock changed outside the batch engine (e.g. an older open tab): bring batches in line.
+  const st = Math.max(0, parseInt(item.stock)||0), have = lotsSum(item.lots);
+  if(st > have) item.lots.push({ id:newLotId(), date:today(), qty:st-have, orig:st-have, cost:+item.cost||0, note:'Stock adjustment' });
+  else if(st < have) takeFromLots(item.lots, have-st);
+  return item.lots;
+}
+function takeFromLots(lots, qty, preferred) {
+  let left = qty;
+  const used = [];
+  const take = (l, max) => {
+    const n = Math.min(Math.max(0,+l.qty||0), max, left);
+    if(n<=0) return;
+    l.qty -= n; left -= n;
+    const u = used.find(x=>x.lotId===l.id);
+    if(u) u.qty += n; else used.push({ lotId:l.id, qty:n, cost:+l.cost||0 });
+  };
+  for(const p of preferred||[]) { const l = lots.find(x=>x.id===p.lotId); if(l) take(l, +p.qty||0); }
+  for(const l of fifoOrder(lots)) { if(left<=0) break; take(l, left); }
+  return { used, short:left };
+}
+function syncItemFromLots(item) {
+  const lots = item.lots || [];
+  item.stock = lotsSum(lots);
+  const next = fifoOrder(lots).find(l=>(+l.qty||0)>0) || fifoOrder(lots).slice(-1)[0];
+  if(next) item.cost = +next.cost||0;
+}
+function lotsSummary(item) {
+  const lots = fifoOrder(Array.isArray(item.lots) ? item.lots : lotsOf({...item})).filter(l=>(+l.qty||0)>0);
+  if(!lots.length) return item.cost ? `Cost: $${(+item.cost).toFixed(2)}` : '';
+  return lots.map(l=>`${l.qty} @ $${(+l.cost||0).toFixed(2)}`).join(' · ');
+}
+function inventoryValue() {
+  return inventory.reduce((a,i)=>a + (Array.isArray(i.lots) ? i.lots.reduce((b,l)=>b+(+l.qty||0)*(+l.cost||0),0) : (+i.stock||0)*(+i.cost||0)), 0);
+}
+
+// ═══════════════════════════════════════════
 // INVENTORY — Stock engine
 // ═══════════════════════════════════════════
 function logInvMovement(itemId, itemName, change, reason, stockAfter) {
@@ -3869,11 +4259,16 @@ function adjustStockForSale(sale, source) {
   const item = inventory.find(i=>i.id===sale.invItemId);
   if(!item) return;
   const qty = Math.max(1, parseInt(sale.invQty)||1);
-  const prev = item.stock||0;
-  if(prev===0) {
+  const lots = lotsOf(item);
+  if((item.stock||0)===0) {
     toast('⚠ Stock already at 0 for: '+item.name);
   }
-  item.stock = Math.max(0, prev - qty);
+  // Re-applying the same sale (edit) takes the same batches back first; otherwise oldest batch first.
+  const preferred = sale.lotsItem===item.id ? sale.lotsUsed : null;
+  const { used } = takeFromLots(lots, qty, preferred);
+  sale.lotsUsed = used;
+  sale.lotsItem = item.id;
+  syncItemFromLots(item);
   logInvMovement(item.id, item.name, -qty, `Sold (${source})`, item.stock);
 }
 
@@ -3882,8 +4277,31 @@ function restoreStockForSale(sale, reason) {
   const item = inventory.find(i=>i.id===sale.invItemId);
   if(!item) return;
   const qty = Math.max(1, parseInt(sale.invQty)||1);
-  item.stock = (item.stock||0) + qty;
-  logInvMovement(item.id, item.name, +qty, reason||'Sale deleted', item.stock);
+  const lots = lotsOf(item);
+  let used = (sale.lotsItem===item.id && Array.isArray(sale.lotsUsed)) ? sale.lotsUsed : null;
+  if(!used || !used.length) {
+    // Sale from before batches: put the unit back at the cost that sale recorded.
+    used = [{ lotId:null, qty, cost: Math.round(((+sale.cogs||0)/qty)*100)/100 }];
+  }
+  let back = 0;
+  const kept = [];
+  for(const u of used) {
+    const n = Math.max(0, +u.qty||0);
+    if(!n) continue;
+    let lot = u.lotId ? lots.find(l=>l.id===u.lotId) : null;
+    if(!lot) {
+      lot = lots.find(l=>!l.date && l.note==='Returned from sale' && Math.abs((+l.cost||0)-(+u.cost||0))<0.005);
+      if(!lot) { lot = { id:newLotId(), date:'', qty:0, orig:0, cost:+u.cost||0, note:'Returned from sale' }; lots.push(lot); }
+      lot.orig = (+lot.orig||0) + n;
+    }
+    lot.qty = (+lot.qty||0) + n;
+    back += n;
+    kept.push({ lotId:lot.id, qty:n, cost:+lot.cost||0 });
+  }
+  // Remember where the units went, so re-applying this sale takes the very same units.
+  sale.lotsUsed = kept; sale.lotsItem = item.id;
+  syncItemFromLots(item);
+  logInvMovement(item.id, item.name, +back, reason||'Sale deleted', item.stock);
 }
 
 function onInvItemSelect(prefix) {
@@ -4154,6 +4572,7 @@ function dismissOverlay() {
 //
 // ═══════════════════════════════════════════
 let syncTimer = null;
+let syncPending = false;   // a debounced cloud save is waiting
 
 // Income tax rate is saved per account in user_data.tax_rate (numeric).
 // Only sent once it has been loaded from the cloud or changed by the user,
@@ -4171,6 +4590,7 @@ async function syncToSupabase(manual=false) {
   if(!supa || !currentUser || guestMode) return;
   if(!manual) {
     clearTimeout(syncTimer);
+    syncPending = true;
     syncTimer = setTimeout(_doSync, 2000);
     return;
   }
@@ -4179,6 +4599,7 @@ async function syncToSupabase(manual=false) {
 
 async function _doSync(showFeedback=false) {
   if(!supa || !currentUser) return;
+  syncPending = false;
 
   const btn = ge('syncBtn');
   if(btn) { btn.textContent='⟳ Syncing…'; btn.disabled=true; }
@@ -4313,6 +4734,8 @@ async function bootSignedInSession(session, source='unknown') {
       syncChip('ok','✓ Up to date', 2000);
     }
     refreshAll();
+    // Only sync eBay on top of fresh cloud data (cloud save is last-write-wins).
+    if(loaded) afterCloudBoot().catch(err=>console.error('eBay boot error:', err));
   } finally {
     startupResolved = true;
     dismissOverlay();
