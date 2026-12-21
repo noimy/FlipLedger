@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FlipLedger: product finder",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "See what other eBay sellers list, find the same product on Amazon, work out the profit and save it to FlipLedger.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting", "sidePanel", "storage"],

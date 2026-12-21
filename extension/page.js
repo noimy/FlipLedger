@@ -43,7 +43,12 @@
     }
     return null;
   }
-  const soldIn = text => (text.match(/(\d[\d,.]*[KM]?\+?)\s+sold\b/i) || text.match(/(\d[\d,.]*[KM]?\+?)\s+bought\b/i) || [])[1] || '';
+  const soldIn = text => (text.match(/(?<![$\d.,])(\d[\d,.]*[KM]?\+?)\s+sold\b(?!\s+[a-z]{3,9}\s+\d)/i) || text.match(/(\d[\d,.]*[KM]?\+?)\s+bought\b/i) || [])[1] || '';
+  /** The day on "Sold Dec 20, 2026", as 2026-12-20. Only sold results have it. */
+  function soldDay(text) {
+    const m = text.match(/\bsold\s+([a-z]{3})[a-z]*\s+(\d{1,2}),\s*(\d{4})/i), month = m ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[1].toLowerCase()) : -1;
+    return month < 0 || month % 3 ? '' : `${m[3]}-${String(month / 3 + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+  }
   const setTo = (o, k, v) => { if (!o[k] && v) o[k] = v; };
 
   /** Barcode, brand and part number from a list of label/value pairs. */
@@ -85,7 +90,11 @@
   const sellerLinks = box => [...box.querySelectorAll('a[href*="_ssn="], a[href*="/usr/"], a[href*="/str/"]')].map(a => a.href);
 
   function ebayList() {
-    const links = [...document.querySelectorAll('a[href*="/itm/"]')].map(a => [a, ebayId(a.href)]).filter(([, id]) => id);
+    // On a search page only the results count: notifications and "you may also like" rows have listings in them too.
+    const results = document.querySelector('ul.srp-results'), area = results?.querySelector('a[href*="/itm/"]') ? results : document;
+    // eBay fills up a short list with "Results matching fewer words". Those are often something else.
+    const fewer = area === results ? [...results.children].find(e => /^results matching fewer words/i.test(shown(e))) : null;
+    const links = [...area.querySelectorAll('a[href*="/itm/"]')].map(a => [a, ebayId(a.href)]).filter(([, id]) => id);
     const inShop = /^\/(str|usr)\//.test(location.pathname);
     const onPage = inShop ? sellerFrom(location.href, ...sellerLinks(document)) : sellerFrom(location.href), seen = new Set(), items = [];
     for (const [a, id] of links) {
@@ -102,9 +111,9 @@
       if (!title || price === null) continue;
       seen.add(id);
       const who = [...box.querySelectorAll('span, a')].map(shown).map(t => t.match(/^([\w.*-]{2,64})\s*(?:\([\d.,]+[KM]?\)\s*)?\d{1,3}(?:\.\d+)?%/)).find(Boolean);
-      items.push({ site, id, url: 'https://www.ebay.com/itm/' + id, title: title.slice(0, 300), image: picture(img), price, shipping: shippingIn(box), sold: soldIn(text), seller: who ? who[1] : onPage });
+      items.push({ site, id, url: 'https://www.ebay.com/itm/' + id, title: title.slice(0, 300), image: picture(img), price, shipping: shippingIn(box), sold: soldIn(text), soldOn: soldDay(text), loose: !!fewer && !!(fewer.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING), seller: who ? who[1] : onPage });
     }
-    return { site, kind: 'list', items, seller: onPage };
+    return { site, kind: 'list', items, seller: onPage, sold: /[?&]LH_Sold=1\b/.test(location.search) };
   }
 
   function ebayItem(id) {
@@ -120,7 +129,7 @@
       image: picture(box.querySelector('[class*="image-carousel"] img, [class*="image"] img')) || [].concat(p.image || [])[0] || '',
       price: amount(shown(price)) ?? (Number(offer.price) > 0 ? Number(offer.price) : null),
       shipping: ship ? (/^free\b/i.test(ship[1]) ? 0 : amount(ship[1])) : null,
-      sold: soldIn(text), seller: sellerFrom(...sellerLinks(box)), stock: (text.match(/\b(?:more than \d+|\d+|last one) available\b/i) || [])[0] || '', ...facts(pairs),
+      sold: soldIn(text), seller: sellerFrom(...sellerLinks(box)), stock: (text.match(/\b(?:more than \d+|\d+|last one) available(?![a-z])/i) || [])[0] || '', ...facts(pairs),
     } };
   }
 

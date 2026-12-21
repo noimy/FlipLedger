@@ -15,6 +15,8 @@ other way round), with the profit after eBay fees. What you save shows up on the
 
 1. Open eBay and click the FlipLedger button. The panel lists what is on the page: price, shipping, how many sold, and
    the most you could pay and still make your minimum.
+   **Sold prices** opens what the same product really sold for. There the panel says how many sold in the last 30 days,
+   for how much, and the most you could pay. Results that eBay added although they match fewer words are not counted.
 2. **Their items** and **What they sold** open a seller's page. **Remember** keeps the seller in *My list*.
 3. **Find on Amazon** opens the search. The panel puts the best match first and says why: barcode, brand, model number,
    size, pack, color, picture.
