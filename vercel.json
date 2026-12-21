@@ -2,6 +2,10 @@
   "version": 2,
   "buildCommand": "",
   "outputDirectory": "public",
+  "crons": [
+    { "path": "/api/monitor", "schedule": "0 13 * * *" },
+    { "path": "/api/monitor", "schedule": "0 14 * * *" }
+  ],
   "routes": [
     {
       "src": "/api/(.*)",

@@ -6,13 +6,13 @@
  *   SUPABASE_SECRET_KEY   Supabase → Project Settings → API Keys → Secret key
  */
 import crypto from 'node:crypto';
-import { EBAY_SCOPES, SUPA_URL, decrypt, ebayToken, encrypt } from './ebay.js';
+import { EBAY_SCOPES, EBAY_SELL_SCOPES, SUPA_URL, decrypt, ebayToken, encrypt } from './ebay.js';
 
-const fail = (status, message, code) => Object.assign(new Error(message), { status, code });
-const eq = v => 'eq.' + encodeURIComponent(v);
+export const fail = (status, message, code) => Object.assign(new Error(message), { status, code });
+export const eq = v => 'eq.' + encodeURIComponent(v);
 
 /** Supabase REST call with the server's own key, which skips Row Level Security: always filter by user. */
-async function db(path, { method = 'GET', body, prefer } = {}) {
+export async function db(path, { method = 'GET', body, prefer } = {}) {
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!key) throw fail(503, 'eBay connections are not set up on the server yet (missing SUPABASE_SECRET_KEY in Vercel).');
   const r = await fetch(`${SUPA_URL}/rest/v1/${path}`, {
@@ -82,10 +82,11 @@ export async function deleteConnection(userId, accountId) {   // the token goes 
 
 /**
  * A fresh eBay access token for one account. Returns { access, expires, moved }.
+ * selling: also allow listing and shipping. Throws code 'ebay_scope' if the account was connected before that existed.
  * moved: the connection dated from before there were accounts and has just been put in the
  * table, so the copy in the user's profile can be cleared.
  */
-export async function openConnection(user, account) {
+export async function openConnection(user, account, { selling = false } = {}) {
   const rows = await db(`ebay_tokens?user_id=${eq(user.id)}&account_id=${eq(account.id)}&select=token_enc`);
   let conn = rows?.length ? decrypt(rows[0].token_enc) : null;
   if (conn && (conn.u !== user.id || conn.a !== account.id)) conn = null;
@@ -99,8 +100,9 @@ export async function openConnection(user, account) {
 
   let access;
   try {
-    access = (await ebayToken({ grant_type: 'refresh_token', refresh_token: conn.rt, scope: EBAY_SCOPES.join(' ') })).access_token;
+    access = (await ebayToken({ grant_type: 'refresh_token', refresh_token: conn.rt, scope: (selling ? EBAY_SELL_SCOPES : EBAY_SCOPES).join(' ') })).access_token;
   } catch (err) {
+    if (selling && err.ebayError === 'invalid_scope') throw fail(403, `Connect ${account.name} to eBay again to allow listing and shipping (⟳ eBay → API Sync → Connect).`, 'ebay_scope');
     if (err.status !== 401) throw err;
     throw fail(401, `${account.name}: the eBay connection expired or was revoked. Connect it again. (${err.message})`, 'ebay_auth');
   }

@@ -23,6 +23,13 @@ export const EBAY_SCOPES = [
   'https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly',
   'https://api.ebay.com/oauth/api_scope/sell.finances',
 ];
+/** Extra permissions for listing and shipping. A connection made before these existed has to be made again. */
+export const EBAY_SELL_SCOPES = [
+  ...EBAY_SCOPES,
+  'https://api.ebay.com/oauth/api_scope/sell.inventory',
+  'https://api.ebay.com/oauth/api_scope/sell.account',
+  'https://api.ebay.com/oauth/api_scope/sell.fulfillment',
+];
 
 export function ebayConfig() {
   const clientId = process.env.EBAY_CLIENT_ID;
@@ -106,7 +113,19 @@ export async function ebayToken(params) {
   return data;
 }
 
+/** Token for eBay's public data (Browse API). Not tied to any seller. Reused until shortly before it expires. */
+let appToken = null;
+export async function ebayAppToken() {
+  if (!appToken || appToken.until < Date.now()) {
+    const t = await ebayToken({ grant_type: 'client_credentials', scope: EBAY_SCOPES[0] });
+    appToken = { value: t.access_token, until: Date.now() + ((t.expires_in || 7200) - 300) * 1000 };
+  }
+  return appToken.value;
+}
+
 export function sendError(res, err) {
-  console.error('eBay API error:', err);
+  // An expected error carries a message for the page. It can repeat eBay's own words, which may hold a buyer's address: don't log those.
+  if (err.status) console.error('eBay API error:', err.status, err.code || err.ebayError || '');
+  else console.error('eBay API error:', err);
   res.status(err.status || 500).json({ error: err.message || 'Server error', code: err.code || err.ebayError || undefined });
 }

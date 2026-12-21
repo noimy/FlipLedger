@@ -1,0 +1,213 @@
+/**
+ * Runs the extension in a real Chrome, on made-up eBay and Amazon pages:   npm run test:extension
+ * Not part of `npm test`, because it needs Chrome on the computer. Set CHROME to its path if it isn't found.
+ *
+ * It is a separate Chrome with an empty profile and no window. Every address is answered from this file and all
+ * other connections are blocked, so the real sites never see any of it. SHOTS=<folder> saves pictures of the panel.
+ */
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
+
+const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(p => p && fs.existsSync(p));
+if (!CHROME) { console.error('Chrome was not found. Set CHROME to its path.'); process.exit(1); }
+const EXTENSION = path.resolve(fileURLToPath(new URL('../extension', import.meta.url)));
+
+// ── Made-up pictures: a lamp, the same lamp smaller with more white around it, and something else ──
+function png(size, colorAt) {
+  const rows = Buffer.alloc((size * 3 + 1) * size, 255);
+  for (let y = 0; y < size; y++) { rows[y * (size * 3 + 1)] = 0; for (let x = 0; x < size; x++) { const c = colorAt(x / size, y / size); if (c) rows.set(c, y * (size * 3 + 1) + 1 + x * 3); } }
+  const crc = b => { let c = ~0; for (const v of b) { c ^= v; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1; } return ~c >>> 0; };
+  const chunk = (type, data) => { const body = Buffer.concat([Buffer.from(type), data]), out = Buffer.alloc(body.length + 8); out.writeUInt32BE(data.length); body.copy(out, 4); out.writeUInt32BE(crc(body), body.length + 4); return out; };
+  const head = Buffer.alloc(13); head.writeUInt32BE(size, 0); head.writeUInt32BE(size, 4); head.set([8, 2, 0, 0, 0], 8);
+  return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
+}
+const lamp = (x, y) => (y < .4 && Math.abs(x - .5) < .15 + y * .7 ? [230, 180 - y * 200, 60] : Math.abs(x - .5) < .04 && y < .9 ? [60, 60, 70] : y >= .9 && Math.abs(x - .5) < .3 ? [40 + x * 90, 40, 50] : null);
+const PICTURES = {
+  lamp: png(200, lamp), lampSmall: png(160, (x, y) => (x > .2 && x < .8 && y > .2 && y < .8 ? lamp((x - .2) / .6, (y - .2) / .6) : null)),
+  mug: png(200, (x, y) => (x > .15 && x < .7 && y > .2 && y < .85 ? [30, 90 + y * 120, 160 - x * 60] : x >= .7 && x < .9 && y > .35 && y < .65 ? [20, 60, 120] : null)),
+};
+
+// ── Made-up pages, built like the real ones ─────────────────
+const TITLE = 'Brightwell BW-2040 LED Desk Lamp 12 inch Dimmable USB Charging White';
+const card = (id, title, price, more, image) => `<li data-listingid="${id}" class="s-card s-card--horizontal"><div class="su-card-container"><div class="su-media"><a class="s-card__link image-treatment" href="https://www.ebay.com/itm/${id}?_skw=lamp&hash=item1"><img class="s-card__image" src="https://i.ebayimg.com/images/g/${image}/s-l500.png" alt="${title}"></a></div>
+  <div class="su-card-container__content"><a class="s-card__link" href="https://www.ebay.com/itm/${id}?_skw=lamp"><div role="heading" aria-level="3" class="s-card__title"><span class="su-styled-text primary">${title}</span> <span class="clipped">Opens in a new window or tab</span></div></a>
+  <div class="s-card__attribute-row"><span class="su-styled-text strikethrough s-card__price">$99.99</span> <span class="su-styled-text primary bold s-card__price">${price}</span></div>${more}</div></div></li>`;
+const row = t => `<div class="s-card__attribute-row"><span class="su-styled-text">${t}</span></div>`;
+const PAGES = {
+  'www.ebay.com/sch/i.html': `<title>desk lamp for sale | eBay</title><main><ul class="srp-results">${[
+    '<li class="s-card"><a class="s-card__link" href="https://www.ebay.com/itm/123456?x=1"><div role="heading">Shop on eBay</div></a><span class="s-card__price">$20.00</span></li>',
+    card('110000000001', TITLE, '$39.99', row('Free delivery in 3-4 days') + row('1.2K+ sold') + row('lamp_outlet 99.2% positive (12.3K)'), 'lamp'),
+    card('110000000002', 'New Listing Coffee Mug 16 oz Blue Ceramic', '$8.50', row('+$5.25 delivery') + row('14 sold') + row('mugs.and-more 100% positive (51)'), 'mug'),
+    card('110000000003', '&lt;img src=x onerror="window.hacked=1"&gt; Lamp Shade', '$12.00 to $19.00', row('Shipping not specified'), 'mug'),
+  ].join('')}</ul></main>`,
+  'www.ebay.com/str/lampoutlet': `<title>Lamp Outlet | eBay Stores</title><main><div class="srp"><ul>
+    <li class="s-item"><div class="s-item__image"><a href="https://www.ebay.com/itm/Old-Layout-Lamp/110000000001?hash=x"><img src="https://i.ebayimg.com/images/g/lamp/s-l225.png"></a></div><div class="s-item__info"><a class="s-item__link" href="https://www.ebay.com/itm/110000000001"><h3 class="s-item__title"><span class="LIGHT_HIGHLIGHT">New Listing</span>${TITLE}</h3></a><span class="s-item__price">$39.99</span><span class="s-item__shipping">Free shipping</span></div></li>
+    <li class="s-item"><div class="s-item__info"><a class="s-item__link" href="https://www.ebay.com/itm/110000000004"><h3 class="s-item__title">Floor Lamp 60 in Black</h3></a><span class="s-item__price">$59.00</span><span class="s-item__shipping">+$12.00 shipping</span></div></li></ul></div></main>`,
+  'www.ebay.com/itm/110000000001': `<title>${TITLE} | eBay</title><script type="application/ld+json">{"@type":"Product","name":"x","gtin13":"0712345678904","offers":{"price":"39.99"}}</script><main id="mainContent">
+    <div class="ux-image-carousel"><img src="https://i.ebayimg.com/images/g/lamp/s-l1600.png"></div><h1 class="x-item-title__mainTitle"><span>${TITLE}</span></h1><div class="x-sellercard-atf"><a href="https://www.ebay.com/str/lampoutlet?_trksid=1">Lamp Outlet</a><a href="https://www.ebay.com/sch/i.html?_ssn=lamp_outlet&store_name=lampoutlet">Seller's other items</a></div>
+    <div class="x-price-primary"><span>US $39.99</span></div><div>More than 10 available · 1,204 sold</div><div class="ux-labels-values ux-labels-values--shipping"><div class="ux-labels-values__labels">Shipping:</div><div class="ux-labels-values__values">Free Standard Shipping. See details</div></div>
+    <div class="ux-labels-values ux-labels-values--brand"><div class="ux-labels-values__labels">Brand</div><div class="ux-labels-values__values">Brightwell</div></div><div class="ux-labels-values"><div class="ux-labels-values__labels">MPN</div><div class="ux-labels-values__values">Does Not Apply</div></div></main>`,
+  'www.amazon.com/s': `<title>Amazon.com : lamp</title><div class="s-main-slot">${[
+    ['B0TESTMUG1', 'Ceramic Coffee Mug, 16 oz, Blue', '9.99', 'mug', ''], ['B0TESTLMP2', 'Brightwell BW-3060 LED Desk Lamp 16 inch Dimmable White', '21.99', 'mug', ''],
+    ['B0TESTLMP1', 'LED Desk Lamp, 12 inch, Dimmable, USB Charging Port, BW-2040, White', '17.49', 'lampSmall', 'FREE delivery Tue, Dec 29'],
+  ].map(([id, t, p, img, ship]) => `<div data-asin="${id}" data-component-type="s-search-result"><img class="s-image" src="https://m.media-amazon.com/images/I/${img}.png" alt="${t}"><h2 class="a-size-mini"><span>Brightwell</span></h2><a href="/x/dp/${id}/ref=sr_1_1"><h2 aria-label="${t}"><span>${t}</span></h2></a><span class="a-icon-alt">4.5 out of 5 stars</span> <span class="a-price a-text-price"><span class="a-offscreen">$49.99</span></span><span class="a-price"><span class="a-offscreen">$${p}</span><span aria-hidden="true">$${p}</span></span><div>${ship}</div><div>1K+ bought in past month</div></div>`).join('')}<div data-asin=""></div></div>`,
+  'www.amazon.com/dp/B0TESTLMP1': `<title>Amazon.com: Lamp</title><div id="imgTagWrapperId"><img id="landingImage" src="https://m.media-amazon.com/images/I/lampSmall.png"></div><h1><span id="productTitle"> LED Desk Lamp, 12 inch, Dimmable, USB Charging Port, BW-2040, White </span></h1><a id="bylineInfo">Visit the Brightwell Store</a>
+    <div id="corePriceDisplay_desktop_feature_div"><span class="a-price a-text-price"><span class="a-offscreen">$49.99</span></span><span class="a-price"><span class="a-offscreen">$17.49</span><span aria-hidden="true">$17<sup>49</sup></span></span></div><div id="mir-layout-DELIVERY_BLOCK">FREE delivery Tuesday, December 29</div><div id="availability">In Stock</div>
+    <table id="productDetails_detailBullets_sections1"><tr><th>Item model number</th><td>BW-2040</td></tr><tr><th>UPC</th><td>712345678904</td></tr></table>`,
+  'www.amazon.com/robot': '<title>Amazon.com</title><form method="get" action="/errors/validateCaptcha"><input id="captchacharacters"></form>',
+  'www.acme-supplies.test/p/1': '<title>Desk Lamp | Acme Supplies</title><h1>Desk Lamp</h1>',
+};
+const asked = [];
+function answer(url) {
+  const u = new URL(url), page = PAGES[u.hostname + u.pathname], picture = PICTURES[(u.pathname.match(/\/(lampSmall|lamp|mug)[/.]/) || [])[1]];
+  asked.push(u.hostname + u.pathname);
+  if (picture) return { type: 'image/png', body: picture };
+  return { type: 'text/html; charset=utf-8', body: Buffer.from('<!DOCTYPE html><html><body>' + (page ?? '<title>empty</title>') + '</body></html>') };
+}
+
+// ── Chrome, over its debugging pipe ─────────────────────────
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'fl-chrome-'));
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--host-resolver-rules=MAP * ~NOTFOUND', '--window-size=1200,900', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+let nextId = 0, rest = Buffer.alloc(0); const waiting = new Map(), targets = new Map(), problems = [];
+function send(method, params = {}, sessionId) {
+  const id = ++nextId;
+  chrome.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0');
+  return new Promise((ok, no) => { waiting.set(id, { ok, no, method }); setTimeout(() => { if (waiting.delete(id)) no(new Error('Chrome did not answer: ' + method)); }, 15e3).unref(); });
+}
+async function event({ method, params: p, sessionId }) {
+  if (method === 'Target.attachedToTarget') {
+    const s = p.sessionId; targets.set(p.targetInfo.targetId, { ...p.targetInfo, session: s });
+    await Promise.all([send('Fetch.enable', { patterns: [{ urlPattern: 'http*' }] }, s), send('Runtime.enable', {}, s), send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }, s)].map(x => x.catch(() => {})));
+    send('Runtime.runIfWaitingForDebugger', {}, s).catch(() => {});
+  } else if (method === 'Target.targetInfoChanged') Object.assign(targets.get(p.targetInfo.targetId) || {}, p.targetInfo);
+  else if (method === 'Target.detachedFromTarget') { for (const [k, t] of targets) if (t.session === p.sessionId) targets.delete(k); }
+  else if (method === 'Fetch.requestPaused') {
+    const { type, body } = answer(p.request.url);
+    send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: type }], body: body.toString('base64') }, sessionId).catch(() => {});
+  } else if (method === 'Runtime.exceptionThrown') problems.push(p.exceptionDetails.exception?.description || p.exceptionDetails.text);
+}
+chrome.stdio[4].on('data', d => {
+  rest = Buffer.concat([rest, d]);
+  for (let i; (i = rest.indexOf(0)) >= 0;) {
+    const m = JSON.parse(rest.subarray(0, i).toString('utf8')); rest = rest.subarray(i + 1);
+    if (!m.id) { event(m).catch(() => {}); continue; }
+    const w = waiting.get(m.id); waiting.delete(m.id);
+    if (m.error) w?.no(new Error(`${w.method}: ${m.error.message}`)); else w?.ok(m.result);
+  }
+});
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function run(session, expression, more = {}) {
+  const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, ...more }, session);
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+  return r.result.value;
+}
+async function until(what, check) { for (let i = 0; i < 100; i++) { const v = await check().catch(() => null); if (v) return v; await sleep(100); } throw new Error('Never happened: ' + what); }
+
+let checks = 0;
+const step = name => { checks++; console.log('✔ ' + name); };
+try {
+  await send('Target.setDiscoverTargets', { discover: true });
+  await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
+  const { id } = await send('Extensions.loadUnpacked', { path: EXTENSION });
+  const front = await until('a first tab', async () => [...targets.values()].find(t => t.type === 'page'));
+  // The panel as a tab of the same window, behind the page: the same file, the same rights
+  const made = await send('Target.createTarget', { url: `chrome-extension://${id}/panel.html`, background: true });
+  const panel = await until('the panel', async () => targets.get(made.targetId));
+  const P = (code, more) => run(panel.session, code, more);
+  await until('the panel is ready', () => P(`!!document.querySelector('#main')?.children.length`));
+  await P(`(async () => { const t = (await chrome.tabs.query({})).find(t => !t.url?.startsWith('chrome-extension')); await chrome.tabs.update(t.id, { active: true }); })()`);
+  await send('Emulation.setDeviceMetricsOverride', { width: 380, height: 900, deviceScaleFactor: 1, mobile: false }, panel.session);
+  const text = () => P(`document.getElementById('main').innerText`);
+  const see = (what, re) => until(what, async () => { const t = await text(); return re.test(t) && t; });
+  const active = () => P(`chrome.tabs.query({ active: true }).then(t => t[0].url)`);
+  const visit = url => P(`chrome.tabs.query({ active: true }).then(t => chrome.tabs.update(t[0].id, { url: ${JSON.stringify(url)} })).then(() => 1)`);
+  const press = (label, n = 0) => P(`(() => { const b = [...document.querySelectorAll('#main button, nav button')].filter(b => b.textContent.startsWith(${JSON.stringify(label)}))[${n}]; if (!b) throw new Error('no button ' + ${JSON.stringify(label)}); b.click(); return 1; })()`);
+  // A tab behind another one can't be photographed, so its contents are copied to a window of their own
+  const shot = async name => {
+    if (!process.env.SHOTS) return;
+    const html = await P(`(() => { const d = document.documentElement.cloneNode(true), now = document.querySelectorAll('input, select'); d.querySelectorAll('input, select').forEach((e, i) => { if (e.tagName === 'SELECT') e.options[now[i].selectedIndex]?.setAttribute('selected', ''); else { e.setAttribute('value', now[i].value); e.toggleAttribute('checked', now[i].checked); } }); d.querySelectorAll('script').forEach(s => s.remove()); return d.outerHTML; })()`);
+    const { targetId } = await send('Target.createTarget', { url: 'about:blank', newWindow: true }), copy = await until('the copy', async () => targets.get(targetId));
+    await send('Emulation.setDeviceMetricsOverride', { width: 380, height: 900, deviceScaleFactor: 1, mobile: false }, copy.session);
+    await send('Page.setDocumentContent', { frameId: targetId, html }, copy.session); await sleep(500);
+    assert.ok(await run(copy.session, 'document.documentElement.scrollWidth <= innerWidth'), name + ' fits the width');
+    const height = Math.min(2400, await run(copy.session, 'document.documentElement.scrollHeight'));
+    fs.writeFileSync(path.join(process.env.SHOTS, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: 380, height, scale: 1 } }, copy.session)).data, 'base64'));
+    await send('Target.closeTarget', { targetId });
+  };
+  const store = key => P(`chrome.storage.local.get(${JSON.stringify(key)}).then(x => x[${JSON.stringify(key)}])`);
+
+  await visit('https://www.ebay.com/sch/i.html?_nkw=desk+lamp');
+  let t = await see('the eBay results', /Brightwell/);
+  assert.equal(await P(`document.querySelectorAll('#main .item').length`), 3, 'the "Shop on eBay" filler is left out');
+  assert.match(t, /Brightwell BW-2040[^\n]*White\s+\$39\.99 free shipping · 1\.2K\+ sold/); assert.match(t, /\nCoffee Mug 16 oz Blue Ceramic\s+\$8\.50 \+ \$5\.25 shipping · 14 sold/); assert.match(t, /Buy under \$\d/);
+  assert.match(t, /<img src=x onerror=/); assert.equal(await P('window.hacked'), undefined);
+  await shot('1-ebay-list'); step('eBay search: titles, prices, shipping and sold counts, and a nasty title stays text');
+
+  await press('Find on Amazon');
+  await until('Amazon opens', async () => (await active()).startsWith('https://www.amazon.com/s?k=Brightwell%20BW-2040%20LED%20Desk%20Lamp'));
+  t = await see('the picture comparison', /Same picture/);
+  const order = await P(`[...document.querySelectorAll('#main .badge')].map(b => b.textContent)`);
+  assert.match(await P(`document.querySelectorAll('#main .item .name')[1].textContent`), /BW-2040/, 'the right lamp comes first, not the one Amazon put first');
+  assert.match(t, /\nBrightwell BW-3060/, 'the brand is not written twice'); assert.equal(order[0], 'Likely match'); assert.ok(order.slice(1).every(x => /Not sure|something else/.test(x)), order.join());
+  assert.match(t, /Different size: 12 in and 16 in/); assert.match(t, /\$1\d\.\d\d profit if you sell for \$39\.99/); assert.match(t, /\$17\.49/); assert.doesNotMatch(t, /\$49\.99/, 'not the crossed-out price');
+  await shot('2-amazon-matches'); step('Amazon results are sorted by how well they match, with reasons and profit');
+
+  await press('Compare');
+  t = await see('the comparison', /How sure are you/);
+  assert.equal(await active(), 'https://www.amazon.com/dp/B0TESTLMP1'); assert.match(t, /Same brand: Brightwell/); assert.match(t, /Exact match/);
+  assert.deepEqual(await P(`['cost', 'price'].map(x => document.getElementById('c-' + x).value)`), ['17.49', '39.99']);
+  const profit = await P(`document.querySelector('#main .out b').textContent`);
+  assert.equal(profit, await P(`'$' + FLProfit.quote({ cost: 17.49, price: 39.99, salesTaxPct: 8 }).profit.toFixed(2)`));
+  assert.match(t, /only be listed once you have them in hand/);
+  await until('the pictures are compared', async () => /Same picture/.test(await text()));
+  await shot('3-compare'); step('one product next to the other: exact match, and the same profit as in FlipLedger');
+
+  await press('Keep in my list');
+  assert.equal((await store('found')).length, 1);
+  await press('Save to FlipLedger');
+  const saved = await until('FlipLedger opens', async () => [...targets.values()].find(x => x.url.startsWith('https://flipledger-seven.vercel.app/#save='))?.url);   // the extension itself may not see this address
+  await until('FlipLedger is loaded', async () => asked.includes('flipledger-seven.vercel.app/'));
+  const sent = JSON.parse(Buffer.from(saved.split('#save=')[1], 'base64url').toString('utf8'));
+  assert.deepEqual(sent, { v: 1, url: 'https://www.amazon.com/dp/B0TESTLMP1', title: TITLE, source: 'amazon', cost: 17.49, price: 39.99, shipping: 0, ebay: 'https://www.ebay.com/itm/110000000001', confidence: 'exact' });
+  assert.equal((await store('found')).length, 1, 'the same match is kept once');
+  await press('My list'); await see('my list', /Sells for \$39\.99 · costs \$17\.49/); await shot('4-my-list'); await press('This page');
+  step('the match goes to FlipLedger with both links, and stays in the list once');
+
+  await P(`chrome.storage.local.set({ x: 1 })`);
+  await visit('https://www.ebay.com/itm/110000000001'); t = await see('the eBay product', /Barcode/);
+  assert.match(t, /Brand: Brightwell · Barcode: 0712345678904/); assert.match(t, /\$39\.99 free shipping · 1,204 sold · More than 10 available/); assert.match(t, /Seller: lamp_outlet/, 'the username, not the name of the shop'); assert.doesNotMatch(t, /Does Not Apply/i);
+  await shot('5-ebay-item'); await press('By barcode'); await until('a search by barcode', async () => (await active()) === 'https://www.amazon.com/s?k=0712345678904'); await see('its results', /Looking for this eBay item/);
+  await visit('https://www.amazon.com/dp/B0TESTLMP1'); t = await see('the barcode match', /Same barcode/); assert.match(t, /Exact match/);
+  step('an eBay product page: barcode, brand, seller, stock, and a match by barcode');
+
+  await visit('https://www.ebay.com/str/lampoutlet'); t = await see('the shop', /Floor Lamp/);
+  assert.match(t, /Shop: lampoutlet/); assert.doesNotMatch(t, /What they sold/); assert.match(t, /\$59\.00 \+ \$12\.00 shipping/); assert.equal(await P(`document.querySelectorAll('#main .item').length`), 2);
+  await P(`document.querySelectorAll('#main input[type=checkbox]').forEach(c => c.click())`); await press('Go through the ticked ones');
+  await see('the first of two', /Next item \(1 left\)/); await press('Next item'); await until('the second', async () => /Floor%20Lamp/.test(await active()));
+  await see('the second one, looked for', /Looking for this eBay item[^]*Floor Lamp 60 in Black[^]*Compare/);
+  assert.equal((await store('queue')).length, 0); step('a seller\'s shop in the older layout, going through ticked items one click at a time');
+
+  await press('Stop'); await visit('https://www.amazon.com/dp/B0TESTLMP1'); await see('the Amazon product', /Model: BW-2040/); await press('Find on eBay');
+  await until('eBay opens', async () => (await active()).startsWith('https://www.ebay.com/sch/i.html?_nkw=LED%20Desk%20Lamp')); t = await see('eBay sellers of it', /Likely match|Exact match/); step('the other way round: from Amazon to who sells it on eBay');
+
+  await visit('https://www.amazon.com/robot'); await see('the robot check', /Answer it on the page yourself/); step('a robot check is left to you');
+  await visit('https://www.acme-supplies.test/p/1'); await see('another shop', /click the FlipLedger button/); step('other shops: nothing is read without a click');
+
+  assert.deepEqual(problems, [], 'no errors in the panel');
+  const hosts = new Set(asked.map(a => a.split('/')[0]));
+  assert.deepEqual([...hosts].sort(), ['flipledger-seven.vercel.app', 'i.ebayimg.com', 'm.media-amazon.com', 'www.acme-supplies.test', 'www.amazon.com', 'www.ebay.com']);
+  const E = 'www.ebay.com/', A = 'www.amazon.com/', visits = asked.filter(a => (a.startsWith(E) || a.startsWith(A)) && !a.endsWith('/favicon.ico'));
+  assert.deepEqual(visits, [E + 'sch/i.html', A + 's', A + 'dp/B0TESTLMP1', E + 'itm/110000000001', A + 's', A + 'dp/B0TESTLMP1', E + 'str/lampoutlet', A + 's', A + 's', A + 'dp/B0TESTLMP1', E + 'sch/i.html', A + 'robot'], 'one page for each click, and nothing by itself');
+  step('it only opened the pages that were clicked');
+  console.log(`\n${checks} checks passed in Chrome`);
+} catch (err) {
+  console.error('\n✖ ' + (err.stack || err)); if (problems.length) console.error('In the panel:', problems); console.error('Last pages:', asked.slice(-6)); process.exitCode = 1;
+} finally {
+  await send('Browser.close').catch(() => {}); chrome.kill();
+  await sleep(500); fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+}

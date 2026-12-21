@@ -4,7 +4,7 @@
   "description": "FlipLedger — eBay Reseller Accountant",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test" },
+  "scripts": { "test": "node --test test/*.test.mjs", "test:extension": "node test/extension-in-chrome.mjs" },
   "engines": {
     "node": "26.x"
   }

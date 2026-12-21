@@ -42,6 +42,48 @@
     return active === ALL ? records : records.filter(r => r.accountId === active);
   }
 
+  /** Moving stock or money between your own accounts is not income, so it stays out of every total. */
+  const countedSales = sales => sales.filter(s => !s.transfer);
+
+  /**
+   * Who pays for an expense: [{ accountId, amount }], adding up to the expense to the cent.
+   * split = { accountId: percent }. A share of an account that no longer exists goes to the expense's own account.
+   */
+  function expenseShares(e, accountIds, main) {
+    const own = accountIds.includes(e.accountId) ? e.accountId : main, by = new Map();
+    for (const [id, pct] of Object.entries(e.split || {})) {
+      const to = accountIds.includes(id) ? id : own;
+      if (+pct > 0) by.set(to, (by.get(to) || 0) + +pct);
+    }
+    if (!by.size) return [{ accountId: own, amount: +e.amount || 0 }];
+    const parts = [...by], all = parts.reduce((a, [, p]) => a + p, 0), total = Math.round((+e.amount || 0) * 100);
+    let left = total;
+    return parts.map(([accountId, pct], i) => {
+      const c = i === parts.length - 1 ? left : Math.round(total * pct / all);
+      left -= c;
+      return { accountId, amount: c / 100 };
+    });
+  }
+
+  /** The expenses one account pays for. A shared one shows that account's part, with the whole amount in fullAmount. */
+  function expensesIn(expenses, active, accounts) {
+    if (active === ALL) return expenses;
+    const ids = accounts.map(a => a.id), main = defaultAccount(accounts)?.id;
+    return expenses.flatMap(e => {
+      if (!e.split) return e.accountId === active ? [e] : [];
+      const mine = expenseShares(e, ids, main).find(p => p.accountId === active);
+      return mine ? [{ ...e, amount: mine.amount, fullAmount: +e.amount || 0 }] : [];
+    });
+  }
+
+  /** Problem with a split the user typed in, or null if it's fine. */
+  function splitProblem(split) {
+    const pcts = Object.values(split).map(Number);
+    if (pcts.some(p => !(p >= 0 && p <= 100))) return 'Each share must be between 0 and 100%.';
+    const sum = Math.round(pcts.reduce((a, p) => a + p, 0) * 100) / 100;
+    return sum === 100 ? null : `The shares add up to ${sum}%. They must add up to 100%.`;
+  }
+
   /** Old records have no account: they belong to the default one (AirPods). */
   function fillAccount(records, accountId) {
     return records.map(r => (r.accountId ? r : { ...r, accountId }));
@@ -205,6 +247,13 @@
       const rows = Array.isArray(incoming[t]) ? incoming[t] : [];
       out[t] = t === 'deposits' ? rows : rows.map(r => ({ ...r, accountId: map.get(r.accountId) || main }));
     }
+    out.expenses = out.expenses.map(e => {
+      if (!e.split) return e;
+      const split = {};
+      for (const [id, pct] of Object.entries(e.split)) { const to = map.get(id) || e.accountId; split[to] = (split[to] || 0) + +pct; }
+      return { ...e, split };
+    });
+    out.forms1099 = (Array.isArray(incoming.forms1099) ? incoming.forms1099 : []).map(f => ({ ...f, accountId: map.get(f.accountId) || main }));
     out.invLog = numberLog(out.invLog);
     return out;
   }
@@ -219,7 +268,7 @@
 
   root.FL = {
     ALL, RECORDS, COLORS, emptyState, hasRecords, startingAccounts, defaultAccount, accountProblem,
-    filterByAccount, fillAccount, numberLog, fromOldCopy, fingerprint, snapshot, fromCloud, toRow,
+    filterByAccount, countedSales, expenseShares, expensesIn, splitProblem, fillAccount, numberLog, fromOldCopy, fingerprint, snapshot, fromCloud, toRow,
     changesSince, mergeCloud, adoptAccounts, orderIdOf, sorted,
   };
 })(globalThis);

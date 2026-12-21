@@ -319,3 +319,34 @@ test('using it without an account, then signing up, keeps the data', async () =>
   await app.sync();
   assert.equal(cloud.tables.sales.size, 1);
 });
+
+test('a product sent by the Chrome extension waits on the Research page, and a broken link does nothing', async () => {
+  const link = x => '#save=' + Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url');
+  const seen = "globalThis.got=[]; FLResearchPage={prefill:x=>got.push(x)};";
+  const find = { v: 1, url: 'https://www.amazon.com/dp/B0TEST', title: 'Café lamp "x"', source: 'amazon', cost: 12.5, price: null, shipping: null };
+
+  const app = await openApp({ cloud: makeCloud(null), user: null, hash: link(find) });
+  assert.deepEqual(app.json('extensionFind'), find, 'kept while signed out');
+  app.run(seen + "currentUser={id:'user-1'}; showExtensionFind(); showExtensionFind()");
+  assert.deepEqual(app.json('got'), [find], 'handed over once');
+
+  for (const bad of ['#save=%%%', link('not json'), '#save=' + 'A'.repeat(9000), '#ebay_error=x']) {
+    const other = await openApp({ cloud: makeCloud(null), hash: bad });
+    assert.equal(other.run('extensionFind'), null, bad.slice(0, 20));
+  }
+});
+
+test('an account that still has listings or orders in the cloud can\'t be removed', async () => {
+  const cloud = makeCloud(null), app = await openApp({ cloud }), drop = app.account('Dropshipping');
+  const remove = async () => { app.run('openAccountsModal(); removeAccountRow(1)'); await app.run('saveAccounts()'); };
+  cloud.keep = [drop];
+  await remove();
+  assert.match(app.el('acctError').textContent, /"Dropshipping" still has listings/);
+  assert.equal(app.json('accounts').length, 2);
+  cloud.offline = true;
+  await remove();
+  assert.match(app.el('acctError').textContent, /Check your connection/);
+  cloud.offline = false; cloud.keep = [];
+  await remove(); await app.sync();
+  assert.deepEqual(app.json('accounts.map(a=>a.name)'), ['AirPods']);
+});
