@@ -45,12 +45,18 @@ const PAGES = {
     card('110000000002', 'New Listing Coffee Mug 16 oz Blue Ceramic', '$8.50', row('+$5.25 delivery') + row('14 sold') + row('mugs.and-more 100% positive (51)'), 'mug'),
     card('110000000003', '&lt;img src=x onerror="window.hacked=1"&gt; Lamp Shade', '$12.00 to $19.00', row('Shipping not specified'), 'mug'),
   ].join('')}</ul></main>`,
+  // As seen on the real page: a notification above the results, loose matches at the end of them, and a row of other things below
+  'www.ebay.com/sch/sold': `<title>sold lamps | eBay</title><div class="notifications"><li><a href="https://www.ebay.com/itm/110000000090">Your offer</a><span class="price">$5.00</span></li></div><main><ul class="srp-results">${[
+    ['110000000011', '$36.00', 'Dec 20, 2026', 'shop_a'], ['110000000012', '$40.00', 'Dec 2, 2026', 'shop_b'], ['110000000013', '$44.00', 'Jan 5, 2026', 'shop_b'],
+  ].map(([id, p, day, who]) => card(id, 'Desk Lamp Dimmable ' + id.slice(-2), p, row(`Sold  ${day}`) + row('Free delivery') + row(who + ' 99.2% positive (1.3K)'), 'lamp')).join('')}<li class="srp-river-answer srp-river-answer--REWRITE_START"><div>Results matching fewer words</div></li>
+    ${card('110000000014', 'Lava Lamp', '$9.00', row('Sold  Dec 19, 2026') + row('Free delivery') + row('shop_c 100% positive (9)'), 'mug')}</ul>
+    <div class="srp-main-below-river"><ul class="carousel__list"><li class="carousel__snap-point"><a href="https://www.ebay.com/itm/110000000091"><h3>Porch Goose Outfit</h3></a><span class="price">$48.25</span><span>77 sold</span></li></ul></div></main>`,
   'www.ebay.com/str/lampoutlet': `<title>Lamp Outlet | eBay Stores</title><main><div class="srp"><ul>
     <li class="s-item"><div class="s-item__image"><a href="https://www.ebay.com/itm/Old-Layout-Lamp/110000000001?hash=x"><img src="https://i.ebayimg.com/images/g/lamp/s-l225.png"></a></div><div class="s-item__info"><a class="s-item__link" href="https://www.ebay.com/itm/110000000001"><h3 class="s-item__title"><span class="LIGHT_HIGHLIGHT">New Listing</span>${TITLE}</h3></a><span class="s-item__price">$39.99</span><span class="s-item__shipping">Free shipping</span></div></li>
     <li class="s-item"><div class="s-item__info"><a class="s-item__link" href="https://www.ebay.com/itm/110000000004"><h3 class="s-item__title">Floor Lamp 60 in Black</h3></a><span class="s-item__price">$59.00</span><span class="s-item__shipping">+$12.00 shipping</span></div></li></ul></div></main>`,
   'www.ebay.com/itm/110000000001': `<title>${TITLE} | eBay</title><script type="application/ld+json">{"@type":"Product","name":"x","gtin13":"0712345678904","offers":{"price":"39.99"}}</script><main id="mainContent">
     <div class="ux-image-carousel"><img src="https://i.ebayimg.com/images/g/lamp/s-l1600.png"></div><h1 class="x-item-title__mainTitle"><span>${TITLE}</span></h1><div class="x-sellercard-atf"><a href="https://www.ebay.com/str/lampoutlet?_trksid=1">Lamp Outlet</a><a href="https://www.ebay.com/sch/i.html?_ssn=lamp_outlet&store_name=lampoutlet">Seller's other items</a></div>
-    <div class="x-price-primary"><span>US $39.99</span></div><div>More than 10 available · 1,204 sold</div><div class="ux-labels-values ux-labels-values--shipping"><div class="ux-labels-values__labels">Shipping:</div><div class="ux-labels-values__values">Free Standard Shipping. See details</div></div>
+    <div class="x-price-primary"><span>US $39.99</span></div><div><span>More than 10 available</span><span>1,204 sold</span></div><div class="ux-labels-values ux-labels-values--shipping"><div class="ux-labels-values__labels">Shipping:</div><div class="ux-labels-values__values">Free Standard Shipping. See details</div></div>
     <div class="ux-labels-values ux-labels-values--brand"><div class="ux-labels-values__labels">Brand</div><div class="ux-labels-values__values">Brightwell</div></div><div class="ux-labels-values"><div class="ux-labels-values__labels">MPN</div><div class="ux-labels-values__values">Does Not Apply</div></div></main>`,
   'www.amazon.com/s': `<title>Amazon.com : lamp</title><div class="s-main-slot">${[
     ['B0TESTMUG1', 'Ceramic Coffee Mug, 16 oz, Blue', '9.99', 'mug', ''], ['B0TESTLMP2', 'Brightwell BW-3060 LED Desk Lamp 16 inch Dimmable White', '21.99', 'mug', ''],
@@ -148,6 +154,14 @@ try {
   assert.match(t, /<img src=x onerror=/); assert.equal(await P('window.hacked'), undefined);
   await shot('1-ebay-list'); step('eBay search: titles, prices, shipping and sold counts, and a nasty title stays text');
 
+  await visit('https://www.ebay.com/sch/sold?_nkw=desk+lamp&LH_Sold=1'); t = await see('the sold results', /sold listing/);
+  assert.equal(await P(`document.querySelectorAll('#main .item').length`), 4, 'no notification and nothing from the row below'); assert.doesNotMatch(t, /Goose|Your offer/);
+  const days = [...'2026-12-20,2026-12-02,2026-01-05'.split(',')].filter(d => (Date.parse(new Date().toLocaleDateString('en-CA')) - Date.parse(d)) / 864e5 <= 30).length;
+  assert.match(t, new RegExp(`3 sold listings, ${days} in the last 30 days`)); assert.match(t, /The middle one went for \$40\.00/); assert.match(t, /At \$40\.00, buy under \$\d+\.\d\d to make/); assert.match(t, /From 2 sellers/); assert.match(t, /1 result left out/); assert.match(t, /last sold Dec 20/); assert.doesNotMatch(t, /\d sold · last/, 'the price before "Sold Dec 20" is not a number sold');
+  await P(`(() => { const s = document.querySelector('#main input[type=search]'); s.value = 'dimmable 11'; s.dispatchEvent(new Event('input')); })()`); assert.match(await text(), /1 sold listing, /, 'the summary follows the search box');
+  await shot('6-sold'); step('sold results: how many, when and for how much, without the ones eBay adds');
+  await visit('https://www.ebay.com/sch/i.html?_nkw=desk+lamp'); await see('the eBay results again', /Coffee Mug/);
+
   await press('Find on Amazon');
   await until('Amazon opens', async () => (await active()).startsWith('https://www.amazon.com/s?k=Brightwell%20BW-2040%20LED%20Desk%20Lamp'));
   t = await see('the picture comparison', /Same picture/);
@@ -202,7 +216,7 @@ try {
   const hosts = new Set(asked.map(a => a.split('/')[0]));
   assert.deepEqual([...hosts].sort(), ['flipledger-seven.vercel.app', 'i.ebayimg.com', 'm.media-amazon.com', 'www.acme-supplies.test', 'www.amazon.com', 'www.ebay.com']);
   const E = 'www.ebay.com/', A = 'www.amazon.com/', visits = asked.filter(a => (a.startsWith(E) || a.startsWith(A)) && !a.endsWith('/favicon.ico'));
-  assert.deepEqual(visits, [E + 'sch/i.html', A + 's', A + 'dp/B0TESTLMP1', E + 'itm/110000000001', A + 's', A + 'dp/B0TESTLMP1', E + 'str/lampoutlet', A + 's', A + 's', A + 'dp/B0TESTLMP1', E + 'sch/i.html', A + 'robot'], 'one page for each click, and nothing by itself');
+  assert.deepEqual(visits, [E + 'sch/i.html', E + 'sch/sold', E + 'sch/i.html', A + 's', A + 'dp/B0TESTLMP1', E + 'itm/110000000001', A + 's', A + 'dp/B0TESTLMP1', E + 'str/lampoutlet', A + 's', A + 's', A + 'dp/B0TESTLMP1', E + 'sch/i.html', A + 'robot'], 'one page for each click, and nothing by itself');
   step('it only opened the pages that were clicked');
   console.log(`\n${checks} checks passed in Chrome`);
 } catch (err) {
