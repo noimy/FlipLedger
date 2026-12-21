@@ -5,7 +5,7 @@
 1. Go to **github.com** and create a free account if you don't have one
 2. Click **New repository** → name it `flipledger` → set to **Private** → click **Create**
 3. Upload these files to the repo (drag & drop works):
-   - `public/index.html`
+   - `public/` (all files)
    - `api/` (all files)
    - `vercel.json`
    - `package.json`
@@ -20,10 +20,11 @@ That URL is your app. Bookmark it — it's always live.
 
 ## Step 2 — Automatic eBay sync (one-time, ~10 minutes)
 
-FlipLedger reads your orders (Fulfillment API) and each order's earnings breakdown
+Each eBay account in FlipLedger (AirPods, Dropshipping, …) connects to its own eBay login.
+FlipLedger reads that account's orders (Fulfillment API) and each order's earnings breakdown
 (Finances API) straight from eBay. New orders become sales, labels / ad fees / refunds
 that show up later are filled in, and every new sale takes its cost from the **oldest
-inventory batch** that still has units (FIFO), so each sale keeps the real cost of the unit.
+inventory batch** of that account that still has units (FIFO), so each sale keeps the real cost of the unit.
 
 ### 2a. eBay developer keys
 
@@ -43,12 +44,15 @@ Vercel → the flipledger project → **Settings → Environment Variables** (Pr
 | `EBAY_CLIENT_ID` | App ID (Client ID) |
 | `EBAY_CLIENT_SECRET` | Cert ID (Client Secret) |
 | `EBAY_RUNAME` | RuName |
+| `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → **Secret key**. Lets the server store each account's encrypted eBay token where no browser can read it. Never put this key in the code. |
 
 ### 2c. Connect
 
-Open FlipLedger (signed in) → **⟳ eBay** → **🔗 API Sync** → **Connect eBay** → sign in to eBay and accept.
+Open FlipLedger (signed in) → **⟳ eBay** → pick the account → **🔗 API Sync** → **Connect … to eBay** →
+sign in with that account's eBay login and accept. Do this once per account; the same eBay
+login can't be connected to two accounts.
 After that it syncs every 30 minutes while FlipLedger is open, or on **Sync now**.
-The connection lasts about 18 months; then click Connect eBay again.
+The connection lasts about 18 months; then click Connect again.
 
 How figures map: Sold For = order total (incl. sales tax), Sales Tax = eBay-collected tax,
 Transaction Fee = eBay transaction fees, Ad Fee = Ad Fee General, Shipping = label,
@@ -59,9 +63,29 @@ the batch it came from.
 
 ---
 
+## Step 3 — Database (Supabase)
+
+`supabase/migrations/` holds the tables, access rules and the two functions the app uses.
+Run a migration once in the Supabase SQL editor, between `begin;` and `commit;`.
+It only adds things: the old `user_data` table is copied from, never changed, and stays as a fallback.
+
+`supabase/tests/` can be run the same way after the migration. Both files undo everything they do:
+
+- `accounts_and_rls.sql`: one login can never see or change another's rows, tokens are server only,
+  accounts stay separate, the same eBay order can't be saved twice.
+- `copy_check.sql`: compares every total before and after the copy.
+
+## Tests
+
+`npm test` runs the real page script and server functions against a fake database and a fake eBay:
+profit math, account separation, tax totals, duplicates, saving and syncing. Nothing to install.
+
+---
+
 ## Notes
 
-- **Your data** (sales, expenses, deposits, photos) is still stored in your browser's localStorage on whatever device you're using. The Vercel server only touches eBay — it never stores any of your data.
-- **Photos** are stored as base64 in localStorage. If you use the app on a different browser or device, use **↓ Backup** to export and **↑ Import** to restore.
+- **Accounts**: the AirPods | Dropshipping | All toggle filters every page, chart and CSV. ⚙ adds, renames and recolors accounts. Tax Savings, Tax Forms and Backup always cover all of them.
+- **Your data** is saved in Supabase under your login, with a copy on the device so it still opens offline. Without a login it stays only in that browser.
+- **Photos** are saved with the sale or expense they belong to. **↓ Backup** exports everything and **↑ Import** restores it.
 - **COGS** on synced orders comes from your inventory batches (oldest first). Add a batch (✎ on the inventory item → Add batch) whenever you buy more units at a new price.
 - The CSV Import tab works without any of this setup — you can always use that as a fallback.

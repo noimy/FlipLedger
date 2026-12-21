@@ -5,15 +5,18 @@
  *   EBAY_CLIENT_ID      App ID (Client ID) of the Production key set
  *   EBAY_CLIENT_SECRET  Cert ID (Client Secret) of the Production key set
  *   EBAY_RUNAME         RuName (eBay Redirect URL name) of the Production key set
+ * Storing connections also needs SUPABASE_SECRET_KEY, see connections.js.
  * Optional:
- *   FL_TOKEN_KEY        Secret used to encrypt the stored eBay refresh token.
+ *   FL_TOKEN_KEY        Secret used to encrypt the stored eBay refresh tokens.
  *                       Defaults to one derived from EBAY_CLIENT_SECRET.
  */
 import crypto from 'node:crypto';
 
 // Same public values the browser app uses (index.html). The anon key is public by design.
-const SUPA_URL = process.env.SUPABASE_URL || 'https://uacozrldoipvurjrtipd.supabase.co';
+export const SUPA_URL = process.env.SUPABASE_URL || 'https://uacozrldoipvurjrtipd.supabase.co';
 const SUPA_ANON = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVhY296cmxkb2lwdnVyanJ0aXBkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwMjkxMDUsImV4cCI6MjA5MTYwNTEwNX0.zxQx4_5YTZKzRae8N1V2rQOBiZbCVDoSEKlNDhFi75I';
+
+export const STATE_COOKIE = 'fl_ebay_signin';
 
 export const EBAY_SCOPES = [
   'https://api.ebay.com/oauth/api_scope',
