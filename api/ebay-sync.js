@@ -1,12 +1,13 @@
 /**
  * POST /api/ebay-sync  (Authorization: Bearer <FlipLedger session token>)
- * Body: { conn: "<encrypted connection from /api/ebay-callback>", from: "YYYY-MM-DD" }
+ * Body: { account: "<FlipLedger account id>", from: "YYYY-MM-DD" }
  *
  * Reads the seller's orders (Fulfillment API) and per-order earnings (Finances API
  * order_earnings) and returns one normalised record per order with the figures
- * FlipLedger stores. Nothing is saved server-side; the app merges the result.
+ * FlipLedger stores. No order is saved server-side; the app merges the result.
  */
-import { EBAY_SCOPES, decrypt, ebayToken, requireUser, sendError } from './_lib/ebay.js';
+import { requireUser, sendError } from './_lib/ebay.js';
+import { openConnection, requireAccount } from './_lib/connections.js';
 
 const num = v => { const n = parseFloat(v?.value ?? v); return Number.isFinite(n) ? n : 0; };
 const r2 = n => Math.round(n * 100) / 100;
@@ -115,10 +116,7 @@ export default async function handler(req, res) {
   try {
     const user = await requireUser(req);
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-    const conn = decrypt(body.conn);
-    if (!conn?.rt || conn.u !== user.id) {
-      return res.status(401).json({ error: 'eBay is not connected for this account. Click Connect eBay.', code: 'ebay_auth' });
-    }
+    const account = await requireAccount(user.id, body.account);
     let fromDate = new Date((body.from || '') + 'T00:00:00Z');
     const minFrom = new Date(Date.now() - 120 * 864e5);
     if (isNaN(fromDate) || fromDate < minFrom) fromDate = minFrom;
@@ -126,14 +124,7 @@ export default async function handler(req, res) {
     // eBay rejects an end date in the future; stay 2 minutes behind to allow for clock skew.
     const to = new Date(Date.now() - 120e3).toISOString();
 
-    let access;
-    try {
-      access = (await ebayToken({ grant_type: 'refresh_token', refresh_token: conn.rt, scope: EBAY_SCOPES.join(' ') })).access_token;
-    } catch (err) {
-      err.code = 'ebay_auth';
-      err.message = 'eBay connection expired or was revoked. Click Connect eBay again. (' + err.message + ')';
-      throw err;
-    }
+    const { access, expires, moved } = await openConnection(user, account);
 
     const range = encodeURIComponent(`[${from}..${to}]`);
     const [orders, earnings] = await Promise.all([
@@ -144,6 +135,6 @@ export default async function handler(req, res) {
     const earnErr = earnings instanceof Error ? earnings.message : null;
     const earnById = new Map((Array.isArray(earnings) ? earnings : []).map(e => [e.orderId, e]));
     const out = orders.map(o => normaliseOrder(o, earnById.get(o.orderId)));
-    res.status(200).json({ orders: out, from, to, earningsError: earnErr, expires: conn.x || null });
+    res.status(200).json({ orders: out, from, to, earningsError: earnErr, expires, moved });
   } catch (err) { sendError(res, err); }
 }

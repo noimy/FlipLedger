@@ -7,6 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMzE2MWIiLz4KICA8cG9seWdvbiBwb2ludHM9IjMyLDEwIDU0LDIyIDU0LDQyIDMyLDU0IDEwLDQyIDEwLDIyIiBmaWxsPSIjMWQyMjI5IiBzdHJva2U9IiMzZDhjNmUiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwb2x5Z29uIHBvaW50cz0iMzIsMTAgNTQsMjIgMzIsMzQgMTAsMjIiIGZpbGw9IiMyNTJlMjgiIHN0cm9rZT0iIzRhOWY3ZSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8bGluZSB4MT0iMzIiIHkxPSIxMCIgeDI9IjMyIiB5Mj0iMzQiIHN0cm9rZT0iIzRhOWY3ZSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1kYXNoYXJyYXk9IjMsMiIgb3BhY2l0eT0iMC43Ii8+CiAgPGxpbmUgeDE9IjEwIiB5MT0iMjIiIHgyPSI1NCIgeTI9IjIyIiBzdHJva2U9IiM0YTlmN2UiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtZGFzaGFycmF5PSIzLDIiIG9wYWNpdHk9IjAuNyIvPgogIDxwb2x5Z29uIHBvaW50cz0iMTAsMjIgMzIsMzQgMzIsNTQgMTAsNDIiIGZpbGw9IiMxODFjMjIiIHN0cm9rZT0iIzNkOGM2ZSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8cG9seWdvbiBwb2ludHM9IjU0LDIyIDMyLDM0IDMyLDU0IDU0LDQyIiBmaWxsPSIjMWEyMzIwIiBzdHJva2U9IiMzZDhjNmUiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQ3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iIzRhOWY3ZSIgb3BhY2l0eT0iMC45NSI+JDwvdGV4dD4KPC9zdmc+Cg==">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/ledger-core.js"></script>
 <style>
   /* ── AUTH SCREEN ── */
   #authScreen{
@@ -212,11 +213,40 @@
 
   /* ── MAIN ── */
   #main{margin-left:185px;min-height:100vh;}
-  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:9px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:9px 18px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
   .topbar-left{display:flex;align-items:center;gap:10px;}
   .topbar-title{font-size:13px;font-weight:600;color:var(--text);}
   .topbar-date{font-size:10px;color:var(--text3);}
   .topbar-actions{display:flex;gap:7px;}
+
+  /* ── eBay ACCOUNTS ── */
+  .acct-toggle{display:flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;max-width:100%;}
+  .acct-btn{
+    --acct:var(--text3);
+    display:inline-flex;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap;
+    padding:4px 10px;border:1px solid transparent;border-radius:5px;background:transparent;
+    color:var(--text2);font-family:var(--font);font-size:11px;font-weight:600;cursor:pointer;
+    transition:color .2s,border-color .2s,background .2s;
+  }
+  .acct-btn:hover{color:var(--text);}
+  .acct-btn.on{background:var(--surface);border-color:var(--acct);color:var(--text);}
+  .acct-dot{width:7px;height:7px;border-radius:50%;background:var(--acct);flex-shrink:0;}
+  .acct-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--text2);white-space:nowrap;margin-left:4px;}
+  .acct-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;}
+  .acct-pick .acct-btn{border-color:var(--border2);}
+  .acct-pick .acct-btn.on{border-color:var(--acct);background:var(--surface2);}
+  .acct-pick-lbl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-right:4px;}
+  .acct-note{font-size:11px;line-height:1.5;color:var(--text2);background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:8px 12px;margin-bottom:12px;}
+  .acct-note:empty{display:none;}
+  .acct-row{border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;}
+  .acct-row-top{display:flex;align-items:center;gap:8px;}
+  .acct-row-top input{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:13px;padding:7px 9px;border-radius:5px;outline:none;}
+  .acct-row-top input:focus{border-color:var(--accent);}
+  .acct-swatches{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+  .acct-swatch{width:22px;height:22px;border-radius:50%;border:2px solid transparent;background:var(--acct);cursor:pointer;padding:0;background-clip:content-box;}
+  .acct-swatch.on{border-color:var(--text);padding:2px;}
+  .acct-row-status{font-size:10px;color:var(--text2);margin-top:8px;}
+  .test-banner{background:var(--yellow-dim);border-bottom:1px solid var(--yellow);color:var(--yellow-light);font-size:11px;line-height:1.5;padding:7px 18px;}
   .btn{padding:5px 11px;border-radius:5px;font-family:var(--font);font-size:11px;font-weight:600;cursor:pointer;border:none;transition:all .24s cubic-bezier(.22,.61,.36,1);}
   .btn-ghost{background:transparent;color:var(--text3);border:1px solid var(--border2);}
   .btn-ghost:hover{color:var(--text2);border-color:var(--text3);}
@@ -609,6 +639,12 @@
     #main{margin-left:0;}
     .topbar{flex-wrap:wrap;gap:8px;padding:8px 12px;}
     .topbar-left{width:100%;justify-content:space-between;}
+    .acct-toggle{width:100%;}
+    .acct-toggle .acct-btn{flex:1 0 auto;justify-content:center;}
+    .acct-btn{padding:8px 12px;font-size:12px;}
+    .acct-toggle .acct-gear{flex:0 0 auto;}
+    .acct-swatch{width:30px;height:30px;}
+    .acct-row-top input{font-size:16px;}
     .topbar-actions{
       width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;
       -webkit-overflow-scrolling:touch;scrollbar-width:none;
@@ -771,18 +807,21 @@
       <div class="topbar-title" id="pageTitle">Dashboard</div>
       <div class="topbar-date" id="pageDate"></div>
     </div>
+    <div class="acct-toggle" id="acctToggle" role="group" aria-label="eBay account" style="display:none;"></div>
     <div class="topbar-actions">
       <div id="syncChip"><div class="sc-dot pulse" id="scDot"></div><span id="scText">Syncing…</span></div>
       <div class="user-badge" id="userBadge" style="display:none;"><div class="dot"></div><span id="userEmail" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span></div>
       <button class="sync-btn" id="syncBtn" style="display:none;" onclick="syncToSupabase(true)" title="Sync data to cloud">⟳ Sync</button>
       <button class="sign-out-btn" id="signOutBtn" style="display:none;" onclick="doSignOut()">Sign Out</button>
-      <button class="btn btn-ghost" onclick="exportCSV()">↓ CSV</button>
+      <button class="btn btn-ghost" onclick="exportCSV()" title="Sales in the account you are viewing">↓ CSV</button>
       <button class="btn btn-ghost" onclick="openImportModal()">↑ Import</button>
-      <button class="btn btn-ghost" onclick="exportBackup()">↓ Backup</button>
+      <button class="btn btn-ghost" onclick="exportBackup()" title="Everything, in every account">↓ Backup</button>
       <button class="btn btn-ghost" onclick="openEbayModal()" style="color:var(--accent-light);border-color:var(--accent);">⟳ eBay</button>
       <button class="btn btn-primary" onclick="goTo('sales')">+ Add Sale</button>
     </div>
   </div>
+
+  <div class="test-banner" id="testBanner" style="display:none;">🧪 Test version. This is a copy of your real data. Try anything: nothing you change here is saved, and reloading puts it all back.</div>
 
   <!-- ═══ DASHBOARD ═══ -->
   <div id="page-dashboard" class="page active">
@@ -829,6 +868,7 @@
   <div id="page-sales" class="page">
     <div class="sec">New Sale Entry</div>
     <div class="card">
+      <div class="acct-pick" id="f_account" data-label="Sold on *"></div>
       <div class="form-grid fg4">
         <div class="fgrp span2">
           <label style="display:flex;align-items:center;justify-content:space-between;">
@@ -922,6 +962,7 @@
   <div id="page-expenses" class="page">
     <div class="sec">Add Expense</div>
     <div class="card">
+      <div class="acct-pick" id="e_account" data-label="For account *"></div>
       <div class="form-grid fg4">
         <div class="fgrp span2"><label>Expense Name *</label><input type="text" id="e_name" placeholder="e.g. Storage unit, poly mailers..."></div>
         <div class="fgrp"><label>Amount $</label><input type="number" id="e_amount" placeholder="0.00" step="0.01" min="0"></div>
@@ -958,6 +999,7 @@
   <!-- ═══ TAX CENTER ═══ -->
   <div id="page-taxes" class="page">
     <div class="sec">Tax Overview</div>
+    <div class="acct-note" id="taxScope"></div>
     <div id="owedBanner"></div>
     <div class="two-col" style="margin-bottom:12px;">
       <div class="card" id="taxIncome"></div>
@@ -970,6 +1012,7 @@
   <!-- ═══ TAX SAVINGS ═══ -->
   <div id="page-savings" class="page">
     <div class="sec">Tax Savings Account</div>
+    <div class="acct-note" id="savingsScope"></div>
     <div id="savingsHero"></div>
     <div class="two-col" style="margin-bottom:12px;">
       <div class="card">
@@ -994,6 +1037,7 @@
   <!-- ═══ TAX FORMS ═══ -->
   <div id="page-taxforms" class="page">
     <div class="sec">Tax Forms · Cash Method</div>
+    <div class="acct-note" id="taxformsScope"></div>
     <div class="card">
       <div class="form-grid fg4">
         <div class="fgrp"><label>Tax Year</label><select id="tf_year" onchange="renderTaxForms()"></select></div>
@@ -1064,6 +1108,7 @@
   <div id="page-inventory" class="page">
   <div class="sec">Add Inventory Item</div>
   <div class="card">
+    <div class="acct-pick" id="inv_account" data-label="For account *"></div>
     <div class="form-grid fg4">
       <div class="fgrp span2"><label>Item Name *</label><input type="text" id="inv_name" placeholder="e.g. AirPods 2nd Gen" maxlength="200"></div>
       <div class="fgrp"><label>SKU / Code</label><input type="text" id="inv_sku" placeholder="Optional" maxlength="80"></div>
@@ -1085,6 +1130,26 @@
   </div><!-- end page-inventory -->
 
 </div><!-- end #main -->
+
+<!-- ═══ EBAY ACCOUNTS MODAL ═══ -->
+<div class="modal-overlay" id="accountsModal">
+  <div class="modal" style="width:480px;">
+    <div class="modal-header">
+      <div class="modal-title">eBay accounts</div>
+      <button class="modal-close" onclick="closeAccountsModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="acctRows"></div>
+      <button class="btn btn-ghost" type="button" onclick="addAccountRow()">+ Add account</button>
+      <div id="acctError" role="alert" style="color:var(--red-light);font-size:11px;margin-top:10px;"></div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.5;margin-top:10px;">To link one to its eBay login, save, then open ⟳ eBay → API Sync.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAccountsModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAccounts()">✓ Save Accounts</button>
+    </div>
+  </div>
+</div>
 
 <!-- ═══ EDIT INVENTORY MODAL ═══ -->
 <div class="modal-overlay" id="editInvModal">
@@ -1130,6 +1195,8 @@
     </div>
     <div class="modal-body">
 
+      <div class="acct-pick" id="ebay_account" data-label="eBay account"></div>
+
       <!-- TAB BAR -->
       <div style="display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:14px;">
         <button class="ebay-tab active" id="tab-csv" onclick="switchEbayTab('csv')" style="padding:7px 16px;background:transparent;border:none;border-bottom:2px solid var(--accent);color:var(--accent-light);font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;margin-bottom:-1px;">📄 CSV Import</button>
@@ -1162,12 +1229,13 @@
 
       <!-- API TAB -->
       <div id="ebay-api-tab" style="display:none;">
+        <div id="ebaySyncNoAccount" style="display:none;font-size:12px;color:var(--text2);padding:6px 0 12px;">Choose an account above first.</div>
         <div id="ebaySyncNotConnected">
           <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:11px;color:var(--text2);line-height:1.6;">
             <strong style="color:var(--text);">Automatic eBay sync</strong><br>
-            Connect your eBay store once. FlipLedger then pulls new orders, labels, ad fees and refunds straight from eBay every 30 minutes while it's open, and each new sale takes its AirPods cost from your oldest inventory batch.
+            Each account connects to its own eBay login, once. FlipLedger then pulls new orders, labels, ad fees and refunds straight from eBay every 30 minutes while it's open, and each new sale takes its cost from that account's oldest inventory batch.
           </div>
-          <button class="btn btn-primary" onclick="connectEbay()" style="width:100%;">🔗 Connect eBay</button>
+          <button class="btn btn-primary" id="ebayConnectBtn" onclick="connectEbay()" style="width:100%;">🔗 Connect eBay</button>
         </div>
         <div id="ebaySyncConnected" style="display:none;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:11px;color:var(--text2);">
@@ -1187,7 +1255,7 @@
           <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);margin-bottom:10px;cursor:pointer;">
             <input type="checkbox" id="ebaySyncAuto" onchange="saveEbaySyncSettings()"> Sync automatically every 30 minutes while FlipLedger is open
           </label>
-          <button class="btn btn-primary" id="ebaySyncBtn" onclick="syncEbayNow(true)" style="width:100%;">⟳ Sync now</button>
+          <button class="btn btn-primary" id="ebaySyncBtn" onclick="syncEbayNow(true, pickedAccount('ebay_account'))" style="width:100%;">⟳ Sync now</button>
           <div id="ebayLastSync" style="margin-top:6px;font-size:10px;color:var(--text3);"></div>
         </div>
         <div id="ebayApiStatus" style="display:none;padding:8px 10px;border-radius:5px;font-size:11px;margin-top:8px;white-space:pre-line;"></div>
@@ -1288,6 +1356,7 @@
       <button class="modal-close" onclick="closeEditSale()">✕</button>
     </div>
     <div class="modal-body">
+      <div class="acct-pick" id="es_account" data-label="Sold on"></div>
       <div class="form-grid fg4">
         <div class="fgrp span2"><label>Item Title *</label><input type="text" id="es_title" oninput="calcEditLive()"></div>
         <div class="fgrp"><label>Sale Date *</label><input type="date" id="es_date" oninput="calcEditLive()"></div>
@@ -1356,6 +1425,7 @@
       <button class="modal-close" onclick="closeEditExpense()">✕</button>
     </div>
     <div class="modal-body">
+      <div class="acct-pick" id="ee_account" data-label="For account"></div>
       <div class="form-grid fg4">
         <div class="fgrp span2"><label>Expense Name *</label><input type="text" id="ee_name"></div>
         <div class="fgrp"><label>Amount $</label><input type="number" id="ee_amount" step="0.01" min="0"></div>
@@ -1411,17 +1481,48 @@ let startupResolved = false;
 // ═══════════════════════════════════════════
 // STATE
 // ═══════════════════════════════════════════
-let sales     = JSON.parse(localStorage.getItem('fl_sales')     || '[]');
-let expenses  = JSON.parse(localStorage.getItem('fl_expenses')  || '[]');
-let deposits  = JSON.parse(localStorage.getItem('fl_deposits')  || '[]');
-let inventory = JSON.parse(localStorage.getItem('fl_inventory') || '[]');
-let invLog    = JSON.parse(localStorage.getItem('fl_invlog')    || '[]');
+// This device's copy is one localStorage entry: { uid, state, base }.
+//   uid   whose it is (null = used without an account)
+//   base  fingerprints of what the cloud last held, so only real edits are sent
+// Written in one go, so the three always belong together.
+const DEVICE_KEY = 'fl_ledger';
+const OLD_KEYS   = { sales:'fl_sales', expenses:'fl_expenses', deposits:'fl_deposits', inventory:'fl_inventory', invLog:'fl_invlog' };
+const PROD_HOST  = 'flipledger-seven.vercel.app';
+
+function readDevice() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DEVICE_KEY)||'null');
+    if(d?.state) return { ...d, state:{ ...FL.emptyState(), ...d.state } };
+  } catch(err) { console.warn('Device copy unreadable:', err); }
+  // First run of the multi-account version: show what the old one left here until the cloud answers.
+  const state = FL.emptyState();
+  for(const k in OLD_KEYS) {
+    try { const v = JSON.parse(localStorage.getItem(OLD_KEYS[k])||'[]'); if(Array.isArray(v)) state[k] = v; } catch(err) {}
+  }
+  state.invLog = FL.numberLog(state.invLog);
+  return { uid:'old', state, base:null };
+}
+
+let accounts, sales, expenses, deposits, inventory, invLog;
+let ledgerBase;                 // what the cloud held when we last talked to it
+let deviceUid;
+let testMode   = false;         // preview build before the database upgrade: read-only copy
+let cloudReady = false;         // the cloud copy has been loaded in this session
+
+function ledgerState() { return { accounts, sales, expenses, inventory, deposits, invLog }; }
+function setLedger(state, base) {
+  ({ accounts, sales, expenses, inventory, deposits, invLog } = state);
+  ledgerBase = base || FL.snapshot(ledgerState());
+}
+{ const d = readDevice(); deviceUid = d.uid; setLedger(d.state, d.base); }
+
+function newUuid() { return crypto.randomUUID(); }
+
 let histFilter = 'all';
 const prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const uiFirstRender = {dashboard:false,history:false,expenses:false,inventory:false};
 const pendingHighlight = {history:null,expenses:null,deposits:null,inventory:null};
 const numberCache = new Map();
-let localMutationTick = 0;
 
 // ── Security: strip HTML/script from any user text input
 function sanitizeText(str) {
@@ -1680,13 +1781,21 @@ let stagingPhotos = { sale: [], expense: [] };
 
 // ── save(): writes to localStorage immediately, then syncs to Supabase if logged in
 function save() {
-  localMutationTick++;
-  localStorage.setItem('fl_sales',     JSON.stringify(sales));
-  localStorage.setItem('fl_expenses',  JSON.stringify(expenses));
-  localStorage.setItem('fl_deposits',  JSON.stringify(deposits));
-  localStorage.setItem('fl_inventory', JSON.stringify(inventory));
-  localStorage.setItem('fl_invlog',    JSON.stringify(invLog));
+  writeDevice();
   if(currentUser && !guestMode) syncToSupabase(false);
+}
+
+function writeDevice() {
+  if(testMode) return;
+  const uid = guestMode ? null : (currentUser?.id || deviceUid);
+  try {
+    localStorage.setItem(DEVICE_KEY, JSON.stringify({ uid, state:ledgerState(), base: guestMode ? null : ledgerBase }));
+    deviceUid = uid;
+  } catch(err) {
+    console.warn('Could not write the device copy:', err);
+    if(guestMode) toast('⚠ This browser is out of space. Use ↓ Backup now so nothing is lost.');
+    else localStorage.removeItem(DEVICE_KEY);   // the cloud has the data; an out-of-date copy here would only mislead
+  }
 }
 
 // ═══════════════════════════════════════════
@@ -1804,6 +1913,7 @@ function openEditSale(id) {
   ge('es_refund_reason').value = s.refundReason  || '';
 
   // Populate inventory dropdown and pre-select
+  renderAcctPick('es_account', s.accountId);
   populateInvDropdowns();
   const invSel = ge('es_inv_item');
   if(invSel && s.invItemId) invSel.value = String(s.invItemId);
@@ -1882,6 +1992,12 @@ function saveEditSale() {
   if(idx === -1) return;
 
   const oldSale = sales[idx];
+  const accountId = accountFor('es_account', 'sale');
+  if(accountId === false) return;
+  const oldItem = oldSale.invItemId && inventory.find(i=>i.id===oldSale.invItemId);
+  if(oldItem && accountId !== (oldSale.accountId||null) && !gv('es_inv_item')) {
+    if(!confirm(`Move this sale to ${accountById(accountId)?.name}?\n\nIt used "${unescapeText(oldItem.name)}" from ${accountById(oldSale.accountId)?.name||'another account'}, so ${oldSale.invQty||1} goes back into that stock.`)) return;
+  }
 
   // Restore old inventory stock before applying new
   if(oldSale.invItemId) restoreStockForSale(oldSale, 'Sale edited — restoring');
@@ -1903,6 +2019,7 @@ function saveEditSale() {
 
   sales[idx] = {
     ...oldSale,
+    ...(accountId ? { accountId } : {}),
     title, date,
     platform     : clampStr(ge('es_platform').value, 60),
     sold         : Math.max(0, +ge('es_sold').value     || 0),
@@ -1954,6 +2071,7 @@ function openEditExpense(id) {
   }
 
   renderEditExpensePhotos();
+  renderAcctPick('ee_account', e.accountId);
   ge('editExpenseModal').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -1989,8 +2107,11 @@ function saveEditExpense() {
 
   const idx = expenses.findIndex(x => x.id === editingExpenseId);
   if(idx === -1) return;
+  const accountId = accountFor('ee_account', 'expense');
+  if(accountId === false) return;
   expenses[idx] = {
     ...expenses[idx],
+    ...(accountId ? { accountId } : {}),
     name, amount,
     category : ge('ee_cat').value,
     date     : ge('ee_date').value || today(),
@@ -2033,6 +2154,7 @@ ge('editExpenseModal').addEventListener('click', function(e){ if(e.target===this
 // Escape key closes modals (lightbox escape is handled in its own listener)
 document.addEventListener('keydown', ev => {
   if(ev.key !== 'Escape') return;
+  if(ge('accountsModal').classList.contains('open'))     { closeAccountsModal();  return; }
   if(ge('editInvModal').classList.contains('open'))      { closeEditInv();        return; }
   if(ge('ebayModal').classList.contains('open'))        { closeEbayModal();      return; }
   if(ge('editDepositModal').classList.contains('open')) { closeEditDeposit();    return; }
@@ -2103,11 +2225,153 @@ function refreshAll() {
 }
 
 // ═══════════════════════════════════════════
+// EBAY ACCOUNTS — toggle, pickers, manage
+// The toggle decides what every page, chart and CSV shows. Records carry an accountId.
+// Tax Savings and Tax Forms always cover every account: it is one person's tax bill.
+// ═══════════════════════════════════════════
+let activeAccount = localStorage.getItem('fl_active_account') || '';
+
+function accountById(id) { return accounts.find(a=>a.id===id) || null; }
+
+// The account being viewed, or 'all'. Falls back to the main account if the saved choice is gone.
+function viewAccount() {
+  if(!accounts.length || activeAccount===FL.ALL) return FL.ALL;
+  return accountById(activeAccount) ? activeAccount : FL.defaultAccount(accounts).id;
+}
+function viewData() {
+  const v = viewAccount();
+  return { sales:FL.filterByAccount(sales,v), expenses:FL.filterByAccount(expenses,v), inventory:FL.filterByAccount(inventory,v), invLog:FL.filterByAccount(invLog,v) };
+}
+// Shown next to a record in the All view, where it isn't obvious which account it is from.
+function accountTag(id) {
+  const a = viewAccount()===FL.ALL && accountById(id);
+  return a ? `<span class="acct-tag" style="--acct:${a.color}"><span class="acct-dot"></span>${escHtmlEbay(a.name)}</span>` : '';
+}
+
+function renderAccountToggle() {
+  const el = ge('acctToggle'), v = viewAccount();
+  el.style.display = accounts.length ? '' : 'none';
+  el.innerHTML = accounts.map(a=>`<button type="button" class="acct-btn${a.id===v?' on':''}" style="--acct:${a.color}" aria-pressed="${a.id===v}" onclick="setActiveAccount('${a.id}')"><span class="acct-dot"></span>${escHtmlEbay(a.name)}</button>`).join('')
+    + `<button type="button" class="acct-btn${v===FL.ALL?' on':''}" aria-pressed="${v===FL.ALL}" onclick="setActiveAccount('${FL.ALL}')">All</button>`
+    + `<button type="button" class="acct-btn acct-gear" aria-label="Manage eBay accounts" title="Add, rename or recolor accounts" onclick="openAccountsModal()">⚙</button>`;
+}
+
+function setActiveAccount(id) {
+  activeAccount = id;
+  localStorage.setItem('fl_active_account', id);
+  ['f_account','e_account','inv_account'].forEach(resetAcctPick);
+  accountsChanged();
+  refreshAll();
+}
+
+// Call after the accounts or the view change. Leaves a choice already made in a form alone:
+// a background sync must not switch the account of a sale that is being typed in.
+function accountsChanged() {
+  const v = viewAccount(), one = v===FL.ALL ? '' : v;
+  renderAccountToggle();
+  ['f_account','e_account','inv_account'].forEach(id=>accountById(pickedAccount(id)) ? renderAcctPick(id) : resetAcctPick(id));
+  populateInvDropdowns();
+  const only = accounts.length>1 && one ? escHtmlEbay(accountById(v).name) : '';
+  ge('taxScope').innerHTML = only ? `Showing <b>${only}</b> only. Switch to <b>All</b> to see what you owe in total.` : '';
+  ge('savingsScope').textContent = ge('taxformsScope').textContent = only ? 'This page always covers all your eBay accounts together, whichever one you are viewing.' : '';
+}
+
+// Account buttons inside a form. Nothing is picked for you in the All view.
+function renderAcctPick(id, value) {
+  const el = ge(id);
+  if(value !== undefined) el.dataset.value = value || '';
+  el.style.display = accounts.length ? '' : 'none';
+  el.innerHTML = `<span class="acct-pick-lbl">${el.dataset.label}</span>` + accounts.map(a=>{
+    const on = a.id===el.dataset.value;
+    return `<button type="button" class="acct-btn${on?' on':''}" style="--acct:${a.color}" aria-pressed="${on}" onclick="pickAccount('${id}','${a.id}')"><span class="acct-dot"></span>${escHtmlEbay(a.name)}</button>`;
+  }).join('');
+}
+function pickedAccount(id) { return ge(id).dataset.value || null; }
+function resetAcctPick(id) { const v = viewAccount(); pickAccount(id, v===FL.ALL ? '' : v); }
+function pickAccount(id, accountId) {
+  renderAcctPick(id, accountId);
+  if(id==='es_account') populateInvDropdowns();
+  if(id==='ebay_account') { ebayStatus('', ''); renderEbaySyncPanel(); }
+  if(id==='f_account') {
+    const linked = gv('f_inv_item');
+    populateInvDropdowns();
+    if(linked && !gv('f_inv_item')) {   // that item belongs to the other account
+      ge('f_cogs').value = '';
+      ge('f_inv_stock_wrap').style.display = 'none';
+      if(ge('f_use_inv_name').checked) ge('f_title').value = '';
+      calcLive();
+    }
+  }
+}
+// The picked account id, null while accounts haven't loaded yet, or false if the user still has to choose.
+function accountFor(pickId, what) {
+  if(!accounts.length) return null;
+  const id = pickedAccount(pickId);
+  if(accountById(id)) return id;
+  alert(`Choose which eBay account this ${what} belongs to.`);
+  return false;
+}
+
+let acctDraft = [];
+function openAccountsModal() {
+  acctDraft = accounts.map(a=>({...a}));
+  renderAccountRows();
+  ge('accountsModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeAccountsModal() {
+  ge('accountsModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function accountInUse(id) {
+  return !!ebayConn(id) || [sales,expenses,inventory,invLog].some(list=>list.some(r=>r.accountId===id));
+}
+function renderAccountRows() {
+  ge('acctError').textContent = '';
+  ge('acctRows').innerHTML = acctDraft.map((a,i)=>{
+    const conn = ebayConn(a.id), n = sales.filter(s=>s.accountId===a.id).length;
+    return `<div class="acct-row">
+      <div class="acct-row-top">
+        <input type="text" id="acct_name_${i}" value="${escHtmlEbay(a.name)}" maxlength="40" placeholder="Account name" aria-label="Account name">
+        ${a.isDefault||accountInUse(a.id) ? '' : `<button class="icon-btn del-btn" type="button" onclick="removeAccountRow(${i})" title="Remove" aria-label="Remove this account">✕</button>`}
+      </div>
+      <div class="acct-swatches">${FL.COLORS.map(c=>`<button type="button" class="acct-swatch${c===a.color?' on':''}" style="--acct:${c}" aria-label="Color ${c}" aria-pressed="${c===a.color}" onclick="colorAccountRow(${i},'${c}')"></button>`).join('')}</div>
+      <div class="acct-row-status">${n} sale${n!==1?'s':''} · eBay ${conn ? 'connected'+(conn.username?` as <b>${escHtmlEbay(conn.username)}</b>`:'') : 'not connected'}</div>
+    </div>`;
+  }).join('');
+}
+function readAccountRows() { acctDraft.forEach((a,i)=>{ a.name = ge('acct_name_'+i).value; }); }
+function colorAccountRow(i, color) { readAccountRows(); acctDraft[i].color = color; renderAccountRows(); }
+function removeAccountRow(i) { readAccountRows(); acctDraft.splice(i,1); renderAccountRows(); }
+function addAccountRow() {
+  readAccountRows();
+  const used = acctDraft.map(a=>a.color);
+  acctDraft.push({ id:newUuid(), name:'', color:FL.COLORS.find(c=>!used.includes(c)) || FL.COLORS[0], sort:Math.max(-1,...acctDraft.map(a=>a.sort||0))+1, isDefault:false });
+  renderAccountRows();
+  ge('acct_name_'+(acctDraft.length-1)).focus();
+}
+function saveAccounts() {
+  readAccountRows();
+  acctDraft.forEach(a=>{ a.name = a.name.trim(); });
+  const problem = FL.accountProblem(acctDraft);
+  if(problem) { ge('acctError').textContent = problem; return; }
+  accounts = acctDraft;
+  save();
+  closeAccountsModal();
+  accountsChanged();
+  refreshAll();
+  toast('✓ Accounts saved');
+}
+ge('accountsModal').addEventListener('click', function(e){ if(e.target===this) closeAccountsModal(); });
+
+// ═══════════════════════════════════════════
 // HELPERS
 // ═══════════════════════════════════════════
 function today() { return new Date().toISOString().split('T')[0]; }
 function ge(id)  { return document.getElementById(id); }
 function gv(id)  { return ge(id)?.value||''; }
+// Names are stored HTML-escaped; this is for plain-text places like confirm().
+function unescapeText(s) { const t=document.createElement('textarea'); t.innerHTML=s||''; return t.value; }
 
 function calcSale(s) {
   const sold      = +s.sold      || 0;
@@ -2141,6 +2405,7 @@ function calcSale(s) {
 }
 
 function filterSales(f) {
+  const {sales}=viewData();
   const now=new Date();
   return sales.filter(s=>{
     const d=new Date(s.date+'T12:00:00');
@@ -2176,6 +2441,8 @@ function calcLive() {
 // SALE FORM
 // ═══════════════════════════════════════════
 function submitSale() {
+  const accountId = accountFor('f_account', 'sale');
+  if(accountId === false) return;
   const useInvName = ge('f_use_inv_name')?.checked;
   const invItemId  = gv('f_inv_item') ? parseInt(gv('f_inv_item')) : null;
 
@@ -2203,6 +2470,7 @@ function submitSale() {
   }
 
   const newSale = {
+    ...(accountId ? { accountId } : {}),
     id:Date.now(), title, date,
     platform : clampStr(gv('f_platform'), 60),
     sold     : +gv('f_sold')||0, cogs:+gv('f_cogs')||0,
@@ -2234,6 +2502,7 @@ function clearForm(){
   const cb = ge('f_use_inv_name');
   if(cb) { cb.checked=false; ge('f_title').disabled=false; ge('f_title').style.opacity=''; ge('f_title_required').textContent='*'; }
   clearStagingPhotos('sale');
+  resetAcctPick('f_account');
   calcLive();
   ge('f_title')?.focus();
 }
@@ -2253,6 +2522,7 @@ function deleteSale(id){
 // DASHBOARD
 // ═══════════════════════════════════════════
 function renderDashboard() {
+  const {sales,expenses}=viewData();
   const tr=+ge('globalTaxRate').value;
   const ac=sales.map(s=>calcSale(s));
   const rev=ac.reduce((a,c)=>a+c.revenue,0);
@@ -2273,7 +2543,7 @@ function renderDashboard() {
   ge('topSalesWrap').innerHTML=sorted.length===0
     ?`<div class="empty"><div class="empty-icon">📊</div><div class="empty-title">No sales yet</div></div>`
     :`<table><thead><tr><th>Item</th><th>Profit</th><th>Margin</th></tr></thead><tbody>${sorted.map(s=>`<tr>
-        <td class="td-title" title="${s.title}">${s.title}</td>
+        <td class="td-title" title="${s.title}">${s.title}${accountTag(s.accountId)}</td>
         <td class="fw ${s.profit>=0?'g':'r'}">${s.profit>=0?'+':'-'}$${Math.abs(s.profit).toFixed(2)}</td>
         <td class="${s.margin>=20?'g':s.margin>=0?'y':'r'}">${s.margin.toFixed(1)}%</td>
       </tr>`).join('')}</tbody></table>`;
@@ -2296,6 +2566,7 @@ function renderDashboard() {
 // ANALYTICS
 // ═══════════════════════════════════════════
 function renderAnalytics() {
+  const {sales,expenses}=viewData();
   if(!sales.length){
     ['healthScore','kpiRow','platformChart','platformProfit','marginDist','bestItems','worstItems','revCostTrend','feeSplit','salesVelocity','profitConsistency'].forEach(id=>{ge(id).innerHTML=`<div class="empty" style="padding:20px;"><div class="empty-icon">📊</div><div class="empty-title">No data yet</div></div>`;});
     return;
@@ -2425,7 +2696,7 @@ function renderHistory(){
     return`<tr class="${consumeHighlightClass('history', s.id)}">
       <td>${s.date}</td>
       <td class="td-title" title="${s.title}">${s.title}${c.hasRefund?` <span style="font-size:9px;background:var(--red-dim);color:var(--red-light);padding:1px 5px;border-radius:3px;margin-left:3px;">↩</span>`:''}</td>
-      <td><span class="badge ${platformBadge(s.platform)}">${s.platform}</span></td>
+      <td><span class="badge ${platformBadge(s.platform)}">${s.platform}</span>${accountTag(s.accountId)}</td>
       <td>$${(+s.sold).toFixed(2)}</td>
       ${refundCell}
       <td>$${(+s.cogs).toFixed(2)}</td>
@@ -2450,6 +2721,7 @@ function renderHistory(){
 // ═══════════════════════════════════════════
 const CAT={Supplies:'📦',Storage:'🏭',Tools:'🔧',Software:'💻',Office:'🗂',Advertising:'📣',Postage:'✉️','Phone/Internet':'📶',Sourcing:'🚗',Other:'📋'};
 function renderCatCards(id){
+  const {expenses}=viewData();
   const cats={};expenses.forEach(e=>{cats[e.category]=(cats[e.category]||0)+(+e.amount||0);});
   ge(id).innerHTML=Object.keys(CAT).map(c=>`<div class="cat-card"><div class="cat-icon">${CAT[c]}</div><div><div class="cat-name">${c}</div><div class="cat-total">$${(cats[c]||0).toFixed(2)}</div></div></div>`).join('');
 }
@@ -2458,7 +2730,10 @@ function addExpense(){
   const name=ge('e_name').value.trim(),amount=parseFloat(ge('e_amount').value);
   if(!name)return alert('Enter expense name.');
   if(!amount||amount<=0)return alert('Enter a valid amount.');
+  const accountId = accountFor('e_account', 'expense');
+  if(accountId === false) return;
   const newExpense = {
+    ...(accountId ? { accountId } : {}),
     id:Date.now(),name,amount,category:gv('e_cat'),
     date:ge('e_date').value||today(),notes:gv('e_notes'),
     photos:[...stagingPhotos.expense]
@@ -2469,6 +2744,7 @@ function addExpense(){
   showInlineChip('expActionChip');
   ge('e_name').value='';ge('e_amount').value='';ge('e_notes').value='';
   clearStagingPhotos('expense');
+  resetAcctPick('e_account');
   renderExpenses();toast('✓ Expense added!');
   ge('e_name')?.focus();
 }
@@ -2476,13 +2752,14 @@ function addExpense(){
 function deleteExpense(id){if(!confirm('Delete?'))return;expenses=expenses.filter(e=>e.id!==id);save();renderExpenses();flashEl(ge('expWrap'),'flash-danger');toast('✕ Expense deleted');}
 
 function renderExpenses(){
+  const {expenses}=viewData();
   renderCatCards('expCats');
   if(!expenses.length){ge('expBody').innerHTML='';ge('expEmpty').style.display='block';return;}
   ge('expEmpty').style.display='none';
   ge('expBody').innerHTML=expenses.map(e=>`<tr class="${consumeHighlightClass('expenses', e.id)}">
     <td>${e.date}</td>
     <td style="color:var(--text);font-weight:500;">${e.name}</td>
-    <td><span class="badge by">${e.category}</span></td>
+    <td><span class="badge by">${e.category}</span>${accountTag(e.accountId)}</td>
     <td class="fw r">-$${(+e.amount).toFixed(2)}</td>
     <td style="color:var(--text3);">${e.notes||'—'}</td>
     <td>${photosBtn(e.photos||[], e.name)}</td>
@@ -2499,6 +2776,7 @@ function renderExpenses(){
 // TAXES
 // ═══════════════════════════════════════════
 function renderTaxes(){
+  const {sales,expenses}=viewData();
   const rate=+ge('globalTaxRate').value/100;
   const ac=sales.map(s=>calcSale(s));
   const rev=ac.reduce((a,c)=>a+c.revenue,0);
@@ -3231,8 +3509,10 @@ function renderSavings(){
 // EXPORT — CSV (summary, no photos)
 // ═══════════════════════════════════════════
 function exportCSV(){
+  const {sales}=viewData();
+  const view=accountById(viewAccount())?.name||'All';
   const rows=[
-    ['Date','Title','Platform','Sold For','Refund','Net Revenue','COGS','Shipping','Sales Tax','eBay Fee','Ad Fee','Other Fee','Total Costs','Net Profit','Margin %','Tax Set-Aside','Photo Count'],
+    ['Date','Title','Platform','Sold For','Refund','Net Revenue','COGS','Shipping','Sales Tax','eBay Fee','Ad Fee','Other Fee','Total Costs','Net Profit','Margin %','Tax Set-Aside','Photo Count','Account'],
     ...sales.map(s=>{
       const c=calcSale(s);
       return[
@@ -3242,35 +3522,37 @@ function exportCSV(){
         c.txfee, c.adfee, c.otherfee,
         c.totalCosts.toFixed(2),
         c.profit.toFixed(2), c.margin.toFixed(2),
-        c.taxAside.toFixed(2), (s.photos||[]).length
+        c.taxAside.toFixed(2), (s.photos||[]).length,
+        accountById(s.accountId)?.name||''
       ];
     })
   ];
   const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download='flipsales_'+today()+'.csv';
+  a.download='flipsales_'+(view.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'account')+'_'+today()+'.csv';
   a.click();
-  toast('📊 CSV exported!');
+  toast(view==='All' ? '📊 CSV exported: all accounts' : `📊 CSV exported: ${view} only`);
 }
 
 // ═══════════════════════════════════════════
 // EXPORT — Full Backup (.flbackup)
-// Everything: sales (with photos), expenses (with photos), deposits, tax rate
+// Everything in every account, whichever one is being viewed: sales (with photos),
+// expenses (with photos), deposits, inventory, accounts, tax rate
 // ═══════════════════════════════════════════
 function exportBackup(){
   const backup = {
-    version   : 3,
+    version   : 4,
     exportedAt: new Date().toISOString(),
     taxRate   : ge('globalTaxRate').value,
-    sales, expenses, deposits, inventory, invLog
+    ...ledgerState()
   };
   const json = JSON.stringify(backup);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([json], {type:'application/json'}));
   a.download = 'flipledger_backup_'+today()+'.flbackup';
   a.click();
-  toast('💾 Full backup exported!');
+  toast('💾 Full backup exported: every account');
 }
 
 // ═══════════════════════════════════════════
@@ -3315,6 +3597,7 @@ function readImportFile(input){
       const d = parsed.deposits || [];
       const totalPhotos = [...s,...e].reduce((a,r)=>a+(r.photos||[]).length,0);
       ge('importFileMeta').innerHTML = [
+        ['Accounts',     escHtmlEbay((Array.isArray(parsed.accounts)?parsed.accounts:[]).map(a=>a?.name).filter(Boolean).join(', ') || `none saved, will go to ${FL.defaultAccount(accounts)?.name||'your main account'}`)],
         ['Sales',        s.length],
         ['Expenses',     e.length],
         ['Deposits',     d.length],
@@ -3353,33 +3636,36 @@ function confirmImport(){
     return;
   }
 
+  if(currentUser && !guestMode && !testMode && !cloudReady) return alert('Still connecting to your cloud data. Try again in a moment.');
+
   const mode = document.querySelector('input[name="importMode"]:checked')?.value || 'replace';
+  // Backups from before accounts existed go to the main account.
+  const incoming = FL.adoptAccounts(accounts, importData, newUuid);
 
   if(mode === 'replace'){
     const totalExisting = sales.length + expenses.length + deposits.length;
     if(totalExisting > 0){
       if(!confirm(`This will permanently replace all your current data (${sales.length} sales, ${expenses.length} expenses, ${deposits.length} deposits) with the backup. Are you sure?`)) return;
     }
-    sales     = importData.sales    || [];
-    expenses  = importData.expenses || [];
-    deposits  = importData.deposits || [];
-    inventory = isArr(importData.inventory) ? importData.inventory : [];
-    invLog    = isArr(importData.invLog)    ? importData.invLog    : [];
+    ({ accounts, sales, expenses, deposits, inventory, invLog } = incoming);
+    allowBulkDelete = true;
     if(importData.taxRate) { ge('globalTaxRate').value = importData.taxRate; taxRateReady = true; }
   } else {
     const existingSaleIds    = new Set(sales.map(s=>s.id));
     const existingExpenseIds = new Set(expenses.map(e=>e.id));
     const existingDepositIds = new Set(deposits.map(d=>d.id));
     const existingInvIds     = new Set(inventory.map(i=>i.id));
+    const existingOrders     = new Set(sales.map(FL.orderIdOf).filter(Boolean));
 
-    const newSales    = (importData.sales    ||[]).filter(s=>!existingSaleIds.has(s.id));
-    const newExpenses = (importData.expenses ||[]).filter(e=>!existingExpenseIds.has(e.id));
-    const newDeposits = (importData.deposits ||[]).filter(d=>!existingDepositIds.has(d.id));
-    const newInv      = isArr(importData.inventory) ? importData.inventory.filter(i=>!existingInvIds.has(i.id)) : [];
+    const newSales    = incoming.sales.filter(s=>!existingSaleIds.has(s.id) && !existingOrders.has(FL.orderIdOf(s)));
+    const newExpenses = incoming.expenses.filter(e=>!existingExpenseIds.has(e.id));
+    const newDeposits = incoming.deposits.filter(d=>!existingDepositIds.has(d.id));
+    const newInv      = incoming.inventory.filter(i=>!existingInvIds.has(i.id));
 
-    sales     = [...sales,     ...newSales    ].sort((a,b)=>b.id-a.id);
-    expenses  = [...expenses,  ...newExpenses ].sort((a,b)=>b.id-a.id);
-    deposits  = [...deposits,  ...newDeposits ].sort((a,b)=>b.id-a.id);
+    accounts  = incoming.accounts;
+    sales     = FL.sorted('sales',    [...sales,    ...newSales]);
+    expenses  = FL.sorted('expenses', [...expenses, ...newExpenses]);
+    deposits  = FL.sorted('deposits', [...deposits, ...newDeposits]);
     inventory = [...inventory, ...newInv];
 
     const added = newSales.length + newExpenses.length + newDeposits.length + newInv.length;
@@ -3392,8 +3678,8 @@ function confirmImport(){
 
   save();
   closeImportModal();
+  accountsChanged();
   refreshAll();
-  populateInvDropdowns();
   renderDashboard();
 
   const msg = mode==='replace'
@@ -3443,15 +3729,16 @@ ge('editDepositModal').addEventListener('click', function(e){ if(e.target===this
 // ═══════════════════════════════════════════
 let ebayPendingOrders = [];
 
-function openEbayModal() {
+function openEbayModal(accountId) {
   ebayPendingOrders = [];
+  if(accountById(accountId)) renderAcctPick('ebay_account', accountId); else resetAcctPick('ebay_account');
   ge('ebayPreviewWrap').style.display = 'none';
   ge('ebayImportBtn').style.display   = 'none';
   ge('ebayCsvInput').value            = '';
   ge('ebayApiStatus').style.display   = 'none';
   localStorage.removeItem('fl_ebay_token');   // old pasted-token flow, no longer used
   renderEbaySyncPanel();
-  switchEbayTab(ebayConn() ? 'api' : 'csv');
+  switchEbayTab(ebayConn(pickedAccount('ebay_account')) ? 'api' : 'csv');
   ge('ebayModal').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -3549,24 +3836,25 @@ function readEbayCsv(input) {
 
       // Check for existing order IDs to avoid duplication
       const iOrderId = col('orderid');
-      const existingNotes = new Set(sales.map(s=>s.notes||''));
+      const existingNotes  = new Set(sales.map(s=>s.notes||''));
+      const existingOrders = new Set(sales.map(FL.orderIdOf).filter(Boolean));   // in any account
 
       ebayPendingOrders = [];
       for(let i=1;i<rows.length;i++){
         const r = rows[i];
         if(!r || r.length < 2 || r.every(c=>!c.trim())) continue;
-        const title    = (iTitle>=0  ? r[iTitle]  : 'eBay Item').trim() || 'eBay Item';
+        const title    = clampStr(sanitizeText((iTitle>=0 ? r[iTitle]||'' : '').trim() || 'eBay Item'), 200);
         const rawDate  = iDate>=0    ? r[iDate]   : '';
         const soldAmt  = iSold>=0    ? money(r[iSold])   : 0;
         const shipAmt  = iShip>=0    ? money(r[iShip])   : 0;
         const feeAmt   = iTxfee>=0   ? money(r[iTxfee])  : 0;
         const taxAmt   = iTax>=0     ? money(r[iTax])    : 0;
-        const orderId  = iOrderId>=0 ? r[iOrderId].trim() : '';
+        const orderId  = iOrderId>=0 ? clampStr(sanitizeText((r[iOrderId]||'').trim()), 60) : '';
 
         if(soldAmt <= 0) continue; // skip refunds / zero rows
 
-        // Skip if already imported (match by order ID stored in notes)
-        if(orderId && existingNotes.has(`eBay Order: ${orderId}`)) continue;
+        // Skip if already logged: by hand, by sync, or by an earlier CSV
+        if(orderId && (existingOrders.has(orderId) || existingNotes.has(`eBay Order: ${orderId}`))) continue;
 
         ebayPendingOrders.push({
           id       : Date.now() + i,
@@ -3621,9 +3909,11 @@ function readEbayCsv(input) {
 
 function confirmEbayImport() {
   if(!ebayPendingOrders.length) return;
-  // Re-stamp IDs to avoid collisions
-  const base = Date.now();
-  const toAdd = ebayPendingOrders.map((o,i)=>({...o, id:base+i}));
+  const accountId = accountFor('ebay_account', 'import');
+  if(accountId === false) return;
+  // Re-stamp IDs to avoid collisions; first row gets the newest so the order shown stays the same
+  const base = Date.now() + ebayPendingOrders.length;
+  const toAdd = ebayPendingOrders.map((o,i)=>({...o, ...(accountId ? { accountId } : {}), id:base-i}));
   sales = [...toAdd, ...sales];
   save();
   closeEbayModal();
@@ -3633,14 +3923,14 @@ function confirmEbayImport() {
 
 // ═══════════════════════════════════════════
 // EBAY AUTO SYNC
-// Connect once (OAuth via /api/ebay-connect → eBay → /api/ebay-callback). The
-// encrypted connection is kept on the FlipLedger account (Supabase user metadata).
-// /api/ebay-sync returns orders + eBay order earnings; they are merged here:
+// Each eBay account connects once (OAuth via /api/ebay-connect → eBay → /api/ebay-callback).
+// Its token stays on the server, encrypted; the app only knows that it is connected.
+// /api/ebay-sync returns that account's orders + eBay order earnings; they are merged here:
 //   • new order  → new sale, cost taken from the oldest inventory batch (FIFO)
 //   • order already logged by sync → figures kept up to date (labels, ad fees, refunds)
 //   • order logged by hand → adopted if it already matches eBay, otherwise listed for review
-// Before merging we push pending edits and pull the latest cloud copy, because the
-// cloud save is a whole-blob "last write wins" upsert.
+// Before merging we push pending edits and pull the latest cloud copy, so orders another
+// device already logged aren't added again (the database refuses a second copy too).
 // ═══════════════════════════════════════════
 const EBAY_SYNC_EVERY_MS = 30*60*1000;
 const EBAY_FETCH_DAYS    = 90;
@@ -3649,37 +3939,59 @@ let ebaySyncInFlight = false;
 let ebaySyncInterval = null;
 let ebayReview = [];
 
-function ebayConn()    { return currentUser?.user_metadata?.ebay_conn || null; }
-function ebayConnExp() { return +currentUser?.user_metadata?.ebay_conn_exp || 0; }
-function ebayOrderIdOf(s) {
-  if(s?.ebayOrderId) return s.ebayOrderId;
-  const m = String(s?.notes||'').match(/\b\d{2}-\d{5}-\d{5}\b/);
-  return m ? m[0] : null;
+let ebayConns = {};   // account id → { username, expires, since }, from the cloud
+function isMainAccount(id) { return !!id && id===FL.defaultAccount(accounts)?.id; }
+function ebayConn(accountId) {
+  if(ebayConns[accountId]) return ebayConns[accountId];
+  // Connected before there were accounts: the server moves it over on the next sync.
+  const m = currentUser?.user_metadata;
+  return m?.ebay_conn && isMainAccount(accountId) ? { username:null, expires:m.ebay_conn_exp } : null;
 }
-function ebaySyncSettings() {
-  let st = {};
-  try { st = JSON.parse(localStorage.getItem('fl_ebay_sync')||'{}') || {}; } catch(e) {}
-  if(st.auto === undefined) st.auto = true;
-  return st;
+// That old connection sat in the login's profile, where the browser can see it. Clear it once the server has its own copy.
+async function clearOldEbayConn() {
+  if(!currentUser?.user_metadata?.ebay_conn) return;
+  const { data, error } = await supa.auth.updateUser({ data:{ ebay_conn:null, ebay_conn_exp:null } });
+  if(error) console.warn('Could not clear the old eBay connection:', error.message);
+  else if(data?.user) currentUser = data.user;
 }
-function defaultEbayFrom() {
-  const ds = sales.filter(s=>ebayOrderIdOf(s) && s.date).map(s=>s.date).sort();
-  return ds.length ? ds[ds.length-1] : today();
+const ebayOrderIdOf = FL.orderIdOf;
+
+// Sync settings and last result per account, kept on this device.
+function ebayDeviceSettings() {
+  try { return JSON.parse(localStorage.getItem('fl_ebay_accounts')||'{}') || {}; } catch(e) { return {}; }
 }
-function defaultEbayInvId() {
-  const st = ebaySyncSettings();
-  if(st.invId && inventory.some(i=>i.id===st.invId)) return st.invId;
+function ebaySyncSettings(accountId) {
+  let st = ebayDeviceSettings()[accountId];
+  if(!st && isMainAccount(accountId)) {   // saved before there were accounts
+    try { st = { ...JSON.parse(localStorage.getItem('fl_ebay_sync')||'{}'), last:JSON.parse(localStorage.getItem('fl_ebay_last')||'null') }; } catch(e) {}
+  }
+  return { auto:true, ...(st||{}) };
+}
+function saveEbaySettingsFor(accountId, patch) {
+  const all = ebayDeviceSettings();
+  all[accountId] = { ...ebaySyncSettings(accountId), ...patch };
+  localStorage.setItem('fl_ebay_accounts', JSON.stringify(all));
+}
+// The last logged order's day. Before the first one: the day the account was connected, not
+// "today", which would skip every order from days the app wasn't opened.
+function defaultEbayFrom(accountId) {
+  const ds = sales.filter(s=>s.accountId===accountId && ebayOrderIdOf(s) && s.date).map(s=>s.date).sort();
+  return ds.length ? ds[ds.length-1] : ebayLocalDate(ebayConn(accountId)?.since || new Date().toISOString());
+}
+function defaultEbayInvId(accountId) {
+  const st = ebaySyncSettings(accountId), items = inventory.filter(i=>i.accountId===accountId);
+  if(st.invId && items.some(i=>i.id===st.invId)) return st.invId;
   const counts = {};
-  sales.forEach(s=>{ if(s.invItemId) counts[s.invItemId]=(counts[s.invItemId]||0)+1; });
-  const best = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).map(Number).find(id=>inventory.some(i=>i.id===id));
-  return best || inventory[0]?.id || null;
+  sales.forEach(s=>{ if(s.accountId===accountId && s.invItemId) counts[s.invItemId]=(counts[s.invItemId]||0)+1; });
+  const best = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).map(Number).find(id=>items.some(i=>i.id===id));
+  return best || items[0]?.id || null;
 }
 function saveEbaySyncSettings() {
-  const st = ebaySyncSettings();
-  st.from  = ge('ebaySyncFrom').value || null;
-  st.invId = parseInt(ge('ebaySyncInv').value)||null;
-  st.auto  = !!ge('ebaySyncAuto').checked;
-  localStorage.setItem('fl_ebay_sync', JSON.stringify(st));
+  saveEbaySettingsFor(pickedAccount('ebay_account'), {
+    from  : ge('ebaySyncFrom').value || null,
+    invId : parseInt(ge('ebaySyncInv').value)||null,
+    auto  : !!ge('ebaySyncAuto').checked
+  });
   startEbayAutoSync();
 }
 function ebayLocalDate(iso) {
@@ -3708,21 +4020,25 @@ async function ebayAuthHeader() {
 }
 
 function renderEbaySyncPanel() {
-  const connected = !!ebayConn();
-  ge('ebaySyncNotConnected').style.display = connected ? 'none' : 'block';
-  ge('ebaySyncConnected').style.display    = connected ? 'block' : 'none';
-  if(!connected) return;
-  const st  = ebaySyncSettings();
-  const exp = ebayConnExp();
-  ge('ebayConnInfo').textContent = '✓ eBay connected' + (exp ? ` · reconnect by ${new Date(exp).toLocaleDateString()}` : '');
-  ge('ebaySyncFrom').value = st.from || defaultEbayFrom();
-  const invId = defaultEbayInvId();
-  ge('ebaySyncInv').innerHTML = `<option value="">— Don't link inventory —</option>` +
-    inventory.map(i=>`<option value="${i.id}" ${i.id===invId?'selected':''}>${escHtmlEbay(i.name)} — ${i.stock||0} in stock</option>`).join('');
-  ge('ebaySyncAuto').checked = st.auto !== false;
-  let last = null; try { last = JSON.parse(localStorage.getItem('fl_ebay_last')||'null'); } catch(e) {}
-  ge('ebayLastSync').textContent = last?.at ? `Last sync ${new Date(last.at).toLocaleString()}: ${last.summary||''}` : 'Not synced yet on this device.';
+  const accountId = pickedAccount('ebay_account'), acct = accountById(accountId);
+  const conn = acct && ebayConn(accountId);
+  ge('ebaySyncNoAccount').style.display    = acct ? 'none' : 'block';
+  ge('ebaySyncNotConnected').style.display = acct && !conn ? 'block' : 'none';
+  ge('ebaySyncConnected').style.display    = conn ? 'block' : 'none';
   renderEbayReview();
+  if(!acct) return;
+  ge('ebayConnectBtn').textContent = `🔗 Connect ${acct.name} to eBay`;
+  if(!conn) return;
+  const st = ebaySyncSettings(accountId);
+  ge('ebayConnInfo').textContent = `✓ ${acct.name} is connected to eBay` + (conn.username ? ` as ${conn.username}` : '')
+    + (conn.expires ? ` · reconnect by ${new Date(conn.expires).toLocaleDateString()}` : '');
+  ge('ebaySyncFrom').value = st.from || defaultEbayFrom(accountId);
+  const invId = defaultEbayInvId(accountId);
+  ge('ebaySyncInv').innerHTML = `<option value="">— Don't link inventory —</option>` +
+    inventory.filter(i=>i.accountId===accountId).map(i=>`<option value="${i.id}" ${i.id===invId?'selected':''}>${escHtmlEbay(i.name)} — ${i.stock||0} in stock</option>`).join('');
+  ge('ebaySyncAuto').checked = st.auto !== false;
+  const last = st.last;
+  ge('ebayLastSync').textContent = last?.at ? `Last sync ${new Date(last.at).toLocaleString()}: ${last.summary||''}` : 'Not synced yet on this device.';
 }
 function escHtmlEbay(v) {
   return String(v??'').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -3730,23 +4046,25 @@ function escHtmlEbay(v) {
 function renderEbayReview() {
   const wrap = ge('ebayReviewWrap');
   if(!wrap) return;
-  if(!ebayReview.length) { wrap.style.display='none'; return; }
+  const list = ebayReview.filter(r=>r.accountId===pickedAccount('ebay_account'));
+  if(!list.length) { wrap.style.display='none'; return; }
   wrap.style.display = 'block';
   const label = {sold:'Sold',salestax:'Tax',txfee:'Tx fee',adfee:'Ad fee',shipping:'Label',refund:'Refund',otherfee:'Other'};
   const td = 'padding:5px 8px;font-size:11px;border-bottom:1px solid var(--border);';
-  ge('ebayReviewTable').innerHTML = ebayReview.map((r,i)=>{
+  ge('ebayReviewTable').innerHTML = list.map(r=>{
     const s = sales.find(x=>x.id===r.saleId);
     if(!s) return '';
     const changes = r.keys.map(k=>`${label[k]} $${(+s[k]||0).toFixed(2)} → $${(+r.fig[k]||0).toFixed(2)}`).join(', ');
     return `<tr>
       <td style="${td}color:var(--text2);white-space:nowrap;">${escHtmlEbay(s.date)}<br><span style="color:var(--text3);">${escHtmlEbay(r.orderId)}</span></td>
       <td style="${td}color:var(--text);">${escHtmlEbay(changes)}</td>
-      <td style="${td}text-align:right;"><button class="btn btn-ghost" style="font-size:11px;padding:3px 8px;" onclick="applyEbayReview(${i})">Use eBay</button></td>
+      <td style="${td}text-align:right;"><button class="btn btn-ghost" style="font-size:11px;padding:3px 8px;" onclick="applyEbayReview(${s.id})">Use eBay</button></td>
     </tr>`;
-  }).join('') + (ebayReview.length>1 ? `<tr><td colspan="3" style="padding:6px 8px;text-align:right;"><button class="btn btn-ghost" style="font-size:11px;padding:3px 8px;" onclick="applyEbayReview('all')">Use eBay for all ${ebayReview.length}</button></td></tr>` : '');
+  }).join('') + (list.length>1 ? `<tr><td colspan="3" style="padding:6px 8px;text-align:right;"><button class="btn btn-ghost" style="font-size:11px;padding:3px 8px;" onclick="applyEbayReview('all')">Use eBay for all ${list.length}</button></td></tr>` : '');
 }
 function applyEbayReview(which) {
-  const list = which==='all' ? ebayReview.slice() : [ebayReview[which]].filter(Boolean);
+  const acct = pickedAccount('ebay_account');
+  const list = ebayReview.filter(r=>which==='all' ? r.accountId===acct : r.saleId===which);
   for(const r of list) {
     const s = sales.find(x=>x.id===r.saleId);
     if(!s) continue;
@@ -3773,8 +4091,10 @@ function ebayFigDiff(s, f) {
   return EBAY_FIG_KEYS.filter(k=>Math.abs((+s[k]||0)-(+f[k]||0))>0.005);
 }
 
+// opts = { accountId, from, invId }: every order comes from that one eBay account.
 function mergeEbayOrders(orders, opts) {
-  const res = { added:[], updated:[], adopted:0, review:[], mismatch:[], restocked:[], noStock:[] };
+  const res = { added:[], updated:[], adopted:0, review:[], mismatch:[], restocked:[], noStock:[], otherAccount:[] };
+  const stockItems = inventory.filter(i=>i.accountId===opts.accountId);
   const byOrder = new Map();
   sales.forEach(s=>{ const id=ebayOrderIdOf(s); if(id && !byOrder.has(id)) byOrder.set(id, s); });
   const nowIso = new Date().toISOString();
@@ -3788,12 +4108,14 @@ function mergeEbayOrders(orders, opts) {
     const shipped = o.fulfillment==='FULFILLED' || o.fulfillment==='IN_PROGRESS' || f.shipping>0;
     const keepsItem = o.canceled && !shipped;   // canceled before shipping: unit never left
     const s = byOrder.get(o.orderId);
+    if(s && s.accountId!==opts.accountId) { res.otherAccount.push({ orderId:o.orderId, accountId:s.accountId }); continue; }
 
     if(!s) {
       if(ebayLocalDate(o.created) < opts.from) continue;
       if(keepsItem && Math.abs(o.earnings||0)<0.005) continue;   // canceled, no money moved: nothing to log
-      const item = (o.sku && inventory.find(i=>i.sku && i.sku===o.sku)) || inventory.find(i=>i.id===opts.invId) || null;
+      const item = (o.sku && stockItems.find(i=>i.sku && i.sku===o.sku)) || stockItems.find(i=>i.id===opts.invId) || null;
       const sale = {
+        accountId: opts.accountId,
         id: Date.now()*10 + (seq++),
         title: clampStr(sanitizeText(item ? item.name : (o.title||'eBay Item')), 200),
         date: ebayLocalDate(o.created),
@@ -3836,53 +4158,75 @@ function mergeEbayOrders(orders, opts) {
       s.ebayAuto = true; s.ebayOrderId = o.orderId; s.ebayEarnings = o.earnings; s.ebaySyncedAt = nowIso;
       res.adopted++;
     } else {
-      res.review.push({ orderId:o.orderId, saleId:s.id, fig:f, keys:diff, earnings:o.earnings });
+      res.review.push({ accountId:opts.accountId, orderId:o.orderId, saleId:s.id, fig:f, keys:diff, earnings:o.earnings });
     }
   }
   return res;
 }
 
-async function syncEbayNow(manual=false) {
+// Accounts whose automatic sync is on and due.
+function ebayAccountsDue() {
+  return accounts.map(a=>a.id).filter(id=>{
+    const st = ebaySyncSettings(id);
+    return ebayConn(id) && st.auto!==false && (!st.last?.at || Date.now()-new Date(st.last.at).getTime() >= EBAY_SYNC_EVERY_MS-60000);
+  });
+}
+
+// manual: the one account picked in the eBay window. Otherwise every account that is due, one at a time.
+async function syncEbayNow(manual=false, accountId=null) {
   if(ebaySyncInFlight) return;
   if(!supa || !currentUser || guestMode) { if(manual) ebayStatus('err','Sign in to your FlipLedger account to use eBay sync.'); return; }
-  const conn = ebayConn();
-  if(!conn) { if(manual) ebayStatus('err','Connect eBay first.'); return; }
+  if(testMode) { if(manual) ebayStatus('warn','eBay sync is off in this test version.'); return; }
+  if(manual && !ebayConn(accountId)) { ebayStatus('err','Connect this account to eBay first.'); return; }
   ebaySyncInFlight = true;
+  try { for(const id of manual ? [accountId] : ebayAccountsDue()) await syncEbayAccount(id, manual); }
+  finally { ebaySyncInFlight = false; }
+}
+
+async function syncEbayAccount(accountId, manual) {
+  const acctName = accountById(accountId)?.name || 'eBay';
   const btn = ge('ebaySyncBtn');
   if(btn) { btn.disabled = true; btn.textContent = '⟳ Syncing…'; }
   if(manual) ebayStatus('info','⟳ Getting your latest FlipLedger data…');
   try {
     // 1) Push any pending local edit, then pull the newest cloud copy to merge into.
     if(syncPending) { clearTimeout(syncTimer); await _doSync(false); }
-    const loaded = await loadFromSupabase(localMutationTick);
+    const loaded = await loadFromSupabase();
     if(!loaded) throw new Error('Could not load your latest data from the cloud, so nothing was changed. Try again in a minute.');
     refreshAll();
 
     // 2) Ask eBay.
-    if(manual) ebayStatus('info','⟳ Reading orders and earnings from eBay…');
-    const st = ebaySyncSettings();
-    const from = st.from || defaultEbayFrom();
+    if(manual) ebayStatus('info',`⟳ Reading ${acctName} orders and earnings from eBay…`);
+    const st = ebaySyncSettings(accountId);
+    const from = st.from || defaultEbayFrom(accountId);
     const fetchFrom = new Date(Date.now()-EBAY_FETCH_DAYS*864e5);
     const fetchFromStr = (from < ebayLocalDate(fetchFrom.toISOString())) ? from : ebayLocalDate(fetchFrom.toISOString());
     const resp = await fetch('/api/ebay-sync', {
       method:'POST',
       headers:{ 'Content-Type':'application/json', Authorization: await ebayAuthHeader() },
-      body: JSON.stringify({ conn, from: fetchFromStr })
+      body: JSON.stringify({ account: accountId, from: fetchFromStr })
     });
     const data = await resp.json().catch(()=>({}));
     if(!resp.ok) { const e = new Error(data.error || `Server error ${resp.status}`); e.code = data.code; throw e; }
 
+    if(data.moved) await clearOldEbayConn();
+
     // 3) Merge and save straight away.
-    const tickBefore = localMutationTick;
-    const res = mergeEbayOrders(data.orders||[], { from, invId: st.invId || defaultEbayInvId() });
-    ebayReview = res.review;
+    const res = mergeEbayOrders(data.orders||[], { accountId, from, invId: defaultEbayInvId(accountId) });
+    ebayReview = [...ebayReview.filter(r=>r.accountId!==accountId), ...res.review];
     const changed = res.added.length || res.updated.length || res.adopted || res.restocked.length;
+    let saved = { ok:true };
     if(changed) {
       save();
       clearTimeout(syncTimer);
-      await _doSync(false);
+      saved = await _doSync(false);
+      if(saved.duplicateOrder) {   // another device logged the same orders a moment earlier: use its copy
+        await loadFromSupabase(true);
+        refreshAll();
+        throw new Error('Another device logged these orders first, so nothing was added twice. You now have the latest copy.');
+      }
+      refreshAll();
     }
-    if(tickBefore !== localMutationTick || changed) refreshAll();
 
     const parts = [];
     parts.push(`${res.added.length} new sale${res.added.length!==1?'s':''}`);
@@ -3890,22 +4234,23 @@ async function syncEbayNow(manual=false) {
     if(res.restocked.length) parts.push(`${res.restocked.length} canceled (back in stock)`);
     if(res.review.length) parts.push(`${res.review.length} to review`);
     const summary = parts.join(', ');
-    localStorage.setItem('fl_ebay_last', JSON.stringify({ at: new Date().toISOString(), summary }));
+    saveEbaySettingsFor(accountId, { last:{ at:new Date().toISOString(), summary } });
 
-    const lines = ['✓ eBay sync done: '+summary+'.'];
+    const lines = [`✓ ${acctName} sync done: ${summary}.`];
     if(res.added.length) lines.push('Added: '+res.added.map(s=>`${s.notes} ($${(+s.sold).toFixed(2)}, cost $${(+s.cogs).toFixed(2)})`).join('; '));
     if(res.noStock.length) lines.push('⚠ Inventory ran out for: '+res.noStock.join(', ')+'. Add a batch so the cost is right.');
     if(res.mismatch.length) lines.push('⚠ Net ex-COGS differs from eBay Order earnings for: '+res.mismatch.map(o=>`${o.orderId} (off $${Math.abs(o.mismatch).toFixed(2)})`).join(', '));
     if(data.earningsError) lines.push('⚠ eBay earnings were unavailable this time ('+data.earningsError+'). New sales were added; fees fill in on the next sync.');
-    if(manual) ebayStatus(res.mismatch.length||res.noStock.length||data.earningsError ? 'warn' : 'ok', lines.join('\n'));
-    else if(res.added.length || res.updated.length) toast(`✓ eBay: ${res.added.length} new, ${res.updated.length} updated`);
+    if(!saved.ok) lines.push('⚠ This is on this device but hasn\'t reached the cloud yet. Press ⟳ Sync to try again.');
+    if(res.otherAccount.length) lines.push(`⚠ Sold on ${acctName} but logged under another account, so left alone: `+res.otherAccount.map(o=>`${o.orderId} (${accountById(o.accountId)?.name||'unknown'})`).join(', ')+'. Edit the sale to move it.');
+    if(manual) ebayStatus(!saved.ok||res.mismatch.length||res.noStock.length||res.otherAccount.length||data.earningsError ? 'warn' : 'ok', lines.join('\n'));
+    else if(res.added.length || res.updated.length) toast(`✓ ${acctName}: ${res.added.length} new, ${res.updated.length} updated`);
     if(ge('ebayModal').classList.contains('open')) renderEbaySyncPanel();
   } catch(err) {
     console.error('eBay sync error:', err);
     if(manual) ebayStatus('err', '✕ '+err.message);
-    else if(err.code==='ebay_auth') toast('⚠ eBay connection expired — open ⟳ eBay → API Sync to reconnect');
+    else if(err.code==='ebay_auth') toast(`⚠ ${acctName}: eBay connection expired. Open ⟳ eBay → API Sync to reconnect`);
   } finally {
-    ebaySyncInFlight = false;
     if(btn) { btn.disabled = false; btn.textContent = '⟳ Sync now'; }
   }
 }
@@ -3913,24 +4258,24 @@ async function syncEbayNow(manual=false) {
 function startEbayAutoSync() {
   clearInterval(ebaySyncInterval);
   ebaySyncInterval = null;
-  if(!ebayConn() || guestMode || ebaySyncSettings().auto === false) return;
-  const due = () => {
-    let last = null; try { last = JSON.parse(localStorage.getItem('fl_ebay_last')||'null'); } catch(e) {}
-    return !last?.at || (Date.now() - new Date(last.at).getTime()) >= EBAY_SYNC_EVERY_MS - 60000;
-  };
-  const tick = () => { if(document.visibilityState==='visible' && due()) syncEbayNow(false); };
+  if(guestMode || testMode || !accounts.some(a=>ebayConn(a.id) && ebaySyncSettings(a.id).auto!==false)) return;
+  const tick = () => { if(document.visibilityState==='visible' && ebayAccountsDue().length) syncEbayNow(false); };
   ebaySyncInterval = setInterval(tick, 60*1000);
   setTimeout(tick, 4000);
 }
 
 async function connectEbay() {
   if(!supa || !currentUser || guestMode) return ebayStatus('err','Sign in to your FlipLedger account first. The eBay connection is saved to your account.');
+  if(testMode) return ebayStatus('warn','Connecting eBay is off in this test version.');
+  const acct = accountById(pickedAccount('ebay_account'));
+  if(!acct) return ebayStatus('err','Choose which account to connect first.');
+  if(!confirm(`Connect "${acct.name}" to eBay?\n\nOn the next page, sign in with the eBay login you use for ${acct.name}.`)) return;
   ebayStatus('info','⟳ Opening eBay sign-in…');
   try {
-    const r = await fetch('/api/ebay-connect', { headers:{ Authorization: await ebayAuthHeader() } });
+    if(syncPending) { clearTimeout(syncTimer); await _doSync(false); }   // a brand-new account must be saved first
+    const r = await fetch('/api/ebay-connect?account='+encodeURIComponent(acct.id), { headers:{ Authorization: await ebayAuthHeader() } });
     const d = await r.json().catch(()=>({}));
     if(!r.ok || !d.url) throw new Error(d.error || `Server error ${r.status}`);
-    if(syncPending) { clearTimeout(syncTimer); await _doSync(false); }
     location.href = d.url;
   } catch(err) {
     ebayStatus('err','✕ '+err.message);
@@ -3938,13 +4283,25 @@ async function connectEbay() {
 }
 
 async function disconnectEbay() {
-  if(!confirm('Disconnect eBay? Automatic syncing stops until you connect again. Your sales stay as they are.')) return;
-  const { data, error } = await supa.auth.updateUser({ data:{ ebay_conn:null, ebay_conn_exp:null } });
-  if(error) return ebayStatus('err','✕ '+error.message);
-  if(data?.user) currentUser = data.user;
-  startEbayAutoSync();
-  renderEbaySyncPanel();
-  ebayStatus('ok','eBay disconnected.');
+  const acct = accountById(pickedAccount('ebay_account'));
+  if(!acct || testMode) return;
+  if(!confirm(`Disconnect ${acct.name} from eBay? Automatic syncing stops until you connect it again. Its sales stay as they are.`)) return;
+  try {
+    const r = await fetch('/api/ebay-disconnect', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', Authorization: await ebayAuthHeader() },
+      body: JSON.stringify({ account: acct.id })
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.error || `Server error ${r.status}`);
+    delete ebayConns[acct.id];
+    if(isMainAccount(acct.id)) await clearOldEbayConn();
+    startEbayAutoSync();
+    renderEbaySyncPanel();
+    ebayStatus('ok',`${acct.name} is disconnected from eBay.`);
+  } catch(err) {
+    ebayStatus('err','✕ '+err.message);
+  }
 }
 
 // Called once the signed-in app has loaded its cloud data.
@@ -3954,19 +4311,21 @@ async function afterCloudBoot() {
     EBAY_RETURN_HASH = '';
     history.replaceState(null, '', location.pathname + location.search);
     if(h.get('ebay_error')) {
-      toast('✕ eBay: '+h.get('ebay_error'));
+      openEbayModal(h.get('account'));
+      switchEbayTab('api');
+      ebayStatus('err','✕ '+h.get('ebay_error'));
+    } else if(!ebayConns[h.get('ebay_connected')]) {
+      openEbayModal();
+      switchEbayTab('api');
+      ebayStatus('err','✕ eBay sign-in finished, but the connection wasn\'t saved. Try Connect again.');
     } else {
-      const { data, error } = await supa.auth.updateUser({ data:{ ebay_conn:h.get('ebay_connected'), ebay_conn_exp: +h.get('ebay_exp')||null } });
-      if(error) { toast('✕ Could not save the eBay connection: '+error.message); }
-      else {
-        if(data?.user) currentUser = data.user;
-        toast('✓ eBay connected');
-        openEbayModal();
-        switchEbayTab('api');
-        startEbayAutoSync();
-        syncEbayNow(true);
-        return;
-      }
+      const accountId = h.get('ebay_connected');
+      if(isMainAccount(accountId)) await clearOldEbayConn();
+      openEbayModal(accountId);
+      switchEbayTab('api');
+      startEbayAutoSync();
+      syncEbayNow(true, accountId);
+      return;
     }
   }
   startEbayAutoSync();
@@ -4005,7 +4364,10 @@ function addInventoryItem() {
   const name  = clampStr(sanitizeText(ge('inv_name').value.trim()), 200);
   const stock = Math.max(0, Math.min(99999, parseInt(ge('inv_stock').value)||0));
   if(!name) return alert('Enter an item name.');
+  const accountId = accountFor('inv_account', 'item');
+  if(accountId === false) return;
   const newItem = {
+    ...(accountId ? { accountId } : {}),
     id    : Date.now(),
     name,
     sku   : clampStr(sanitizeText(ge('inv_sku').value.trim()), 80),
@@ -4019,6 +4381,7 @@ function addInventoryItem() {
   flagHighlight('inventory', newItem.id);
   showInlineChip('invActionChip');
   ['inv_name','inv_sku','inv_stock','inv_cost','inv_notes'].forEach(id=>ge(id).value='');
+  resetAcctPick('inv_account');
   renderInventory();
   populateInvDropdowns();
   toast('📦 Item added!');
@@ -4144,6 +4507,7 @@ function saveEditInv() {
 ge('editInvModal').addEventListener('click', function(e){ if(e.target===this) closeEditInv(); });
 
 function renderInventory() {
+  const {inventory, invLog} = viewData();
   const grid  = ge('invGrid');
   const empty = ge('invEmpty');
   const logBody  = ge('invLogBody');
@@ -4161,7 +4525,7 @@ function renderInventory() {
         ? `<span class="inv-stock-badge inv-stock-low">Low: ${s}</span>`
         : `<span class="inv-stock-badge inv-stock-ok">${s} in stock</span>`;
       return`<div class="inv-card ${consumeHighlightClass('inventory', item.id)}">
-        <div class="inv-card-name" title="${item.name}">${item.name}</div>
+        <div class="inv-card-name" title="${item.name}">${item.name}${accountTag(item.accountId)}</div>
         ${item.sku?`<div class="inv-card-sku">SKU: ${item.sku}</div>`:''}
         <div class="inv-card-row">
           <div class="inv-card-stock ${s===0?'r':s<=3?'y':'g'}">${s}</div>
@@ -4184,7 +4548,7 @@ function renderInventory() {
     logEmpty.style.display='none';
     logBody.innerHTML = sorted.slice(0,50).map(l=>`<tr>
       <td>${l.date||''}</td>
-      <td style="color:var(--text);font-weight:500;">${l.itemName||''}</td>
+      <td style="color:var(--text);font-weight:500;">${l.itemName||''}${accountTag(l.accountId)}</td>
       <td class="${l.change>0?'g':'r'} fw">${l.change>0?'+':''}${l.change}</td>
       <td style="color:var(--text3);">${l.reason||''}</td>
       <td>${l.stockAfter}</td>
@@ -4249,7 +4613,10 @@ function inventoryValue() {
 // INVENTORY — Stock engine
 // ═══════════════════════════════════════════
 function logInvMovement(itemId, itemName, change, reason, stockAfter) {
-  invLog.push({ id:Date.now(), date:today(), itemId, itemName, change, reason, stockAfter });
+  const id = Date.now();
+  const n  = invLog.reduce((a,l)=>l.id===id ? Math.max(a,(l.n||0)+1) : a, 0);   // same millisecond as another movement
+  const accountId = inventory.find(i=>i.id===itemId)?.accountId;
+  invLog.push({ id, ...(n?{n}:{}), ...(accountId?{accountId}:{}), date:today(), itemId, itemName, change, reason, stockAfter });
   // Keep log to 500 entries
   if(invLog.length>500) invLog = invLog.slice(-500);
 }
@@ -4355,12 +4722,14 @@ function toggleUseInvName() {
 
 
 function populateInvDropdowns() {
-  ['f_inv_item','es_inv_item'].forEach(id=>{
+  // Only stock in the account picked on the same form.
+  [['f_inv_item','f_account'],['es_inv_item','es_account']].forEach(([id,pick])=>{
     const sel = ge(id);
     if(!sel) return;
-    const cur = sel.value;
-    sel.innerHTML = `<option value="">— No inventory link —</option>` +
-      inventory.map(i=>`<option value="${i.id}" ${String(cur)===String(i.id)?'selected':''}>${i.name}${i.sku?' ('+i.sku+')':''} — ${i.stock} in stock</option>`).join('');
+    const cur = sel.value, owner = pickedAccount(pick);
+    const items = accounts.length ? inventory.filter(i=>i.accountId===owner) : inventory;
+    sel.innerHTML = `<option value="">${owner||!accounts.length ? '— No inventory link —' : '— Choose the account first —'}</option>` +
+      items.map(i=>`<option value="${i.id}" ${String(cur)===String(i.id)?'selected':''}>${i.name}${i.sku?' ('+i.sku+')':''} — ${i.stock} in stock</option>`).join('');
   });
 }
 
@@ -4444,7 +4813,9 @@ async function doSignup() {
 
 async function doSignOut() {
   if(!supa?.auth) { showAuthScreen(); return; }
-  if(!confirm('Sign out? Your data is saved in the cloud.')) return;
+  if(syncPending) { clearTimeout(syncTimer); await _doSync(false); }
+  const unsaved = testMode ? 0 : FL.changesSince(ledgerBase, ledgerState()).count;
+  if(!confirm(unsaved ? `${unsaved} change${unsaved!==1?'s haven\'t':' hasn\'t'} reached the cloud yet. Signing out now loses ${unsaved!==1?'them':'it'}. Sign out anyway?` : 'Sign out? Your data is saved in the cloud.')) return;
   try {
     await withTimeout(supa.auth.signOut(), AUTH_OP_TIMEOUT_MS, 'Sign out');
   } catch(err) {
@@ -4454,17 +4825,24 @@ async function doSignOut() {
   taxRateReady = false;
   ge('globalTaxRate').value = DEFAULT_TAX_RATE;
   // Clear local state
-  sales=[]; expenses=[]; deposits=[]; inventory=[]; invLog=[];
-  localStorage.removeItem('fl_sales');
-  localStorage.removeItem('fl_expenses');
-  localStorage.removeItem('fl_deposits');
-  localStorage.removeItem('fl_inventory');
-  localStorage.removeItem('fl_invlog');
+  clearDevice();
   showAuthScreen();
+}
+
+function clearDevice() {
+  setLedger(FL.emptyState(), null);
+  deviceUid = null; cloudReady = false; testMode = false; savedTaxRate = null; ebayConns = {}; ebayReview = [];
+  [DEVICE_KEY, ...Object.values(OLD_KEYS)].forEach(k=>localStorage.removeItem(k));
+  ge('testBanner').style.display = 'none';
 }
 
 function useAsGuest() {
   guestMode = true;
+  if(!accounts.length) {
+    const made = FL.startingAccounts(newUuid);
+    setLedger(FL.fromOldCopy({ ...ledgerState(), invlog:invLog }, made), null);
+    writeDevice();
+  }
   ge('authScreen').classList.add('hidden');
   ge('userBadge').style.display   = 'none';
   ge('syncBtn').style.display     = 'none';
@@ -4549,36 +4927,23 @@ function dismissOverlay() {
 
 // ═══════════════════════════════════════════
 // SUPABASE — Data sync
-// Table schema (run once in Supabase SQL editor):
-//
-//   create table if not exists user_data (
-//     id         uuid primary key default gen_random_uuid(),
-//     user_id    uuid references auth.users(id) on delete cascade not null unique,
-//     sales      jsonb default '[]',
-//     expenses   jsonb default '[]',
-//     deposits   jsonb default '[]',
-//     inventory  jsonb default '[]',
-//     invlog     jsonb default '[]',
-//     updated_at timestamptz default now()
-//   );
-//   alter table user_data enable row level security;
-//   create policy "Users can manage own data" on user_data
-//     for all using (auth.uid() = user_id);
-//
-//   -- If table already exists, add missing columns:
-//   alter table user_data add column if not exists inventory jsonb default '[]';
-//   alter table user_data add column if not exists invlog    jsonb default '[]';
-//   alter table user_data add column if not exists tax_rate  numeric;
-//
+// Tables, access rules and the two functions used here are in supabase/migrations/.
+//   ledger_open()  everything for the signed-in user; the first call copies the old
+//                  one-row user_data copy into the tables, all under AirPods
+//   ledger_save()  only the records that changed, all or nothing
+// Edits made while offline stay marked as unsent (they differ from ledgerBase) and go
+// up the next time the cloud is reachable, even after a reload.
 // ═══════════════════════════════════════════
 let syncTimer = null;
 let syncPending = false;   // a debounced cloud save is waiting
+let syncQueue = Promise.resolve();
+let allowBulkDelete = false;   // set by a "replace everything" restore; the database refuses mass deletes otherwise
 
-// Income tax rate is saved per account in user_data.tax_rate (numeric).
-// Only sent once it has been loaded from the cloud or changed by the user,
-// so a failed load never overwrites the saved rate with the default.
+// Income tax rate, one per login. Only sent once it has been loaded from the cloud
+// or changed by the user, so a failed load never overwrites the saved rate with the default.
 const DEFAULT_TAX_RATE = '25';
 let taxRateReady = false;
+let savedTaxRate = null;
 
 function onTaxRateChange() {
   if(!currentUser || guestMode) return;
@@ -4597,39 +4962,45 @@ async function syncToSupabase(manual=false) {
   await _doSync(true);
 }
 
-async function _doSync(showFeedback=false) {
-  if(!supa || !currentUser) return;
+// One load or save at a time, in order, so a slow load can't undo a save that finished meanwhile.
+function inSyncQueue(job, ifItThrows) {
+  const run = syncQueue.then(job).catch(err=>{ console.error('Cloud error:', err); return ifItThrows; });
+  syncQueue = run;
+  return run;
+}
+// Resolves to { ok, duplicateOrder }.
+function _doSync(showFeedback=false) {
   syncPending = false;
+  return inSyncQueue(()=>saveToCloud(showFeedback), { ok:false });
+}
+
+async function saveToCloud(showFeedback) {
+  if(!supa || !currentUser) return { ok:false };
+  if(testMode) { if(showFeedback) toast('🧪 Test version: nothing is saved'); return { ok:false }; }
 
   const btn = ge('syncBtn');
   if(btn) { btn.textContent='⟳ Syncing…'; btn.disabled=true; }
   syncChip('syncing','Syncing…');
   progressStart();
 
-  const payload = {
-    user_id   : currentUser.id,
-    sales     : sales,
-    expenses  : expenses,
-    deposits  : deposits,
-    inventory : inventory,
-    invlog    : invLog,
-    updated_at: new Date().toISOString()
-  };
-  if(taxRateReady) {
-    const rate = parseFloat(ge('globalTaxRate').value);
-    if(Number.isFinite(rate)) payload.tax_rate = rate;
-  }
-
   let error = null;
   try {
-    const res = await withTimeout(
-      supa
-        .from('user_data')
-        .upsert(payload, {onConflict:'user_id'}),
-      AUTH_OP_TIMEOUT_MS,
-      'Cloud sync'
-    );
-    error = res?.error || null;
+    if(!cloudReady) {   // never save on top of a cloud copy we haven't seen
+      if(!await loadLedger(false)) throw new Error('Could not reach the cloud. Your changes are kept on this device.');
+      refreshAll();
+    }
+    const state = ledgerState(), sending = FL.snapshot(state);
+    const { changes } = FL.changesSince(ledgerBase, state);
+    const rate = Math.min(100, Math.max(0, parseFloat(ge('globalTaxRate').value)));
+    if(taxRateReady && Number.isFinite(rate) && rate!==savedTaxRate) changes.tax_rate = rate;
+    if(Object.keys(changes).length) {
+      const res = await withTimeout(supa.rpc('ledger_save', { changes, allow_bulk_delete:allowBulkDelete }), AUTH_OP_TIMEOUT_MS, 'Cloud sync');
+      if(res.error) throw res.error;
+      ledgerBase = sending;
+      allowBulkDelete = false;
+      if('tax_rate' in changes) savedTaxRate = rate;
+      writeDevice();
+    }
   } catch(err) {
     error = err;
   }
@@ -4645,64 +5016,82 @@ async function _doSync(showFeedback=false) {
     syncChip('ok','✓ Synced', 2000);
     if(showFeedback) toast('✓ Synced to cloud!');
   }
+  return { ok:!error, duplicateOrder: error?.code==='23505' && /sales_ebay_order_once/.test(error.message||'') };
 }
 
-// Loads cloud data into local arrays, then updates localStorage.
-async function loadFromSupabase(expectedMutationTick=null) {
-  if(!supa || !currentUser) return false;
+// Loads the cloud copy, puts this device's unsent edits back on top, then updates localStorage.
+// cloudWins: drop unsent edits instead. Resolves to true if it worked.
+function loadFromSupabase(cloudWins=false) { return inSyncQueue(()=>loadLedger(cloudWins), false); }
 
-  let data = null;
-  let error = null;
+async function loadLedger(cloudWins) {
+  if(!supa || !currentUser) return false;
+  if(testMode) return true;
+
+  let res;
   try {
-    const res = await withTimeout(
-      supa
-        .from('user_data')
-        .select('sales, expenses, deposits, inventory, invlog, tax_rate')
-        .eq('user_id', currentUser.id)
-        .single(),
-      AUTH_OP_TIMEOUT_MS,
-      'Cloud load'
-    );
-    data = res.data;
-    error = res.error;
+    res = await withTimeout(supa.rpc('ledger_open'), AUTH_OP_TIMEOUT_MS, 'Cloud load');
   } catch(err) {
     console.error('Load error (exception):', err);
     return false;
   }
-
-  if(error && error.code !== 'PGRST116') {
-    // PGRST116 = no rows yet (new user), that's fine
-    console.error('Load error:', error);
+  if(res.error) {
+    // PGRST202 = the database upgrade isn't there yet. Preview builds fall back to a read-only copy.
+    if(res.error.code==='PGRST202' && location.hostname!==PROD_HOST) return loadTestCopy();
+    console.error('Load error:', res.error);
     return false;
   }
 
-  if(data) {
-    if(expectedMutationTick !== null && localMutationTick > expectedMutationTick) {
-      console.warn('Cloud load skipped to avoid overwriting newer local changes.');
-      return false;
-    }
-    sales     = data.sales     || [];
-    expenses  = data.expenses  || [];
-    deposits  = data.deposits  || [];
-    inventory = Array.isArray(data.inventory) ? data.inventory : [];
-    invLog    = Array.isArray(data.invlog)    ? data.invlog    : [];
-    if(data.tax_rate !== null && data.tax_rate !== undefined && Number.isFinite(+data.tax_rate)) {
-      ge('globalTaxRate').value = +data.tax_rate;
-    }
-    // Mirror to localStorage so offline fallback stays current
-    localStorage.setItem('fl_sales',     JSON.stringify(sales));
-    localStorage.setItem('fl_expenses',  JSON.stringify(expenses));
-    localStorage.setItem('fl_deposits',  JSON.stringify(deposits));
-    localStorage.setItem('fl_inventory', JSON.stringify(inventory));
-    localStorage.setItem('fl_invlog',    JSON.stringify(invLog));
+  const cloud = FL.fromCloud(res.data), here = ledgerState(), mine = deviceUid===currentUser.id;
+  let next = cloud;
+  if(!cloudWins && !mine && !FL.hasRecords(cloud) && FL.hasRecords(here)) {
+    next = FL.adoptAccounts(cloud.accounts, here, newUuid);   // used without an account until now: bring it along
+  } else if(!cloudWins && (mine || deviceUid==='old')) {
+    next = FL.mergeCloud(cloud, { state:here, base:ledgerBase });
   }
+  setLedger(next, FL.snapshot(cloud));
+  deviceUid  = currentUser.id;
+  cloudReady = true;
+  ebayConns  = Object.fromEntries((res.data.connections||[]).map(c=>[c.account_id, { username:c.ebay_username, expires:c.refresh_expires_at, since:c.connected_at }]));
+
+  const cloudRate = res.data.tax_rate;
+  const rateEdited = taxRateReady && +ge('globalTaxRate').value !== savedTaxRate;
+  if(cloudRate !== null && !rateEdited) ge('globalTaxRate').value = +cloudRate;
+  savedTaxRate = cloudRate === null ? null : +cloudRate;
   taxRateReady = true;
+
+  Object.values(OLD_KEYS).forEach(k=>localStorage.removeItem(k));   // replaced by the single device copy
+  writeDevice();
+  if(FL.changesSince(ledgerBase, ledgerState()).count) syncToSupabase(false);
+  accountsChanged();
+  warnAboutOldTab(res.data.old_copy_changed_at);
   return true;
 }
 
-async function loadFromSupabaseWithRetry(expectedMutationTick=null) {
+// Preview build without the database upgrade: read the current live data, never write.
+async function loadTestCopy() {
+  const res = await withTimeout(
+    supa.from('user_data').select('sales, expenses, deposits, inventory, invlog, tax_rate').eq('user_id', currentUser.id).maybeSingle(),
+    AUTH_OP_TIMEOUT_MS, 'Cloud load'
+  ).catch(error=>({ error }));
+  if(res.error) { console.error('Load error:', res.error); return false; }
+  testMode = true;
+  setLedger(FL.fromOldCopy(res.data, FL.startingAccounts(newUuid)), null);
+  if(res.data?.tax_rate != null) ge('globalTaxRate').value = +res.data.tax_rate;
+  ge('testBanner').style.display = 'block';
+  accountsChanged();
+  return true;
+}
+
+// An old version of the app left open somewhere still saves to the old copy, which nothing reads any more.
+function warnAboutOldTab(changedAt) {
+  if(!changedAt || localStorage.getItem('fl_old_tab_warned')===changedAt) return;
+  localStorage.setItem('fl_old_tab_warned', changedAt);
+  setTimeout(()=>alert(`An old FlipLedger page is still open on one of your devices. It saved something on ${new Date(changedAt).toLocaleString()} that isn't in this version.\n\nReload or close that page. If you added anything there, enter it again here.`), 600);
+}
+
+async function loadFromSupabaseWithRetry() {
   for(let attempt = 1; attempt <= INITIAL_CLOUD_LOAD_RETRIES; attempt++) {
-    const loaded = await loadFromSupabase(expectedMutationTick);
+    const loaded = await loadFromSupabase();
     if(loaded) return true;
     if(attempt < INITIAL_CLOUD_LOAD_RETRIES) await sleep(INITIAL_CLOUD_LOAD_RETRY_DELAY_MS * attempt);
   }
@@ -4717,16 +5106,16 @@ async function bootSignedInSession(session, source='unknown') {
   startupResolved = false;
   currentUser = session.user;
   guestMode = false;
+  if(deviceUid && deviceUid!=='old' && deviceUid!==currentUser.id) clearDevice();   // left by a different login
   const loadingText = ge('loadingText');
   if(loadingText) loadingText.textContent = 'Loading your data…';
   armStartupGuard();
 
   try {
-    const bootMutationTick = localMutationTick;
     ensureAppBooted(session.user);
 
     // Intentional: show cached/local data first for fast startup, then hydrate from cloud.
-    const loaded = await loadFromSupabaseWithRetry(bootMutationTick);
+    const loaded = await loadFromSupabaseWithRetry();
     if(!loaded) {
       console.warn(`Cloud load failed during startup (source: ${source}); using local data fallback.`);
       syncChip('err','⚠ Using local data', 3500);
@@ -4734,7 +5123,7 @@ async function bootSignedInSession(session, source='unknown') {
       syncChip('ok','✓ Up to date', 2000);
     }
     refreshAll();
-    // Only sync eBay on top of fresh cloud data (cloud save is last-write-wins).
+    // Only sync eBay on top of fresh cloud data.
     if(loaded) afterCloudBoot().catch(err=>console.error('eBay boot error:', err));
   } finally {
     startupResolved = true;
@@ -4752,7 +5141,7 @@ function initApp() {
   ge('dep_date').value=today();
   ge('pageDate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
   enhanceNavAccessibility();
-  populateInvDropdowns();
+  accountsChanged();
   prewarmUiData();
   renderPage('dashboard');
 }
