@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "FlipLedger: product finder",
+  "version": "2.0.0",
+  "description": "See what other eBay sellers list, find the same product on Amazon, work out the profit and save it to FlipLedger.",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "scripting", "sidePanel", "storage"],
+  "host_permissions": [
+    "https://*.ebay.com/*",
+    "https://*.amazon.com/*",
+    "https://i.ebayimg.com/*",
+    "https://m.media-amazon.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "panel.html" },
+  "action": {
+    "default_title": "Open FlipLedger next to this page",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}

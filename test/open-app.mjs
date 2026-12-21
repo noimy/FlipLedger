@@ -24,6 +24,7 @@ function makePage() {
         const opts = [...inner.matchAll(/<option value="([^"]*)"( selected)?/g)];
         if (opts.length) this.value = (opts.find(o => o[2]) || opts[0])[1];
       },
+      insertAdjacentHTML(where, v) { register(String(v)); },
       addEventListener() {}, setAttribute() {}, focus() {}, click() {}, remove() {}, appendChild() {}, querySelectorAll: () => [], querySelector: () => null, closest: () => null,
     };
   };
@@ -43,8 +44,8 @@ export async function openApp({ cloud, user = { id: 'user-1', email: 'test@examp
   let confirmAnswer = true, activePage = 'dashboard', importMode = 'replace';
   const document = {
     getElementById: id => els.get(id) || null,
-    querySelector: s => (s === '.page.active' ? { id: 'page-' + activePage } : s.startsWith('input[name="importMode"]') ? { value: importMode } : null),
-    querySelectorAll: s => (s === '.nav-item' ? Array.from({ length: 9 }, () => element()) : []),
+    querySelector: s => (s === '#sidebar .nav' ? element() : s === '.page.active' ? { id: 'page-' + activePage } : s.startsWith('input[name="importMode"]') ? { value: importMode } : null),
+    querySelectorAll: s => (s === '.nav-item' ? Array.from({ length: 30 }, () => element()) : []),
     createElement: tag => {
       const el = element();
       if (tag === 'a') el.click = () => downloads.push({ name: el.download, text: el.href });
@@ -54,7 +55,7 @@ export async function openApp({ cloud, user = { id: 'user-1', email: 'test@examp
     addEventListener() {}, body: { style: {}, appendChild: el => toasts.push(el.textContent) }, visibilityState: 'visible',
   };
   const ctx = vm.createContext({
-    document, console: { ...console, warn() {}, error() {}, debug() {} }, crypto: globalThis.crypto, URLSearchParams, setInterval: () => 0, clearInterval() {},
+    document, console: { ...console, warn() {}, error() {}, debug() {} }, crypto: globalThis.crypto, URLSearchParams, atob, btoa, TextDecoder, TextEncoder, setInterval: () => 0, clearInterval() {},
     localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) },
     location: { hostname: host, hash, pathname: '/', search: '' }, history: { replaceState() {} },
     matchMedia: () => ({ matches: true }), requestAnimationFrame: f => f(), addEventListener() {},
@@ -65,7 +66,8 @@ export async function openApp({ cloud, user = { id: 'user-1', email: 'test@examp
     supabase: { createClient: () => makeSupabase(cloud, user) },
   });
   ctx.window = ctx;
-  vm.runInContext(read('ledger-core.js'), ctx);
+  // The same scripts the page loads, in the same order.
+  for (const [, file] of html.matchAll(/<script src="\/([\w-]+\.js)"><\/script>/g)) vm.runInContext(read(file), ctx, { filename: file });
   vm.runInContext(pageScript, ctx);
   const run = code => vm.runInContext(code, ctx);
   const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setTimeout(r, 1)); };

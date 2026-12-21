@@ -8,6 +8,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/ledger-core.js"></script>
+<script src="/tax-core.js"></script>
+<script src="/profit-core.js"></script>
+<script src="/pages.js"></script>
+<script src="/research-core.js"></script>
+<script src="/research.js"></script>
+<script src="/lister-core.js"></script>
+<script src="/lister.js"></script>
+<script src="/orders-core.js"></script>
+<script src="/orders.js"></script>
 <style>
   /* ── AUTH SCREEN ── */
   #authScreen{
@@ -217,7 +226,7 @@
   .topbar-left{display:flex;align-items:center;gap:10px;}
   .topbar-title{font-size:13px;font-weight:600;color:var(--text);}
   .topbar-date{font-size:10px;color:var(--text3);}
-  .topbar-actions{display:flex;gap:7px;}
+  .topbar-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;}
 
   /* ── eBay ACCOUNTS ── */
   .acct-toggle{display:flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;max-width:100%;}
@@ -242,6 +251,25 @@
   .acct-row-top{display:flex;align-items:center;gap:8px;}
   .acct-row-top input{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:13px;padding:7px 9px;border-radius:5px;outline:none;}
   .acct-row-top input:focus{border-color:var(--accent);}
+  .acct-split{margin:-4px 0 12px;font-size:11px;color:var(--text2);}
+  .acct-split:empty{display:none;}
+  .check-line{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:11px;color:var(--text2);}
+  .split-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px;}
+  .split-row label{display:inline-flex;align-items:center;gap:6px;}
+  .split-row input{width:62px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:12px;padding:6px 7px;border-radius:5px;outline:none;text-align:right;}
+  .split-row input:focus{border-color:var(--accent);}
+  .tax-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;}
+  .tax-bar select{background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:12px;padding:6px 8px;border-radius:5px;outline:none;}
+  #taxSummaryNote{margin-top:8px;}
+  .sum-table td,.sum-table th{text-align:right;white-space:nowrap;}
+  .sum-table td:first-child,.sum-table th:first-child{text-align:left;white-space:normal;color:var(--text2);}
+  .sum-table td.all{font-weight:700;color:var(--text);}
+  .sum-table tr.net td{border-top:1px solid var(--border2);font-weight:700;}
+  .k-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:12px;}
+  .k-grid input{width:100%;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:13px;padding:7px 9px;border-radius:5px;outline:none;}
+  .k-grid input:focus{border-color:var(--accent);}
+  .k-msg{font-size:11px;line-height:1.5;margin-top:8px;}
+  .small-note{font-size:11px;color:var(--text2);line-height:1.6;margin:0 0 12px;}
   .acct-swatches{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
   .acct-swatch{width:22px;height:22px;border-radius:50%;border:2px solid transparent;background:var(--acct);cursor:pointer;padding:0;background-clip:content-box;}
   .acct-swatch.on{border-color:var(--text);padding:2px;}
@@ -644,8 +672,11 @@
     .acct-btn{padding:8px 12px;font-size:12px;}
     .acct-toggle .acct-gear{flex:0 0 auto;}
     .acct-swatch{width:30px;height:30px;}
-    .acct-row-top input{font-size:16px;}
-    .topbar-actions{
+    .acct-row-top input,.split-row input,.k-grid input,.tax-bar select{font-size:16px;}
+    .check-line{min-height:36px;}
+    .check-line input{width:18px;height:18px;}
+    .sum-table td,.sum-table th{padding-left:7px;padding-right:7px;}
+    .topbar-actions{flex-wrap:nowrap;justify-content:flex-start;
       width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;
       -webkit-overflow-scrolling:touch;scrollbar-width:none;
     }
@@ -869,6 +900,7 @@
     <div class="sec">New Sale Entry</div>
     <div class="card">
       <div class="acct-pick" id="f_account" data-label="Sold on *"></div>
+    <div class="acct-split"><label class="check-line"><input type="checkbox" id="f_transfer"> A transfer between my own accounts, not a sale</label></div>
       <div class="form-grid fg4">
         <div class="fgrp span2">
           <label style="display:flex;align-items:center;justify-content:space-between;">
@@ -963,6 +995,7 @@
     <div class="sec">Add Expense</div>
     <div class="card">
       <div class="acct-pick" id="e_account" data-label="For account *"></div>
+      <div class="acct-split" id="e_split"></div>
       <div class="form-grid fg4">
         <div class="fgrp span2"><label>Expense Name *</label><input type="text" id="e_name" placeholder="e.g. Storage unit, poly mailers..."></div>
         <div class="fgrp"><label>Amount $</label><input type="number" id="e_amount" placeholder="0.00" step="0.01" min="0"></div>
@@ -998,6 +1031,19 @@
 
   <!-- ═══ TAX CENTER ═══ -->
   <div id="page-taxes" class="page">
+    <div class="sec">Bookkeeping Summary</div>
+    <div class="tax-bar">
+      <select id="tx_year" aria-label="Year" onchange="renderTaxes()"></select>
+      <select id="tx_scope" aria-label="Accounts in the CSV"></select>
+      <button class="btn btn-ghost" onclick="exportTaxSummary()">↓ Summary CSV</button>
+    </div>
+    <div class="tbl-wrap"><table class="sum-table" id="taxSummary"></table></div>
+    <div class="small-note" id="taxSummaryNote"></div>
+    <div id="k1099Section">
+      <div class="sec">1099-K Check</div>
+      <div class="small-note">Enter box 1a of each account's form. eBay's gross amount is before fees and refunds, and leaves out sales tax and canceled orders, so it is compared with your recorded eBay sales on the same basis. You may not get a form: for 2026 eBay sends one when all accounts under one tax ID together pass $20,000 and 200 sales. The income counts either way.</div>
+      <div class="k-grid" id="k1099Cards"></div>
+    </div>
     <div class="sec">Tax Overview</div>
     <div class="acct-note" id="taxScope"></div>
     <div id="owedBanner"></div>
@@ -1005,8 +1051,10 @@
       <div class="card" id="taxIncome"></div>
       <div class="card" id="taxDeduct"></div>
     </div>
+    <div id="taxQuartersSection">
     <div class="sec">Quarterly Estimates</div>
     <div class="q-grid" id="taxQuarters"></div>
+    </div>
   </div>
 
   <!-- ═══ TAX SAVINGS ═══ -->
@@ -1357,6 +1405,7 @@
     </div>
     <div class="modal-body">
       <div class="acct-pick" id="es_account" data-label="Sold on"></div>
+      <div class="acct-split"><label class="check-line"><input type="checkbox" id="es_transfer"> A transfer between my own accounts, not a sale</label></div>
       <div class="form-grid fg4">
         <div class="fgrp span2"><label>Item Title *</label><input type="text" id="es_title" oninput="calcEditLive()"></div>
         <div class="fgrp"><label>Sale Date *</label><input type="date" id="es_date" oninput="calcEditLive()"></div>
@@ -1426,6 +1475,7 @@
     </div>
     <div class="modal-body">
       <div class="acct-pick" id="ee_account" data-label="For account"></div>
+      <div class="acct-split" id="ee_split"></div>
       <div class="form-grid fg4">
         <div class="fgrp span2"><label>Expense Name *</label><input type="text" id="ee_name"></div>
         <div class="fgrp"><label>Amount $</label><input type="number" id="ee_amount" step="0.01" min="0"></div>
@@ -1461,6 +1511,28 @@ const SUPA_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIs
 
 // eBay sign-in returns here with #ebay_connected=… (or #ebay_error=…); read it before anything touches the hash.
 let EBAY_RETURN_HASH = location.hash;
+
+// The Chrome extension opens FlipLedger with #save=<base64url JSON>: one product for the Research page.
+// It only fills in a card there. Nothing is saved until you press Save.
+let extensionFind = null;
+function takeExtensionFind() {
+  const m = String(location.hash||'').match(/^#save=([\w-]{1,8000})$/);
+  if(!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    const bytes = Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')), c=>c.charCodeAt(0));
+    extensionFind = JSON.parse(new TextDecoder().decode(bytes));
+  } catch(err) { console.warn('Could not read the link from the extension:', err.message); }
+}
+function showExtensionFind() {
+  if(!extensionFind || !(currentUser || guestMode)) return;   // kept until you have signed in
+  const find = extensionFind;
+  extensionFind = null;
+  goTo('research');
+  FLResearchPage.prefill(find);
+}
+takeExtensionFind();
+window.addEventListener('hashchange', () => { takeExtensionFind(); if(appReady || guestMode) showExtensionFind(); });
 const supa = (typeof supabase !== 'undefined' && SUPA_URL && SUPA_KEY)
   ? supabase.createClient(SUPA_URL, SUPA_KEY)
   : null;
@@ -1751,6 +1823,8 @@ function renderPageContent(page) {
   if(page==='savings')   renderSavings();
   if(page==='taxforms')  renderTaxForms();
   if(page==='inventory') renderInventory();
+  const own = FLPages.all().find(p=>p.id===page);
+  if(own) own.render(ge('page-'+page), FLApp);
 }
 
 function renderPage(page) {
@@ -1913,6 +1987,7 @@ function openEditSale(id) {
   ge('es_refund_reason').value = s.refundReason  || '';
 
   // Populate inventory dropdown and pre-select
+  ge('es_transfer').checked = !!s.transfer;
   renderAcctPick('es_account', s.accountId);
   populateInvDropdowns();
   const invSel = ge('es_inv_item');
@@ -2036,6 +2111,7 @@ function saveEditSale() {
     invQty       : newInvQty,
     photos       : [...editSalePhotos]
   };
+  if(ge('es_transfer').checked) sales[idx].transfer = true; else delete sales[idx].transfer;
 
   // Apply new inventory stock
   if(newInvItemId) adjustStockForSale(sales[idx], 'Sale edited');
@@ -2072,6 +2148,7 @@ function openEditExpense(id) {
 
   renderEditExpensePhotos();
   renderAcctPick('ee_account', e.accountId);
+  setSplit('ee', e.split || null);
   ge('editExpenseModal').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -2107,11 +2184,13 @@ function saveEditExpense() {
 
   const idx = expenses.findIndex(x => x.id === editingExpenseId);
   if(idx === -1) return;
-  const accountId = accountFor('ee_account', 'expense');
-  if(accountId === false) return;
+  const who = accountOrSplitFor('ee');
+  if(!who) return;
+  const { split:_, ...before } = expenses[idx];
   expenses[idx] = {
-    ...expenses[idx],
-    ...(accountId ? { accountId } : {}),
+    ...before,
+    ...(who.accountId ? { accountId:who.accountId } : {}),
+    ...(who.split ? { split:who.split } : {}),
     name, amount,
     category : ge('ee_cat').value,
     date     : ge('ee_date').value || today(),
@@ -2205,11 +2284,51 @@ function photosBtn(photos, label) {
 const titles   = {dashboard:'Dashboard',analytics:'Analytics',sales:'Add Sale',history:'Sale History',expenses:'Expenses',inventory:'Inventory',taxes:'Tax Center',savings:'Tax Savings',taxforms:'Tax Forms'};
 const navPages = ['dashboard','analytics','sales','history','expenses','inventory','taxes','savings','taxforms'];
 
+// What pages in their own file (see pages.js) may use from here.
+const FLApp = {
+  ALL: FL.ALL,
+  view: () => viewAccount(),                      // the account being viewed: its id, or FLApp.ALL
+  accounts: () => accounts,                       // [{ id, name, color, sort, isDefault }]
+  account: id => accountById(id),
+  ebay: id => ebayConn(id),                       // { username, expires, since } if that account is connected, else null
+  data: () => viewData(),                         // { sales, expenses, inventory, invLog } in the account being viewed
+  all: () => ({ sales, expenses, inventory, invLog }),
+  // Signed-in Supabase client, limited to the user's own rows. null when nothing can be saved: say why with whyNot().
+  db: () => (supa && currentUser && !guestMode && !testMode ? supa : null),
+  whyNot: () => testMode ? 'This is the test version, so nothing is saved here.' : guestMode || !currentUser ? 'Sign in to use this page.' : '',
+  // Calls one of our own server functions as the signed-in user. Throws an Error with .message to show, .code and .status.
+  async api(path, body) {
+    const r = await fetch(path, { method: body===undefined ? 'GET' : 'POST', headers:{ 'Content-Type':'application/json', Authorization: await ebayAuthHeader() }, body: body===undefined ? undefined : JSON.stringify(body) });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok) throw Object.assign(new Error(d.error || `Server error ${r.status}`), { code:d.code, status:r.status });
+    return d;
+  },
+  esc: v => escHtmlEbay(v),                       // for text put into HTML. Record names (sales, inventory) are already escaped: don't escape them twice
+  plain: v => unescapeText(v),                    // the other way: a record name for textContent, confirm() or an eBay title
+  money: n => (n<0?'-$':'$')+Math.abs(+n||0).toFixed(2),
+  accountTag: id => accountTag(id),               // colored account label, only in the All view
+  toast: msg => toast(msg),
+  goTo: page => goTo(page),
+  refresh: () => refreshAll(),
+  // Loads the newest cloud copy into the app. Resolves to true if it worked.
+  reload: () => loadFromSupabase().then(ok=>{ if(ok) refreshAll(); return ok; }),
+};
+
+// Adds those pages to the menu.
+FLPages.all().forEach((p,i)=>{
+  const nav = document.querySelector('#sidebar .nav');
+  if(i===0) nav.insertAdjacentHTML('beforeend', '<div class="nav-section">Selling</div>');
+  nav.insertAdjacentHTML('beforeend', `<div class="nav-item" onclick="goTo('${p.id}')"><span class="nav-icon">${p.icon}</span> ${p.title}</div>`);
+  ge('page-inventory').insertAdjacentHTML('afterend', `<div id="page-${p.id}" class="page"></div>`);
+  titles[p.id] = p.title;
+  navPages.push(p.id);
+});
+
 function goTo(page) {
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   const pageEl = ge('page-'+page);
   if(!pageEl) return;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   pageEl.classList.add('active');
   const navIdx = navPages.indexOf(page);
   if(navIdx !== -1) document.querySelectorAll('.nav-item')[navIdx].classList.add('active');
@@ -2238,9 +2357,10 @@ function viewAccount() {
   if(!accounts.length || activeAccount===FL.ALL) return FL.ALL;
   return accountById(activeAccount) ? activeAccount : FL.defaultAccount(accounts).id;
 }
+// sales leaves out transfers between your own accounts; a shared expense counts with this account's part.
 function viewData() {
   const v = viewAccount();
-  return { sales:FL.filterByAccount(sales,v), expenses:FL.filterByAccount(expenses,v), inventory:FL.filterByAccount(inventory,v), invLog:FL.filterByAccount(invLog,v) };
+  return { sales:FL.countedSales(FL.filterByAccount(sales,v)), expenses:FL.expensesIn(expenses,v,accounts), inventory:FL.filterByAccount(inventory,v), invLog:FL.filterByAccount(invLog,v) };
 }
 // Shown next to a record in the All view, where it isn't obvious which account it is from.
 function accountTag(id) {
@@ -2271,6 +2391,7 @@ function accountsChanged() {
   renderAccountToggle();
   ['f_account','e_account','inv_account'].forEach(id=>accountById(pickedAccount(id)) ? renderAcctPick(id) : resetAcctPick(id));
   populateInvDropdowns();
+  if(!splitDraft.e) setSplit('e', null);
   const only = accounts.length>1 && one ? escHtmlEbay(accountById(v).name) : '';
   ge('taxScope').innerHTML = only ? `Showing <b>${only}</b> only. Switch to <b>All</b> to see what you owe in total.` : '';
   ge('savingsScope').textContent = ge('taxformsScope').textContent = only ? 'This page always covers all your eBay accounts together, whichever one you are viewing.' : '';
@@ -2312,6 +2433,43 @@ function accountFor(pickId, what) {
   return false;
 }
 
+// Sharing an expense between accounts: { accountId: percent } while the box is ticked, else null.
+const splitDraft = { e:null, ee:null };
+function setSplit(form, split) {
+  splitDraft[form] = split && { ...split };
+  const el = ge(form+'_split'), on = !!split;
+  ge(form+'_account').style.display = on || !accounts.length ? 'none' : '';
+  if(accounts.length<2) { el.innerHTML = ''; return; }
+  el.innerHTML = `<label class="check-line"><input type="checkbox"${on?' checked':''} onchange="toggleSplit('${form}',this.checked)"> Shared: split this expense between accounts</label>`
+    + (on ? `<div class="split-row">${accounts.map(a=>`<label><span class="acct-dot" style="--acct:${a.color}"></span>${escHtmlEbay(a.name)} <input type="number" min="0" max="100" step="1" id="${form}_pct_${a.id}" value="${split[a.id]||0}" oninput="editSplit('${form}','${a.id}')">%</label>`).join('')}</div><div id="${form}_split_msg" class="r" style="margin-top:6px;"></div>` : '');
+}
+function toggleSplit(form, on) {
+  const each = Math.floor(100/accounts.length);
+  setSplit(form, on ? Object.fromEntries(accounts.map((a,i)=>[a.id, i ? each : 100-each*(accounts.length-1)])) : null);
+}
+function editSplit(form, id) {
+  const split = splitDraft[form];
+  split[id] = +ge(`${form}_pct_${id}`).value || 0;
+  if(accounts.length===2) {   // the other one gets the rest
+    const other = accounts.find(a=>a.id!==id).id;
+    split[other] = Math.max(0, Math.round((100-split[id])*100)/100);
+    ge(`${form}_pct_${other}`).value = split[other];
+  }
+  ge(form+'_split_msg').textContent = FL.splitProblem(split) || '';
+}
+// { accountId, split } for the expense being saved, or false if something still has to be fixed.
+function accountOrSplitFor(form) {
+  const draft = splitDraft[form];
+  if(!draft) { const accountId = accountFor(form+'_account', 'expense'); return accountId===false ? false : { accountId, split:null }; }
+  const problem = FL.splitProblem(draft);
+  if(problem) { alert(problem); return false; }
+  const shares = Object.entries(draft).filter(([,p])=>p>0).sort((a,b)=>b[1]-a[1]);
+  return { accountId:shares[0][0], split: shares.length>1 ? Object.fromEntries(shares) : null };
+}
+function splitText(e) {
+  return Object.entries(e.split).map(([id,p])=>`${escHtmlEbay(accountById(id)?.name||'Removed account')} ${p}%`).join(' · ');
+}
+
 let acctDraft = [];
 function openAccountsModal() {
   acctDraft = accounts.map(a=>({...a}));
@@ -2324,7 +2482,7 @@ function closeAccountsModal() {
   document.body.style.overflow = '';
 }
 function accountInUse(id) {
-  return !!ebayConn(id) || [sales,expenses,inventory,invLog].some(list=>list.some(r=>r.accountId===id));
+  return !!ebayConn(id) || [sales,expenses,inventory,invLog,forms1099].some(list=>list.some(r=>r.accountId===id)) || expenses.some(e=>e.split?.[id]);
 }
 function renderAccountRows() {
   ge('acctError').textContent = '';
@@ -2350,12 +2508,23 @@ function addAccountRow() {
   renderAccountRows();
   ge('acct_name_'+(acctDraft.length-1)).focus();
 }
-function saveAccounts() {
+async function saveAccounts() {
   readAccountRows();
-  acctDraft.forEach(a=>{ a.name = a.name.trim(); });
-  const problem = FL.accountProblem(acctDraft);
+  const draft = acctDraft, db = FLApp.db();
+  draft.forEach(a=>{ a.name = a.name.trim(); });
+  const problem = FL.accountProblem(draft);
   if(problem) { ge('acctError').textContent = problem; return; }
-  accounts = acctDraft;
+  // Listings, orders and the like aren't loaded here, so ask the database whether an account is really empty.
+  for(const a of db ? accounts.filter(x=>!draft.some(d=>d.id===x.id)) : []) {
+    const res = await db.rpc('account_removable', { p_account:a.id }).then(r=>r, error=>({ error }));
+    if(acctDraft!==draft || !ge('accountsModal').classList.contains('open')) return;   // closed while waiting
+    if(res.error || !res.data) {
+      ge('acctError').textContent = res.error ? `Couldn't check whether "${a.name}" can be removed. Check your connection and try again.`
+        : `"${a.name}" still has listings, orders or a 1099-K saved, so it can't be removed.`;
+      return;
+    }
+  }
+  accounts = draft;
   save();
   closeAccountsModal();
   accountsChanged();
@@ -2367,7 +2536,7 @@ ge('accountsModal').addEventListener('click', function(e){ if(e.target===this) c
 // ═══════════════════════════════════════════
 // HELPERS
 // ═══════════════════════════════════════════
-function today() { return new Date().toISOString().split('T')[0]; }
+function today() { return ebayLocalDate(new Date().toISOString()); }   // your day, not London's: in the evening those differ
 function ge(id)  { return document.getElementById(id); }
 function gv(id)  { return ge(id)?.value||''; }
 // Names are stored HTML-escaped; this is for plain-text places like confirm().
@@ -2405,9 +2574,9 @@ function calcSale(s) {
 }
 
 function filterSales(f) {
-  const {sales}=viewData();
+  const shown=FL.filterByAccount(sales, viewAccount());   // with transfers, so they can be found and edited
   const now=new Date();
-  return sales.filter(s=>{
+  return shown.filter(s=>{
     const d=new Date(s.date+'T12:00:00');
     if(f==='thisMonth') return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
     if(f==='lastMonth'){const lm=new Date(now.getFullYear(),now.getMonth()-1,1);return d.getFullYear()===lm.getFullYear()&&d.getMonth()===lm.getMonth();}
@@ -2481,7 +2650,8 @@ function submitSale() {
     refund   : +gv('f_refund')||0,
     refundReason: clampStr(gv('f_refund_reason'), 200),
     photos   : [...stagingPhotos.sale],
-    invItemId, invQty
+    invItemId, invQty,
+    ...(ge('f_transfer').checked ? { transfer:true } : {})
   };
   sales.unshift(newSale);
   if(invItemId) adjustStockForSale(newSale, 'sale');
@@ -2502,6 +2672,7 @@ function clearForm(){
   const cb = ge('f_use_inv_name');
   if(cb) { cb.checked=false; ge('f_title').disabled=false; ge('f_title').style.opacity=''; ge('f_title_required').textContent='*'; }
   clearStagingPhotos('sale');
+  ge('f_transfer').checked=false;
   resetAcctPick('f_account');
   calcLive();
   ge('f_title')?.focus();
@@ -2696,7 +2867,7 @@ function renderHistory(){
     return`<tr class="${consumeHighlightClass('history', s.id)}">
       <td>${s.date}</td>
       <td class="td-title" title="${s.title}">${s.title}${c.hasRefund?` <span style="font-size:9px;background:var(--red-dim);color:var(--red-light);padding:1px 5px;border-radius:3px;margin-left:3px;">↩</span>`:''}</td>
-      <td><span class="badge ${platformBadge(s.platform)}">${s.platform}</span>${accountTag(s.accountId)}</td>
+      <td><span class="badge ${platformBadge(s.platform)}">${s.platform}</span>${s.transfer?' <span class="badge by" title="Between your own accounts. Not counted in any total.">Transfer, not counted</span>':''}${accountTag(s.accountId)}</td>
       <td>$${(+s.sold).toFixed(2)}</td>
       ${refundCell}
       <td>$${(+s.cogs).toFixed(2)}</td>
@@ -2730,10 +2901,11 @@ function addExpense(){
   const name=ge('e_name').value.trim(),amount=parseFloat(ge('e_amount').value);
   if(!name)return alert('Enter expense name.');
   if(!amount||amount<=0)return alert('Enter a valid amount.');
-  const accountId = accountFor('e_account', 'expense');
-  if(accountId === false) return;
+  const who = accountOrSplitFor('e');
+  if(!who) return;
   const newExpense = {
-    ...(accountId ? { accountId } : {}),
+    ...(who.accountId ? { accountId:who.accountId } : {}),
+    ...(who.split ? { split:who.split } : {}),
     id:Date.now(),name,amount,category:gv('e_cat'),
     date:ge('e_date').value||today(),notes:gv('e_notes'),
     photos:[...stagingPhotos.expense]
@@ -2745,6 +2917,7 @@ function addExpense(){
   ge('e_name').value='';ge('e_amount').value='';ge('e_notes').value='';
   clearStagingPhotos('expense');
   resetAcctPick('e_account');
+  setSplit('e', null);
   renderExpenses();toast('✓ Expense added!');
   ge('e_name')?.focus();
 }
@@ -2759,8 +2932,8 @@ function renderExpenses(){
   ge('expBody').innerHTML=expenses.map(e=>`<tr class="${consumeHighlightClass('expenses', e.id)}">
     <td>${e.date}</td>
     <td style="color:var(--text);font-weight:500;">${e.name}</td>
-    <td><span class="badge by">${e.category}</span>${accountTag(e.accountId)}</td>
-    <td class="fw r">-$${(+e.amount).toFixed(2)}</td>
+    <td><span class="badge by">${e.category}</span>${e.split?`<div style="font-size:10px;color:var(--text2);margin-top:3px;">${splitText(e)}</div>`:accountTag(e.accountId)}</td>
+    <td class="fw r">-$${(+e.amount).toFixed(2)}${e.fullAmount?`<div style="font-size:10px;font-weight:400;color:var(--text3);">of $${e.fullAmount.toFixed(2)}</div>`:''}</td>
     <td style="color:var(--text3);">${e.notes||'—'}</td>
     <td>${photosBtn(e.photos||[], e.name)}</td>
     <td>
@@ -2775,8 +2948,97 @@ function renderExpenses(){
 // ═══════════════════════════════════════════
 // TAXES
 // ═══════════════════════════════════════════
+let forms1099 = [];         // [{ accountId, year, gross }]: box 1a of each 1099-K
+let taxSummaryLast = null;  // what is on screen, used by the CSV
+
+function form1099(accountId, year) { return forms1099.find(f=>f.accountId===accountId && f.year===year)?.gross ?? null; }
+
+function renderTaxSummary() {
+  const thisYear = new Date().getFullYear(), have = FLTax.years(sales, expenses);
+  const list = [...new Set([thisYear, ...have])].sort((a,b)=>b-a);
+  const sel = ge('tx_year'), old = sel.value;
+  // Starts on this year, or on the last one with records in early January.
+  const year = old==='all' ? 'all' : list.includes(+old) ? +old : have.includes(thisYear) ? thisYear : have[0] || thisYear;
+  sel.innerHTML = list.map(y=>`<option value="${y}"${y===year?' selected':''}>${y}</option>`).join('') + `<option value="all"${year==='all'?' selected':''}>All years</option>`;
+
+  const v = viewAccount(), scope = ge('tx_scope');
+  const pick = accountById(scope.value) || scope.value===FL.ALL ? scope.value : v;
+  scope.innerHTML = `<option value="${FL.ALL}">All accounts</option>` + accounts.map(a=>`<option value="${a.id}"${a.id===pick?' selected':''}>${escHtmlEbay(a.name)} only</option>`).join('');
+
+  const sum = FLTax.summary({ sales, expenses, accounts, year });
+  taxSummaryLast = { summary:sum, accounts, year };
+  const money = (n, minus) => { const x = minus ? -n : n; return (x<-0.004 ? '-$' : '$') + Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  ge('taxSummary').innerHTML = `<thead><tr><th>${year==='all'?'All years':year}</th>${accounts.map(a=>`<th><span class="acct-dot" style="--acct:${a.color}"></span> ${escHtmlEbay(a.name)}</th>`).join('')}<th>Combined</th></tr></thead><tbody>`
+    + sum.lines.map(l=>`<tr${l.key==='net'?' class="net"':''}><td>${l.label}</td>${accounts.map(a=>`<td class="${l.key==='net'?(l.byAccount[a.id]<0?'r':'g'):''}">${money(l.byAccount[a.id],l.minus)}</td>`).join('')}<td class="all ${l.key==='net'?(l.total<0?'r':'g'):''}">${money(l.total,l.minus)}</td></tr>`).join('') + '</tbody>';
+  ge('taxSummaryNote').textContent = 'A bookkeeping summary, not tax advice. Sales count on the day they sold; Tax Forms counts them when eBay pays out, so the last days of December can land in the next year there.'
+    + (sum.transfers ? ` ${sum.transfers} transfer${sum.transfers!==1?'s':''} between your own accounts left out.` : '');
+
+  ge('k1099Section').style.display = year==='all' ? 'none' : '';
+  if(year==='all' || document.activeElement?.closest?.('#k1099Cards')) return year;   // don't redraw a box being typed in
+  ge('k1099Cards').innerHTML = accounts.map(a=>{
+    const amount = form1099(a.id, year);
+    return `<div class="card" style="margin:0;"><div class="card-title"><span class="acct-dot" style="--acct:${a.color}"></span> ${escHtmlEbay(a.name)}</div>
+      <div class="fgrp"><label for="k_${a.id}">Form 1099-K for ${year}, box 1a $</label><input type="number" id="k_${a.id}" min="0" step="0.01" inputmode="decimal" placeholder="Not entered" value="${amount ?? ''}" onchange="save1099('${a.id}',${year},this.value)"></div>
+      <div style="margin-top:8px;">${tr2('Recorded eBay sales', money(sum.onForm[a.id]))}</div><div class="k-msg" id="k_msg_${a.id}"></div></div>`;
+  }).join('');
+  accounts.forEach(a=>show1099Check(a.id, year));
+  return year;
+}
+function show1099Check(accountId, year) {
+  const c = FLTax.check1099(taxSummaryLast.summary.onForm[accountId], form1099(accountId, year)), el = ge('k_msg_'+accountId);
+  el.textContent = c.text;
+  el.className = 'k-msg ' + (c.status==='match' ? 'g' : c.status==='none' ? '' : 'y');
+}
+async function save1099(accountId, year, raw) {
+  const gross = raw==='' ? null : Math.round(+raw*100)/100;
+  if(gross!==null && !(gross>=0)) return;
+  forms1099 = forms1099.filter(f=>!(f.accountId===accountId && f.year===year));
+  if(gross!==null) forms1099.push({ accountId, year, gross });
+  show1099Check(accountId, year);
+  const error = await store1099(gross===null ? [] : [{ accountId, year, gross }], gross===null ? { accountId, year } : null);
+  toast(error ? '✕ ' + error : '✓ 1099-K amount saved');
+}
+// Resolves to a message if it could not be saved, else null.
+async function store1099(rows, remove) {
+  const db = FLApp.db();
+  if(!db) return 'Not saved. ' + FLApp.whyNot();
+  try {
+    if(syncPending) { clearTimeout(syncTimer); await _doSync(false); }   // a brand-new account has to be saved first
+    const res = remove
+      ? await db.from('tax_1099k').delete().eq('account_id', remove.accountId).eq('tax_year', remove.year)
+      : await db.from('tax_1099k').upsert(rows.map(f=>({ account_id:f.accountId, tax_year:f.year, gross:f.gross })), { onConflict:'user_id,account_id,tax_year' });
+    if(res.error) throw res.error;
+    return null;
+  } catch(err) {
+    console.error('1099-K save error:', err);
+    return ['PGRST205','42P01'].includes(err.code) ? 'Not saved: this needs the database upgrade first.' : 'The 1099-K amount was not saved. Check your connection and try again.';
+  }
+}
+async function load1099() {
+  const db = FLApp.db();
+  if(!db) return;
+  try {
+    const res = await db.from('tax_1099k').select('account_id, tax_year, gross');
+    if(res.error) throw res.error;
+    forms1099 = res.data.map(r=>({ accountId:r.account_id, year:r.tax_year, gross:+r.gross }));
+  } catch(err) { return console.warn('1099-K amounts not loaded:', err.message); }
+  if(document.querySelector('.page.active')?.id==='page-taxes') renderTaxes();
+}
+function exportTaxSummary() {
+  const { summary, year } = taxSummaryLast, only = ge('tx_scope').value===FL.ALL ? null : ge('tx_scope').value;
+  const forms = Object.fromEntries(accounts.map(a=>[a.id, year==='all' ? null : form1099(a.id, year)]));
+  const name = only ? unescapeText(accountById(only).name) : 'all accounts';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([FLTax.csv({ summary, accounts, year, forms, only })], { type:'text/csv' }));
+  a.download = `flipledger_summary_${year==='all'?'all-years':year}_${name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'account'}.csv`;
+  a.click();
+  toast(`📊 Summary exported: ${name}`);
+}
+
 function renderTaxes(){
-  const {sales,expenses}=viewData();
+  const year=renderTaxSummary();
+  const shown=viewData();
+  const sales=FLTax.inYear(shown.sales,year), expenses=FLTax.inYear(shown.expenses,year);
   const rate=+ge('globalTaxRate').value/100;
   const ac=sales.map(s=>calcSale(s));
   const rev=ac.reduce((a,c)=>a+c.revenue,0);
@@ -2805,6 +3067,7 @@ function renderTaxes(){
     <div class="div"></div>
     ${tr2('Net Taxable Profit','$'+net.toFixed(2),net>=0?'g':'r')}${tr2('Tax Rate',(rate*100).toFixed(1)+'%')}
     <div class="tax-total r"><span class="lbl r">Est. Tax Owed</span><span class="val r">$${owed.toFixed(2)}</span></div>`;
+  ge('taxQuartersSection').style.display = year==='all' ? 'none' : '';
   // Quarterly: distribute expenses proportionally by profit share so Q totals reconcile with Tax Center
   const q={Q1:{p:0,salesCount:0},Q2:{p:0,salesCount:0},Q3:{p:0,salesCount:0},Q4:{p:0,salesCount:0}};
   sales.forEach(s=>{const mo=new Date(s.date+'T12:00:00').getMonth(),p=calcSale(s).profit;const qk=mo<=2?'Q1':mo<=5?'Q2':mo<=8?'Q3':'Q4';q[qk].p+=p;q[qk].salesCount++;});
@@ -2938,7 +3201,7 @@ function computeTaxForms(year, st){
   const ov=st.ov[year]||{}, auto={}, val={};
   const v=(k,computed)=>{ auto[k]=Math.round(computed*100)/100; val[k]=ov[k]!==undefined?+ov[k]:auto[k]; return val[k]; };
   const sum=(arr,f)=>arr.reduce((a,x)=>a+(+f(x)||0),0);
-  const yrSales=sales.filter(s=>salePayoutDate(s,lag).startsWith(year+'-'));
+  const yrSales=FL.countedSales(sales).filter(s=>salePayoutDate(s,lag).startsWith(year+'-'));
   const yrExp=expenses.filter(e=>(e.date||'').startsWith(year+'-'));
 
   // Part I
@@ -3181,7 +3444,7 @@ function renderTaxForms(){
   // ── Year-end boundary sales: sold within ~10 days of Jan 1 on either side
   // Late-December sales of this year and last year (their payout can land in
   // the next year), plus any sale whose payout date you set for this year.
-  const near=sales.filter(s=>{
+  const near=FL.countedSales(sales).filter(s=>{
     const sy=+(s.date||'').slice(0,4), md=(s.date||'').slice(5);
     return ((sy===year||sy===year-1)&&md>='12-20') || (s.payoutDate&&s.payoutDate.startsWith(year+'-'));
   }).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
@@ -3468,7 +3731,7 @@ function addDeposit(){
 function deleteDeposit(id){if(!confirm('Delete?'))return;deposits=deposits.filter(d=>d.id!==id);save();renderSavings();flashEl(ge('depWrap'),'flash-danger');toast('✕ Deposit deleted');}
 function renderSavings(){
   const rate=+ge('globalTaxRate').value/100;
-  const ac=sales.map(s=>calcSale(s));
+  const ac=FL.countedSales(sales).map(s=>calcSale(s));
   const profit=ac.reduce((a,c)=>a+c.profit,0);
   const expTotal=expenses.reduce((a,e)=>a+(+e.amount||0),0);
   const net=profit-expTotal;
@@ -3545,7 +3808,8 @@ function exportBackup(){
     version   : 4,
     exportedAt: new Date().toISOString(),
     taxRate   : ge('globalTaxRate').value,
-    ...ledgerState()
+    ...ledgerState(),
+    forms1099
   };
   const json = JSON.stringify(backup);
   const a = document.createElement('a');
@@ -3674,6 +3938,14 @@ function confirmImport(){
       toast('ℹ️ No new records — everything already exists');
       return;
     }
+  }
+
+  // 1099-K amounts from the backup; amounts already entered win when merging.
+  const newForms = incoming.forms1099.filter(f=>mode==='replace' || form1099(f.accountId, f.year)===null);
+  if(newForms.length) {
+    forms1099 = [...forms1099.filter(f=>!newForms.some(n=>n.accountId===f.accountId && n.year===f.year)), ...newForms];
+    save();   // so the accounts are there first
+    store1099(newForms).then(error=>{ if(error) toast('✕ '+error); });
   }
 
   save();
@@ -4129,6 +4401,7 @@ function mergeEbayOrders(orders, opts) {
         invQty: Math.max(1, parseInt(o.qty)||1),
         ebayOrderId: o.orderId, ebayAuto: true, ebayEarnings: hasEarnings ? o.earnings : null, ebaySyncedAt: nowIso
       };
+      if(f.salestax!==o.salestax) sale.ebayTax = o.salestax;   // full refund: the tax box is 0, but the 1099-K check needs it
       if(item && !keepsItem) {
         if((item.stock||0) < sale.invQty) res.noStock.push(o.orderId);
         sale.invItemId = item.id;
@@ -4142,6 +4415,7 @@ function mergeEbayOrders(orders, opts) {
       continue;
     }
 
+    if(f.salestax!==o.salestax && s.ebayTax!==o.salestax) { s.ebayTax = o.salestax; res.adopted++; }
     if(!hasEarnings) continue;   // eBay's earnings breakdown missing this time; try next sync
     const diff = ebayFigDiff(s, f);
     if(s.ebayAuto) {
@@ -4831,7 +5105,7 @@ async function doSignOut() {
 
 function clearDevice() {
   setLedger(FL.emptyState(), null);
-  deviceUid = null; cloudReady = false; testMode = false; savedTaxRate = null; ebayConns = {}; ebayReview = [];
+  deviceUid = null; cloudReady = false; testMode = false; savedTaxRate = null; ebayConns = {}; ebayReview = []; forms1099 = [];
   [DEVICE_KEY, ...Object.values(OLD_KEYS)].forEach(k=>localStorage.removeItem(k));
   ge('testBanner').style.display = 'none';
 }
@@ -4848,6 +5122,7 @@ function useAsGuest() {
   ge('syncBtn').style.display     = 'none';
   ge('signOutBtn').style.display  = 'none';
   initApp();
+  showExtensionFind();
 }
 
 function showAuthScreen() {
@@ -5063,6 +5338,7 @@ async function loadLedger(cloudWins) {
   writeDevice();
   if(FL.changesSince(ledgerBase, ledgerState()).count) syncToSupabase(false);
   accountsChanged();
+  load1099();
   warnAboutOldTab(res.data.old_copy_changed_at);
   return true;
 }
@@ -5123,6 +5399,7 @@ async function bootSignedInSession(session, source='unknown') {
       syncChip('ok','✓ Up to date', 2000);
     }
     refreshAll();
+    showExtensionFind();
     // Only sync eBay on top of fresh cloud data.
     if(loaded) afterCloudBoot().catch(err=>console.error('eBay boot error:', err));
   } finally {

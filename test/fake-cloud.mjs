@@ -12,6 +12,8 @@ export function makeCloud(userData = null, { upgraded = true } = {}) {
   const key = (part, r) => (part === 'invLog' ? `${r.id}:${r.n || 0}` : String(r.id));
   const cloud = {
     userData, upgraded, offline: false, calls: [], connections: [],
+    keep: [],   // accounts the database refuses to remove
+    rows: { tax_1099k: [] },   // plain tables the app reads and writes directly
     get tables() { return t; },
     open() {
       if (!t) {
@@ -72,9 +74,35 @@ export function makeSupabase(cloud, user) {
     rpc: (name, args) => net(() => {
       if (!cloud.upgraded) return { data: null, error: { code: 'PGRST202', message: `Could not find the function public.${name}` } };
       cloud.calls.push({ name, args: args && copy(args) });
+      if (name === 'account_removable') return { data: !cloud.keep.includes(args.p_account), error: null };
       if (name === 'ledger_open') return { data: cloud.open(), error: null };
       return { data: null, error: cloud.save(args) };
     }),
-    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: () => net(() => ({ data: cloud.userData && copy(cloud.userData), error: null })) }) }) }),
+    from: name => (name === 'user_data'
+      ? { select: () => ({ eq: () => ({ maybeSingle: () => net(() => ({ data: cloud.userData && copy(cloud.userData), error: null })) }) }) }
+      : table(name)),
   };
+
+  // The parts of the real client the pages use: filters, order, limit, and writing.
+  function table(name) {
+    const tests = [], sorts = [];
+    let max = Infinity, one = false;
+    const hits = r => tests.every(t => t(r));
+    const answer = rows => ({ data: one ? copy(rows[0] ?? null) : copy(rows), error: null });
+    let act = rows => answer([...rows].filter(hits).sort((a, b) => { for (const [c, up] of sorts) { if (a[c] !== b[c]) return ((a[c] ?? '') < (b[c] ?? '') ? -1 : 1) * up; } return 0; }).slice(0, max));
+    const put = (list, same) => { act = rows => { cloud.rows[name] = [...rows.filter(r => !list.some(n => same(n, r))), ...copy(list)]; return answer(list); }; return query; };
+    const filter = f => (...a) => { tests.push(r => f(r[a[0]], a[1])); return query; };
+    const query = {
+      select: () => query, order(c, o) { sorts.push([c, o?.ascending === false ? -1 : 1]); return query; }, limit(n) { max = n; return query; }, range(a, b) { max = b + 1; return query; },
+      single() { one = true; return query; }, maybeSingle() { one = true; return query; }, abortSignal: () => query, returns: () => query,
+      eq: filter((a, b) => a === b), neq: filter((a, b) => a !== b), in: filter((a, b) => b.includes(a)), is: filter((a, b) => (a ?? null) === b),
+      gt: filter((a, b) => a > b), gte: filter((a, b) => a >= b), lt: filter((a, b) => a < b), lte: filter((a, b) => a <= b), not: () => query, or: () => query,
+      delete() { act = rows => { cloud.rows[name] = rows.filter(r => !hits(r)); return answer([]); }; return query; },
+      update(patch) { act = rows => { cloud.rows[name] = rows.map(r => (hits(r) ? { ...r, ...copy(patch) } : r)); return answer(cloud.rows[name].filter(hits)); }; return query; },
+      insert: list => put([list].flat(), () => false),
+      upsert(list, o) { const cols = (o?.onConflict || 'id').split(',').filter(c => c !== 'user_id'); return put([list].flat(), (n, r) => cols.every(c => n[c] === r[c])); },
+      then: (ok, bad) => net(() => (cloud.rows[name] ? act(cloud.rows[name]) : { data: null, error: { code: 'PGRST205', message: `Could not find the table 'public.${name}'` } })).then(ok, bad),
+    };
+    return query;
+  }
 }

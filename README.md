@@ -45,6 +45,8 @@ Vercel → the flipledger project → **Settings → Environment Variables** (Pr
 | `EBAY_CLIENT_SECRET` | Cert ID (Client Secret) |
 | `EBAY_RUNAME` | RuName |
 | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → **Secret key**. Lets the server store each account's encrypted eBay token where no browser can read it. Never put this key in the code. |
+| `CRON_SECRET` | A long random text (16 characters or more). Only needed for the daily supplier check: Vercel sends it along so nobody else can start one. |
+| `ANTHROPIC_API_KEY` | Optional and **paid per use**. Lets the Lister write titles and descriptions with AI. Leave it out and the free builder does it from your facts. |
 
 ### 2c. Connect
 
@@ -66,14 +68,41 @@ the batch it came from.
 ## Step 3 — Database (Supabase)
 
 `supabase/migrations/` holds the tables, access rules and the two functions the app uses.
-Run a migration once in the Supabase SQL editor, between `begin;` and `commit;`.
-It only adds things: the old `user_data` table is copied from, never changed, and stays as a fallback.
+Run each one once in the Supabase SQL editor, between `begin;` and `commit;`, oldest first:
 
-`supabase/tests/` can be run the same way after the migration. Both files undo everything they do:
+1. `20261221000000_multiple_ebay_accounts.sql`
+2. `20261222000000_combined_taxes.sql`
+3. `20261222010000_research.sql`
+4. `20261222020000_lister.sql`
+5. `20261222030000_orders.sql`
+
+They only add things: the old `user_data` table is copied from, never changed, and stays as a fallback.
+
+`supabase/tests/` can be run the same way after the migrations. All three files undo everything they do:
 
 - `accounts_and_rls.sql`: one login can never see or change another's rows, tokens are server only,
   accounts stay separate, the same eBay order can't be saved twice.
 - `copy_check.sql`: compares every total before and after the copy.
+- `selling_and_taxes.sql`: the same privacy checks for the tax, research, lister and order tables, and the
+  publishing rules the database enforces itself (first listing, daily limit, agreements, duplicates).
+
+---
+
+## Step 4 — Selling pages
+
+- **Research**: search eBay or import a CSV, find a match, and save its cost and your confidence in it.
+- **Lister**: paste a batch, review it in a table, publish to the account you confirm by name. The first listing goes out
+  alone; more than one is only possible after you have looked at it on eBay and unlocked the rest.
+- **Orders**: orders to ship, tracking, supplier orders as CSV, and price and stock checks of wholesale suppliers.
+- **Chrome extension**: `extension/README.md` explains how to add it to Chrome.
+
+What the app will not do, because eBay does not allow it:
+
+- Publish an Amazon item that is not in hand, or a wholesale item without a supplier agreement on file.
+- Publish the same product on two accounts.
+- Use live eBay results to suggest prices or score sellers, or change prices by itself. eBay's API license needs its
+  written consent for that. The switches are `EBAY_ALLOWS` in `public/research-core.js` and `AUTO_PRICE_CHANGES` in
+  `public/orders-core.js`. Leave them off until eBay has agreed in writing.
 
 ## Tests
 

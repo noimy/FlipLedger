@@ -1,10 +1,10 @@
 /**
  * GET /api/ebay-connect?account=<FlipLedger account id>  (Authorization: Bearer <FlipLedger session token>)
- * Returns { url }: the eBay sign-in page that lets FlipLedger read that account's orders and earnings.
+ * Returns { url }: the eBay sign-in page that lets FlipLedger read that account's orders and earnings, list items and add tracking.
  * eBay sends the seller back to /api/ebay-callback afterwards.
  */
 import crypto from 'node:crypto';
-import { EBAY_SCOPES, STATE_COOKIE, ebayConfig, requireUser, sign, sendError } from './_lib/ebay.js';
+import { EBAY_SELL_SCOPES, STATE_COOKIE, ebayConfig, requireUser, sign, sendError } from './_lib/ebay.js';
 import { requireAccount } from './_lib/connections.js';
 
 export default async function handler(req, res) {
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
       client_id: clientId,
       redirect_uri: ruName,
       response_type: 'code',
-      scope: EBAY_SCOPES.join(' '),
+      scope: EBAY_SELL_SCOPES.join(' '),
       state,
       prompt: 'login',   // always ask which eBay login, even if one is already signed in
     }).toString();
