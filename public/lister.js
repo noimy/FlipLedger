@@ -57,6 +57,7 @@
   .ls-ph{width:76px;font-size:12px;color:var(--text2);text-align:center;}
   .ls-ph img{width:76px;height:76px;object-fit:cover;border-radius:5px;border:1px solid var(--border2);display:block;margin-bottom:3px;}
   .ls-ph.first img{border-color:var(--accent);}
+  .ls-ph.ls-two-ways{width:150px;} .ls-two-ways img{width:150px;height:150px;object-fit:contain;} .ls-two-ways .btn{width:100%;margin-top:4px;min-height:32px;}
   .ls-ph .btn{padding:3px 6px;font-size:12px;}
   .ls-det{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;}
   .ls-det > summary{cursor:pointer;padding:11px 12px;font-size:13.5px;font-weight:700;color:var(--text);}
@@ -346,7 +347,8 @@
     return `<div class="ls-h">Photos</div>
       <label class="ls-check"><input type="checkbox" data-id="${esc(i.id)}" data-photosok${d.photos_ok ? ' checked' : ''}><span>I took these photos or have permission to use them. Photos from Amazon or from other people's listings are not allowed.</span></label>
       <div class="ls-photos">${d.photos.map((p, n) => `<div class="ls-ph${n ? '' : ' first'}"><img src="${esc(S.thumbs[p.url] || L.safeUrl(p.url))}" alt="Photo ${n + 1}">${n ? `<button type="button" class="btn btn-ghost" data-do="firstphoto" data-id="${esc(i.id)}" data-n="${n}">Main</button>` : 'Main photo'} <button type="button" class="btn btn-ghost" data-do="dropphoto" data-id="${esc(i.id)}" data-n="${n}" aria-label="Remove photo ${n + 1}">×</button></div>`).join('')}
-        ${pending.map((p, n) => `<div class="ls-ph">${p.image ? `<img src="${p.image}" alt="" style="opacity:.5">` : ''}${p.error ? `<span class="ls-neg">${esc(p.error)}</span> ${p.image ? `<button type="button" class="btn btn-ghost" data-do="retryphoto" data-id="${esc(i.id)}" data-n="${n}">Try again</button>` : ''} <button type="button" class="btn btn-ghost" data-do="droppending" data-id="${esc(i.id)}" data-n="${n}" aria-label="Remove">×</button>` : 'Sending…'}</div>`).join('')}</div>
+        ${pending.map((p, n) => p.white ? `<div class="ls-ph ls-two-ways"><img src="${p.white}" alt="On white"><button type="button" class="btn btn-primary" data-do="usewhite" data-id="${esc(i.id)}" data-n="${n}">Use this</button> <button type="button" class="btn btn-ghost" data-do="useoriginal" data-id="${esc(i.id)}" data-n="${n}">Keep original</button></div>` : `<div class="ls-ph">${p.image ? `<img src="${p.image}" alt="" style="opacity:.5">` : ''}${p.error ? `<span class="ls-neg">${esc(p.error)}</span> ${p.image ? `<button type="button" class="btn btn-ghost" data-do="retryphoto" data-id="${esc(i.id)}" data-n="${n}">Try again</button>` : ''} <button type="button" class="btn btn-ghost" data-do="droppending" data-id="${esc(i.id)}" data-n="${n}" aria-label="Remove">×</button>` : p.cleaning ? 'Clearing the background…' : 'Sending…'}</div>`).join('')}</div>
+      <label class="ls-check"><input type="checkbox" data-white${S.white ? ' checked' : ''}><span>Put new photos on a white background, squared and centered. Free, on this device. You see each one before it is used.</span></label>
       <span class="btn btn-ghost ls-file${off ? ' off' : ''}">Add photos<input type="file" accept="image/*" multiple data-id="${esc(i.id)}" data-photos aria-label="Add photos"${off ? ' disabled' : ''}></span>
       <div class="ls-note" style="margin-top:6px;">${connected ? `They are made smaller here and sent to eBay's picture storage for ${tag(A.account(i.account_id))}. Buyers see them once you publish.` : `Connect ${tag(A.account(i.account_id))} to eBay to add photos.`}</div>`;
   }
@@ -458,7 +460,9 @@
           ${none ? bar('warn', `${esc(a.name)} is missing ${esc([!st.payment.length && 'a payment', !st.returns.length && 'a return', !st.shipping.length && 'a shipping'].filter(Boolean).join(', '))} policy on eBay. ${st.optIn ? '<a href="https://www.ebay.com/bp/policyoptin" target="_blank" rel="noopener">Turn on business policies</a>, then ' : ''}<a href="https://www.ebay.com/bp/manage" target="_blank" rel="noopener">create ${st.optIn ? 'them' : 'it'} on eBay</a> while signed in as ${esc(A.ebay(a.id)?.username || a.name)}, and come back here.`, '<button type="button" class="btn btn-ghost" data-do="setup">Check again</button>') : ''}
           <div class="form-grid fg4">${pick('Payment policy', 'payment_policy_id', st.payment, 'None on eBay yet')}${pick('Return policy', 'return_policy_id', st.returns, 'None on eBay yet')}${pick('Shipping policy', 'fulfillment_policy_id', st.shipping, 'None on eBay yet')}${pick('Ships from', 'location_key', st.locations, 'Add a ZIP code below')}</div>
           <div class="ls-acts" style="margin-bottom:10px;"><input id="ls-zip" data-k="set:zip" inputmode="numeric" maxlength="10" placeholder="ZIP code" aria-label="Ship-from ZIP code" style="width:110px;" value="${esc(st.zip || '')}"><button type="button" class="btn btn-ghost" data-do="addzip">Add ship-from place on eBay</button></div>`}
-        <div class="fgrp" style="max-width:230px;margin-top:10px;"><label for="ls-limit">New listings in 24 hours, at most</label><input id="ls-limit" data-set="daily_limit" data-k="set:daily_limit" inputmode="numeric" value="${esc(s.daily_limit ?? L.DEFAULT_DAILY)}"${canSave() ? '' : ' disabled'}></div>`;
+        <div class="fgrp" style="max-width:230px;margin-top:10px;"><label for="ls-limit">New listings in 24 hours, at most</label><input id="ls-limit" data-set="daily_limit" data-k="set:daily_limit" inputmode="numeric" value="${esc(s.daily_limit ?? L.DEFAULT_DAILY)}"${canSave() ? '' : ' disabled'}></div>
+        <label class="ls-check"><input type="checkbox" data-warmup${S.warmup?.[a.id] ? ' checked' : ''}${canSave() ? '' : ' disabled'}><span>Warm up this account: 1 new listing on the first day, then 2, 4, 8 and so on, up to the number above. For new eBay accounts.</span></label>`;
+      if (S.warmup === undefined && canSave()) { S.warmup = null; A.db().auth.getUser().then(({ data }) => { S.warmup = data?.user?.user_metadata?.fl_warmup || {}; paintPanels(); }).catch(() => { S.warmup = undefined; }); }
     }
     if (sup.open) {
       const e = S.editSupplier, v = e || {};
@@ -556,10 +560,16 @@
     if (waiting.sending) return;
     waiting.sending = true;
     let p;
-    while ((p = waiting.find(x => !x.error))) {
+    while ((p = waiting.find(x => !x.error && !x.white))) {
       try {
         if (i.data.photos.length >= L.MAX_PHOTOS) throw new Error(`eBay allows ${L.MAX_PHOTOS} photos.`);
         if (!p.image) { p.image = await shrink(p.file); paint(); }
+        if (p.clean) {   // then it waits for a look, and the next photo goes on
+          p.clean = false; p.cleaning = true; paint();
+          p.white = await FLPhotoClean.white(p.image).catch(() => null); p.cleaning = false;
+          if (!p.white) p.error = 'The product could not be told from its background. Try again sends the photo as it is.';
+          paint(); continue;
+        }
         const r = await call(account, 'photo', { image: p.image, mine: i.data.photos_ok === true });
         S.thumbs[r.url] = p.image;
         i.data.photos.push({ url: r.url, proof: r.proof });
@@ -791,6 +801,13 @@
     if (error) { S.message = 'That setting was not saved. Try again.'; paintTop(); } else { S.settings[a.id] = next; A.toast(`Saved for ${a.name}`); }
     paintPanels();
   }
+  async function setWarmup(a, on) {
+    const next = { ...S.warmup, [a.id]: on };
+    let error;
+    try { ({ error } = await A.db().auth.updateUser({ data: { fl_warmup: next } })); } catch (err) { error = err; }
+    if (error) { S.message = 'That setting was not saved. Try again.'; paintTop(); } else { S.warmup = next; A.toast(on ? `${a.name} warms up` : `No warm-up for ${a.name}`); }
+    paintPanels();
+  }
   function askZip() {
     const a = current(), zip = $('#ls-zip').value.trim();
     if (!/^\d{5}(-\d{4})?$/.test(zip)) return openModal({ title: 'ZIP code', body: '<p>Type a US ZIP code, for example 10001.</p>' });
@@ -878,6 +895,8 @@
     firstphoto(b) { const i = item(b.dataset.id); i.data.photos.unshift(...i.data.photos.splice(+b.dataset.n, 1)); touch(i); paint(); },
     droppending(b) { S.pending[b.dataset.id].splice(+b.dataset.n, 1); paint(); },
     retryphoto(b) { S.pending[b.dataset.id][+b.dataset.n].error = ''; paint(); sendPhotos(item(b.dataset.id)); },
+    usewhite(b) { const p = S.pending[b.dataset.id][+b.dataset.n]; p.image = p.white; p.white = ''; paint(); sendPhotos(item(b.dataset.id)); },
+    useoriginal(b) { S.pending[b.dataset.id][+b.dataset.n].white = ''; paint(); sendPhotos(item(b.dataset.id)); },
     copy(b) {
       const { title, price, quantity, cost, source, source_url, fulfillment, supplier_id, supplier_sku, data } = item(b.dataset.id);
       addListings([{ title, price, quantity, cost, source, source_url, fulfillment, supplier_id, supplier_sku, data: JSON.parse(JSON.stringify(data)) }]); paint();
@@ -921,6 +940,8 @@
       if (file.size > 2e6) return addNote(['That file is too large. Use one under 2 MB.']);
       return void addText(await file.text(), true);
     }
+    if ('white' in t.dataset) { S.white = t.checked; return; }
+    if ('warmup' in t.dataset) return setWarmup(current(), t.checked);
     if (t.dataset.set) return setSetting(current(), t.dataset.set, t.value);
     if ('selall' in t.dataset) { inView().filter(editable).forEach(x => (t.checked ? S.sel.add(x.id) : S.sel.delete(x.id))); return paint(); }
     if (t.dataset.sel) { if (t.checked) S.sel.add(t.dataset.sel); else S.sel.delete(t.dataset.sel); return paint(); }
@@ -938,7 +959,7 @@
     if ('photosok' in t.dataset) { i.data.photos_ok = t.checked; touch(i); return paint(); }
     if ('photos' in t.dataset) {
       const list = S.pending[i.id] = S.pending[i.id] || [];
-      list.push(...[...t.files].slice(0, L.MAX_PHOTOS).map(file => ({ file })));
+      list.push(...[...t.files].slice(0, L.MAX_PHOTOS).map(file => ({ file, clean: !!S.white })));
       paint();
       return sendPhotos(i);
     }

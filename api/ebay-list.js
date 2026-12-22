@@ -19,6 +19,8 @@
 import { ebayAppToken, requireUser, sendError, sign, verifySigned } from './_lib/ebay.js';
 import { db, eq, fail, openConnection, requireAccount } from './_lib/connections.js';
 import '../public/lister-core.js';   // the same rules the page uses
+import '../public/profit-core.js';
+import '../public/store-core.js';
 
 export const config = { maxDuration: 60 };
 
@@ -354,7 +356,11 @@ async function publish({ user, account, body }) {
     throw fail(422, why.join(' '), 'not_ready');
   }
   if (!unlocked && others.some(o => o.status !== 'queued')) throw firstListing();
-  const limit = settings.daily_limit || L.DEFAULT_DAILY;
+  let limit = settings.daily_limit || L.DEFAULT_DAILY;
+  if (user.user_metadata?.fl_warmup?.[account.id] === true) {   // the owner's switch under Publishing settings
+    const before = await allRows(`listings?${mine(user, account)}&published_at=not.is.null&select=id,published_at`);
+    limit = globalThis.FLStore.warmLimit(before.map(r => r.published_at), limit);
+  }
   const used = new Set([...recent.map(r => r.id), ...others.filter(o => o.account_id === account.id && o.status === 'publishing').map(o => o.id)]);
   used.delete(row.id);
   if (used.size >= limit) throw dailyLimit(account.name, limit);
