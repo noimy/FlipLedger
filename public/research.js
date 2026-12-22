@@ -173,7 +173,7 @@
     app = a;
     if (!$('rs-root')) build(el);
     paint();
-    load();
+    S.loading = load();
   }
 
   const say = (id, html, bad) => { const el = $(id); el.innerHTML = html; el.classList.toggle('rs-bad', !!bad); };
@@ -689,11 +689,18 @@
     if (!p) { app.toast('The extension sent something this page can\'t read'); return false; }
     app.goTo(PAGE);
     const id = R.ebayItemId(p.url);   // an eBay page is somebody's listing, not a place to buy stock
-    return openEdit({
+    const opened = openEdit({
       heading: 'Add from the extension',
       // The amounts are the ones in the extension's boxes. They start from the pages the owner compared, and can be changed here.
       v: { title: p.title, phrase: R.cleanPhrase(p.title), account_id: accountNow(), source: id ? 'other' : p.source, source_url: id ? '' : p.url, ebay: id ? 'https://www.ebay.com/itm/' + id : p.ebay, confidence: p.confidence, cost: p.cost, shipping_cost: p.shipping, target_price: p.price },
     });
+    // Already saved without a cost? Then this is its match, and not a second product. Your price, note and account stay.
+    const e = S.edit, on = id || R.ebayItemId(p.ebay);
+    if (opened && on) Promise.resolve(S.loading).then(() => {
+      const was = S.edit === e && !e.dirty && inView(S.items).find(i => i.ebay_item_id === on && (i.cost === null || i.cost === undefined));
+      if (was) openEdit({ heading: 'Add the match to your saved product', saved: was, v: { ...was, phrase: was.phrase || R.cleanPhrase(was.title), ebay: was.data?.ebay_url || on, target_price: was.target_price ?? p.price, cost: p.cost, shipping_cost: p.shipping, ...(id ? {} : { source: p.source, source_url: p.url, confidence: p.confidence }) } });
+    });
+    return opened;
   }
 
   FLPages.register({ id: PAGE, title: 'Research', icon: '🔎', render });
