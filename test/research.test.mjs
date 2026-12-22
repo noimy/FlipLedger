@@ -330,36 +330,71 @@ test('a match for a product that was saved without a cost goes into that product
   assert.equal(db.research_items.length, 2, 'one that has a cost already is never written over');
 });
 
-test('finding on Amazon from the app: one at a time, nothing saved until it is used, and a robot check stops the rest', async () => {
+test('the photo check: a clear no, a yes that takes more than a photo, and a question for the rest', () => {
+  const box = vm.createContext({}); vm.runInContext(fs.readFileSync(new URL('../public/photo-check.js', import.meta.url), 'utf8'), box);
+  const say = (level, score, against, scores) => box.FLPhotoCheck.decide({ level, score, against }, scores);
+  assert.equal(say('exact', 95, 0, []), 'yes', 'a barcode is enough');
+  assert.equal(say('likely', 70, 0, [0.3, 0.95]), 'yes'); assert.equal(say('unsure', 50, 0, [0.95, 0.96]), 'yes', 'two of the same photos');
+  assert.equal(say('unsure', 50, 0, [0.95]), 'ask'); assert.equal(say('likely', 70, 0, [0.91]), 'ask', 'a lookalike');
+  assert.equal(say('likely', 90, 0.5, [0.99, 0.99]), 'ask', 'the same photos in another color or pack'); assert.equal(say('unsure', 60, 1, [1, 1, 1]), 'ask', 'or in another size');
+  assert.equal(say('unsure', 50, 0, [0.3]), 'no'); assert.equal(say('likely', 80, 0, [0.3]), 'ask', 'nearly the same title: a person looks');
+  assert.equal(say('different', 20, 0, [0.55]), 'no'); assert.equal(say('different', 20, 0, [0.7]), 'ask');
+  assert.equal(say('likely', 80, 0, []), 'ask', 'never a yes without the photos'); assert.equal(say('different', 20, 0, []), 'no');
+});
+
+test('finding on Amazon from the app: result by result, a question where it is unsure, and nothing saved without an answer', async () => {
   const row = (n, more) => ({ id: 'r' + n, title: 'Desk lamp ' + n, phrase: 'desk lamp', account_id: null, source: 'other', source_url: null, cost: null, shipping_cost: null, target_price: 40, note: 'n' + n, confidence: 'unsure', ebay_item_id: '11000000000' + n, last_price: 41, data: {}, created_at: '2026-12-0' + n, updated_at: '2026-12-01', ...more });
   const { app, db, saves, press } = await openResearch({ rows: { research_items: [row(1), row(2), row(3, { cost: 5 }), row(4, { target_price: null })] } });
-  const hit = (level, price, shipping = 0) => ({ state: 'found', level, score: 90, reasons: [{ good: true, text: 'Same <b>barcode</b>' }], ebay: { read: true, price: 50, shipping: 0 }, item: { id: 'B0', url: 'https://www.amazon.com/dp/B0TESTTEST', title: 'Lamp <img src=x onerror=alert(1)>', image: 'https://m.media-amazon.com/images/I/x.jpg', price, shipping } });
-  const page = app.run('globalThis'), html = () => app.el('rs-saved').innerHTML, asked = [];
+  const page = app.run('globalThis'), html = () => app.el('rs-saved').innerHTML, question = () => app.el('rs-ask').innerHTML, listed = [], opened = [];
+  const saved = id => db.research_items.find(r => r.id === id);
+  const result = (id, level, score, price, more) => ({ item: { id, url: 'https://www.amazon.com/dp/' + id, title: 'Lamp ' + id + ' <img src=x onerror=alert(1)>', image: 'https://m.media-amazon.com/images/I/x.jpg', photos: ['https://m.media-amazon.com/images/I/x.jpg', 'https://m.media-amazon.com/images/I/y.jpg'], price, shipping: 3 }, match: { level, score, against: 0, reasons: [{ good: true, text: 'Same <b>barcode</b>' }], ...more } });
+  const ebay = { title: 'The listing', photos: ['https://i.ebayimg.com/images/g/a/s-l500.jpg'], price: 50, shipping: 0, read: true };
+  const shelf = {
+    110000000001: [result('B0OTHER000', 'different', 10, 5), result('B0EXACT000', 'exact', 95, 12)],
+    110000000002: [result('B0SECOND00', 'unsure', 50, 9), result('B0FIRST000', 'unsure', 60, null), result('B0THIRD000', 'unsure', 40, 8)],
+    110000000004: [result('B0LAST0000', 'unsure', 50, 20)],
+  };
+  const all = Object.values(shelf).flat();
 
-  page.FLExtension = { DOWNLOAD: 'https://github.com/x', hello: async () => null, find: async () => assert.fail('not without the extension') };
+  page.FLExtension = { DOWNLOAD: 'https://github.com/x', hello: async () => null, list: async () => assert.fail('not without the extension') };
   await press('find-all'); assert.match(app.el('rs-savedmsg').innerHTML, /needs the FlipLedger Chrome extension/);
+  page.FLExtension.hello = async () => ({ version: '2.3.0' });
+  await press('find-all'); assert.match(app.el('rs-savedmsg').innerHTML, /You have 2\.3\.0/);
 
-  const answers = { 110000000001: hit('exact', 12, 3), 110000000002: hit('unsure', 9), 110000000004: hit('likely', 48) };
-  page.FLExtension = { hello: async () => ({ version: '2.3.0' }), find: async q => { asked.push(q.id); return answers[q.id]; } };
+  page.FLExtension = { hello: async () => ({ version: '2.10.0' }), photo: async () => null, list: async q => { listed.push(q.id); return { state: 'found', ebay, ranked: shelf[q.id] }; }, open: async (from, item) => { assert.equal(from.title, ebay.title); opened.push(item.id); return { state: 'found', ...all.find(x => x.item.id === item.id) }; } };
   assert.match(app.el('rs-finder').innerHTML, /Find 3 without a cost/);
   await press('find-all'); await app.settle();
-  assert.deepEqual([...asked].sort(), ['110000000001', '110000000002', '110000000004'], 'the one with a cost is left alone');
-  assert.match(html(), /Same &lt;b&gt;barcode/); assert.doesNotMatch(html(), /<img src=x/); assert.match(html(), /\$15\.00<\/b> with shipping/);
-  assert.equal(saves.length, 0); assert.equal(db.research_items[0].cost, null, 'only shown so far');
-  assert.match(app.el('rs-finder').innerHTML, /Use the 1 good match</, 'not the unsure one, and not the one with too little profit');
+  assert.deepEqual([...listed].sort(), ['110000000001', '110000000002', '110000000004'], 'the one with a cost is left alone');
+  assert.deepEqual([...opened].sort(), ['B0EXACT000', 'B0FIRST000', 'B0LAST0000', 'B0SECOND00'], 'a clear no is not opened; one that is out of stock is passed over; a question stops there');
+  assert.match(html(), /Same &lt;b&gt;barcode/); assert.doesNotMatch(html() + question(), /<img src=x/); assert.match(html(), /\$15\.00<\/b> with shipping/);
+  assert.equal(saves.length, 0); assert.equal(saved('r1').cost, null, 'only shown so far');
+  assert.match(app.el('rs-finder').innerHTML, /Use the 1 good match</, 'questions are not among the good ones');
+
+  assert.match(question(), /Is this the same product/); assert.match(question(), /1 more product waiting/);
+  assert.match(question(), /B0SECOND00/); assert.match(question(), /1 more result after/);
+  await press('ask-no', { id: 'r2' }); await app.settle();
+  assert.equal(opened.at(-1), 'B0THIRD000', 'on to the next one'); assert.equal(listed.length, 3, 'without searching again');
+  assert.match(question(), /B0LAST0000/, 'the one that waited longest comes first'); assert.match(question(), /This is the last result/);
+  await press('ask-more', { id: 'r4' }); assert.match(question(), /rs-more/);
+  await press('ask-yes', { id: 'r4' }); await app.settle();
+  assert.deepEqual([saved('r4').cost, saved('r4').target_price, saved('r4').confidence], [23, 50, 'likely'], 'no price of your own: the one of the listing');
+  assert.match(question(), /B0THIRD000/);
+  await press('ask-no', { id: 'r2' }); await app.settle();
+  assert.match(html(), /No match on the first page of Amazon\. 3 results checked/); assert.equal(question(), ''); assert.equal(saved('r2').cost, null);
 
   await press('use-good');
-  const one = db.research_items.find(r => r.id === 'r1');
-  assert.deepEqual([one.cost, one.source, one.source_url, one.confidence, one.target_price, one.note], [15, 'amazon', 'https://www.amazon.com/dp/B0TESTTEST', 'exact', 40, 'n1']);
-  assert.equal(db.research_items.find(r => r.id === 'r2').cost, null);
-  await press('use-hit', { id: 'r4' }); assert.deepEqual([db.research_items.find(r => r.id === 'r4').cost, db.research_items.find(r => r.id === 'r4').target_price], [48, 50], 'no price of your own: the one of the listing');
-  await press('drop-hit', { id: 'r2' }); assert.doesNotMatch(html(), /rs-hit/);
+  assert.deepEqual([saved('r1').cost, saved('r1').source, saved('r1').source_url, saved('r1').confidence, saved('r1').target_price, saved('r1').note], [15, 'amazon', 'https://www.amazon.com/dp/B0EXACT000', 'exact', 40, 'n1']);
 
   db.research_items.filter(r => r.id !== 'r3').forEach(r => { r.cost = null; });
-  const again = await openResearch({ rows: { research_items: db.research_items } }); let calls = 0;
-  again.app.run('globalThis').FLExtension = { hello: async () => ({}), find: async () => { calls++; return { state: 'check', site: 'amazon' }; } };
+  const again = await openResearch({ rows: { research_items: db.research_items } }), there = again.app.run('globalThis'); let calls = 0;
+  there.FLExtension = { hello: async () => ({ version: '2.4.0' }), photo: async () => null, list: async () => { calls++; return { state: 'check', site: 'amazon' }; } };
   await again.press('find-all'); await again.app.settle();
   assert.equal(calls, 1, 'the rest is not tried'); assert.match(again.app.el('rs-saved').innerHTML, /Amazon wants to check that a person is there/); assert.match(again.app.el('rs-finder').innerHTML, /Find 2 without/);
+  // Stop while it is searching: nothing more is opened
+  let answer; calls = 0;
+  there.FLExtension.list = () => { calls++; return new Promise(ok => { answer = ok; }); }; there.FLExtension.open = async () => assert.fail('stopped');
+  const run = again.press('find-all'); await again.app.settle(); await again.press('stop-finding'); answer({ state: 'found', ebay, ranked: shelf[110000000001] }); await run; await again.app.settle();
+  assert.equal(calls, 1); assert.match(again.app.el('rs-finder').innerHTML, /Find \d without/);
 });
 
 test('saving twice keeps one copy', async () => {
