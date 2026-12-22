@@ -37,7 +37,7 @@
   /**
    * a and b: { title, brand, mpn, model, codes }. alike: how far apart the two pictures are (0 to 64), if that is known.
    * photos: how many of a's photos b has too.
-   * { level: 'exact' | 'likely' | 'unsure' | 'different', score: 0-100, reasons: [{ good, text }] }
+   * { level: 'exact' | 'likely' | 'unsure' | 'different', score: 0-100, reasons: [{ good, text }], against: how much says it is another product }
    */
   function compare(a, b, alike = null, photos = 0) {
     const reasons = [], say = (good, text) => reasons.push({ good, text });
@@ -78,7 +78,7 @@
     }
     score = Math.max(0, Math.min(100, Math.round(score - against * 25)));
     const level = sameCode && against < 1 ? 'exact' : samePart && sameBrand && !against ? 'exact' : against < 1 && score >= 65 ? 'likely' : score >= 35 ? 'unsure' : 'different';
-    return { level, score: level === 'exact' ? Math.max(score, 95) : score, reasons };
+    return { level, score: level === 'exact' ? Math.max(score, 95) : score, reasons, against };
   }
 
   /** Best match first. pictures: item id → distance to the target's picture. */
