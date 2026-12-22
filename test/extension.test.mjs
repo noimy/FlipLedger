@@ -8,32 +8,33 @@ import { createHash } from 'node:crypto';
 const file = f => new URL('../extension/' + f, import.meta.url);
 const text = f => fs.readFileSync(file(f), 'utf8');
 const box = {}, ctx = vm.createContext({ URL, URLSearchParams, TextEncoder, btoa, crypto: globalThis.crypto, chrome: { storage: { local: { get: async k => (k === null ? { ...box } : { [k]: box[k] }), set: async o => void Object.assign(box, structuredClone(o)), remove: async list => list.forEach(k => delete box[k]) } } } });
-for (const f of ['profit-core.js', 'research-core.js', 'clean.js', 'match.js', 'finds.js', 'runner.js']) vm.runInContext(text(f), ctx);
-const M = ctx.FLMatch, F = ctx.FLFinds, RUN = ctx.FLRunner, plain = v => JSON.parse(JSON.stringify(v));
+for (const f of ['profit-core.js', 'research-core.js', 'clean.js', 'match.js', 'finds.js', 'scan.js', 'runner.js']) vm.runInContext(text(f), ctx);
+const M = ctx.FLMatch, F = ctx.FLFinds, RUN = ctx.FLRunner, SC = ctx.FLScan, plain = v => JSON.parse(JSON.stringify(v));
 const { sourceOf, cleanUrl, cleanTitle, saveLink } = ctx.FLClean;
 const unpack = link => JSON.parse(Buffer.from(link.split('#save=')[1], 'base64url').toString('utf8'));
 
 test('it may only see eBay and Amazon pages, and the tab it is clicked on', () => {
   const m = JSON.parse(text('manifest.json'));
   assert.equal(m.manifest_version, 3);
-  assert.deepEqual([...m.permissions].sort(), ['activeTab', 'scripting', 'sidePanel', 'storage']);
+  assert.deepEqual([...m.permissions].sort(), ['activeTab', 'scripting', 'sidePanel', 'storage', 'unlimitedStorage']);
   assert.deepEqual([...m.host_permissions].sort(), ['https://*.amazon.com/*', 'https://*.ebay.com/*', 'https://i.ebayimg.com/*', 'https://m.media-amazon.com/*']);
-  for (const k of ['optional_permissions', 'optional_host_permissions', 'content_scripts']) assert.equal(m[k], undefined, k);
+  for (const k of ['optional_permissions', 'optional_host_permissions']) assert.equal(m[k], undefined, k);
+  assert.deepEqual(m.content_scripts, [{ matches: ['https://www.ebay.com/*', 'https://www.amazon.com/*'], js: ['buttons.js'], run_at: 'document_idle' }], 'on the pages themselves only the buttons');
   assert.deepEqual(m.externally_connectable, { matches: ['https://flipledger-seven.vercel.app/*'] }, 'only FlipLedger may ask it something');
   const id = [...createHash('sha256').update(Buffer.from(m.key, 'base64')).digest('hex').slice(0, 32)].map(c => String.fromCharCode(97 + parseInt(c, 16))).join('');
   assert.ok(fs.readFileSync(new URL('../public/extension-link.js', import.meta.url), 'utf8').includes(`'${id}'`), 'the app asks for the id that follows from the key');
-  for (const f of ['page.js', 'match.js', 'clean.js', 'background.js', 'finds.js', 'runner.js', 'photos.js', 'products.js', 'ui.js'].filter(f => f !== 'products.js')) assert.doesNotMatch(text(f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|\.click\(|eval\(/, f + ' loads nothing and clicks nothing');
+  for (const f of ['page.js', 'match.js', 'clean.js', 'background.js', 'finds.js', 'runner.js', 'photos.js', 'scan.js', 'competitors.js', 'buttons.js', 'ui.js']) assert.doesNotMatch(text(f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|\.click\(|eval\(/, f + ' loads nothing and clicks nothing');
   assert.doesNotMatch(text('panel.js') + text('products.js'), /fetch\(/); assert.equal(text('finder.js').match(/fetch\(/g).length, 1, 'only the pictures that are compared');
-  for (const f of ['page.js', 'panel.js', 'products.js', 'ui.js', 'photos.js']) assert.doesNotMatch(text(f), /(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write|eval\(/, f + ' never turns text from a page into HTML');
-  assert.doesNotMatch(text('panel.js') + text('background.js') + text('finder.js') + text('products.js') + text('runner.js'), /setInterval|chrome\.alarms/, 'no timers: a search starts from a click or from a product you open');
-  for (const f of ['panel.html', 'products.html']) assert.doesNotMatch(text(f), /https?:\/\/|<script>|\son\w+=/, 'nothing loaded from elsewhere, no inline scripts (Chrome blocks them)');
+  for (const f of ['page.js', 'panel.js', 'products.js', 'competitors.js', 'buttons.js', 'ui.js', 'photos.js']) assert.doesNotMatch(text(f), /(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write|eval\(/, f + ' never turns text from a page into HTML');
+  assert.doesNotMatch(text('panel.js') + text('background.js') + text('finder.js') + text('products.js') + text('runner.js') + text('competitors.js') + text('buttons.js'), /setInterval|chrome\.alarms/, 'no timers: a search starts from a click or from a product you open');
+  for (const f of ['panel.html', 'products.html', 'competitors.html']) assert.doesNotMatch(text(f).replace('href="https://flipledger-seven.vercel.app/#finds"', ''), /https?:\/\/|<script>|\son\w+=/, 'nothing loaded from elsewhere, no inline scripts (Chrome blocks them)');
   assert.doesNotMatch(text('background.js'), /FLFinder|FLRunner|runner\.js|finder\.js/, 'FlipLedger can fill the list and read it, but never start a search');
   assert.ok(fs.readFileSync(new URL('../public/photos.html', import.meta.url), 'utf8').includes(`chrome-extension://${id}'`), 'the photo page listens to this extension only');
   for (const [size, icon] of Object.entries(m.icons)) {
     const png = fs.readFileSync(file(icon));
     assert.equal(png.toString('latin1', 1, 4), 'PNG'); assert.equal(png.readUInt32BE(16), +size); assert.equal(png.readUInt32BE(20), +size);
   }
-  for (const f of [m.side_panel.default_path, m.background.service_worker, 'page.js', ...[...(text('panel.html') + text('products.html')).matchAll(/src="([^"]+)"/g)].map(x => x[1])]) assert.ok(fs.existsSync(file(f)), f);
+  for (const f of [m.side_panel.default_path, m.background.service_worker, 'page.js', 'buttons.js', ...[...(text('panel.html') + text('products.html') + text('competitors.html')).matchAll(/src="([^"]+)"/g)].map(x => x[1])]) assert.ok(fs.existsSync(file(f)), f);
 });
 
 test('the profit math and the title cleaning are the same files as in the app', () => {
@@ -113,8 +114,41 @@ test('the list: only eBay products get in, once, and dropped ones stay out', asy
   assert.deepEqual(plain(await F.add([{ id: '110000000001', title: ' A  lamp ', price: 20, image: 'javascript:x', own: 'x', extra: 1 }, { id: '110000000001', title: 'again' }, { id: '../x', title: 'x' }, { id: '110000000002', title: '' }, null])), { added: 1, known: 1, full: false });
   const [f] = await F.all(); assert.deepEqual([f.ebay.title, f.ebay.image, f.own, f.state, f.ebay.url], ['A lamp', '', null, 'new', 'https://www.ebay.com/itm/110000000001']);
   await F.put({ ...f, state: 'dropped' }); assert.equal((await F.add([{ id: '110000000001', title: 'A lamp' }])).added, 0);
-  await F.add(Array.from({ length: 700 }, (_, n) => ({ id: String(120000000000 + n), title: 'x' }))); assert.equal((await F.all()).length, 600, 'it never grows past its limit');
+  await F.add(Array.from({ length: 1100 }, (_, n) => ({ id: String(120000000000 + n), title: 'x' }))); assert.equal((await F.all()).length, 1000, 'it never grows past its limit');
   assert.ok(!(await F.all()).some(x => x.id === '110000000001'), 'a finished one makes room'); await F.remove((await F.all()).map(x => x.id)); assert.equal((await F.all()).length, 0);
+});
+
+test('your markup: from what Amazon asks up to the next .99, and your own price goes first', () => {
+  assert.equal(F.marked(12.99, 80), 23.99); assert.equal(F.marked(10, 60), 16.99); assert.equal(F.marked(14.99375, 60), 23.99, 'exactly on it stays'); assert.equal(F.marked(null, 60), null);
+  const f = { state: 'good', sure: true, own: null, ebay: { price: 45, shipping: 0 }, item: { price: 20, shipping: 0 } }, at = more => F.settle({ ...f, ...more }, { ...RULES, markup: 80 });
+  assert.equal(at().price, 36.99); assert.equal(at({ own: 40 }).price, 40); assert.equal(F.settle(f, RULES).price, 45, 'no markup: what the listing asks'); assert.equal(at({ item: { price: 12, shipping: 0 } }).state, F.quote(RULES, 21.99, 12).good ? 'good' : 'thin', 'the profit is at your price');
+});
+test('titles: the words that sell first, then what Amazon adds, 80 characters at most and nothing twice', () => {
+  const t = F.titleFor({ title: '🔥Bamboo Drawer Organizer Expandable' }, { title: 'Pipishell Bamboo Expandable Drawer Organizers, Kitchen Utensil Holder, Adjustable Cutlery Tray with 9 Compartments, Grey', brand: 'Pipishell' });
+  assert.match(t, /^Bamboo Drawer Organizer Expandable Kitchen Utensil Holder/); assert.ok(t.length <= 80, t); assert.doesNotMatch(t, /Pipishell|Organizers|🔥/); assert.equal(F.titleFor({ title: 'Lamp' }, null), 'Lamp');
+  assert.doesNotMatch(F.titleFor({ title: 'Phone Stand' }, { title: 'Desk Stand for iPhone and Samsung' }), /iphone|samsung/i, 'no big brands added');
+});
+
+// ── Competitors ─────────────────────────────────────────────
+test('sellers of one product: each once, and above the Amazon price if that is known', () => {
+  const by = (seller, price, more) => ({ seller, price, shipping: 0, ...more }), items = [by('a.shop', 20), by('a.shop', 22), by('b-shop', 13), by('str/lamps', 30), by('c_shop', 30, { used: true }), by('d_shop', 30, { abroad: true }), by('e_shop', 30, { loose: true }), by('f_shop', 10, { shipping: 9 }), by('', 20), by('g', 20)];
+  assert.deepEqual([...SC.sellersOn(items)], ['a.shop', 'b-shop', 'f_shop']); assert.deepEqual([...SC.sellersOn(items, 12.99)], ['a.shop', 'f_shop'], 'b-shop asks what Amazon asks');
+  const u = new URL(SC.soldLink('a&b')); assert.deepEqual([u.host, u.searchParams.get('_ssn'), u.searchParams.get('LH_Sold')], ['www.ebay.com', 'a&b', '1']);
+});
+test('what they sold: one line for the same thing, counted over 30 days, and the filters', () => {
+  const day = '2026-12-22', got = [{ id: '1', title: 'Lamp', price: 20, shipping: 0, soldOn: '2026-12-20', seller: 'x', extra: 1 }, { id: '2', title: 'Old', price: 20, soldOn: '2026-10-01' }, { id: '3', title: 'No date', price: 20, soldOn: '' }, { id: '4', title: 'Loose', price: 20, soldOn: '2026-12-20', loose: true }];
+  assert.deepEqual(plain(SC.kept(got, 30, day)), [{ id: '1', title: 'Lamp', price: 20, shipping: 0, soldOn: '2026-12-20' }]);
+  assert.equal(SC.recent([{ day: '2026-12-20', n: 2 }, { day: '2026-11-22', n: 1 }, { day: '2026-11-21', n: 5 }], day), 3);
+  const i = (id, title, price, soldOn, count) => ({ id, title, price, shipping: 0, soldOn, ...(count === undefined ? {} : { count }) });
+  const sellers = [{ name: 'a', items: [i('1', 'Bamboo Tray', 20, '2026-12-20'), i('2', 'Nike Socks', 30, '2026-12-19', 9), i('3', 'Hook Rack', 40, '2026-12-01', 5)] }, { name: 'b', items: [i('4', 'BAMBOO  tray!', 22, '2026-12-10', 4), i('5', 'Cup', 8, '2026-12-21', 1)] }, { name: 'c' }];
+  const see = show => SC.together(sellers, show), ids = show => [...see(show).lines].map(l => l.id);
+  assert.equal(see().all, 4); assert.deepEqual([...see({ sort: 'sellers' }).lines[0].sellers], ['a', 'b'], 'the same title is one line'); assert.equal(see({ sort: 'sellers' }).lines[0].count, 4);
+  assert.deepEqual(ids({ count: 3, sort: 'sold' }), ['2', '3', '4']); assert.deepEqual(ids({ count: 3, brands: true, sort: 'sold' }), ['3', '4']); assert.deepEqual(ids({ low: 10, high: 35, words: 'tray bamboo' }), ['4']);
+});
+test('the list of sellers: usernames only, each once', async () => {
+  assert.deepEqual(plain(await SC.add(['lamp_outlet', 'lamp_outlet', 'str/x', '<b>', 5, 'b.shop'])), { added: 2, total: 2 }); assert.deepEqual(plain(await SC.add(['b.shop'])), { added: 0, total: 2 });
+  const [s] = await SC.all(); await SC.put({ ...s, scanned: 1, items: [{ id: '7' }] }); await SC.setCount('7', 3); assert.equal((await SC.all())[0].items[0].count, 3);
+  await SC.remove(['lamp_outlet', 'b.shop']); assert.equal((await SC.all()).length, 0);
 });
 
 /** A made-up shelf: what Amazon shows for a search, in its order, and what each product's own page says. */
