@@ -56,7 +56,7 @@ const PAGES = {
     <li class="s-item"><div class="s-item__info"><a class="s-item__link" href="https://www.ebay.com/itm/110000000004"><h3 class="s-item__title">Floor Lamp 60 in Black</h3></a><span class="s-item__price">$59.00</span><span class="s-item__shipping">+$12.00 shipping</span></div></li></ul></div></main>`,
   'www.ebay.com/itm/110000000005': '<title>Garden Hose | eBay</title><main><h1>Garden Hose Expandable 50 ft Green</h1><div class="x-price-primary">US $20.00</div></main>', 'www.ebay.com/itm/110000000006': '<title>Hose Reel | eBay</title><main><h1>Hose Reel Wall Mount</h1><div class="x-price-primary">US $30.00</div></main>',
   'www.ebay.com/itm/110000000001': `<title>${TITLE} | eBay</title><script type="application/ld+json">{"@type":"Product","name":"x","gtin13":"0712345678904","offers":{"price":"39.99"}}</script><main id="mainContent">
-    <div class="ux-image-carousel"><img src="https://i.ebayimg.com/images/g/lamp/s-l1600.png"></div><h1 class="x-item-title__mainTitle"><span>${TITLE}</span></h1><div class="x-sellercard-atf"><a href="https://www.ebay.com/str/lampoutlet?_trksid=1">Lamp Outlet</a><a href="https://www.ebay.com/sch/i.html?_ssn=lamp_outlet&store_name=lampoutlet">Seller's other items</a></div>
+    <div class="ux-image"><img src="https://ir.ebaystatic.com/f/sale.png"></div><div class="ux-image-carousel"><img src="https://i.ebayimg.com/images/g/lamp/s-l1600.png"></div><h1 class="x-item-title__mainTitle"><span>${TITLE}</span></h1><div class="x-sellercard-atf"><a href="https://www.ebay.com/str/lampoutlet?_trksid=1">Lamp Outlet</a><a href="https://www.ebay.com/sch/i.html?_ssn=lamp_outlet&store_name=lampoutlet">Seller's other items</a></div>
     <div class="x-price-primary"><span>US $39.99</span></div><div><span>More than 10 available</span><span>1,204 sold</span></div><div class="ux-labels-values ux-labels-values--shipping"><div class="ux-labels-values__labels">Shipping:</div><div class="ux-labels-values__values">Free Standard Shipping. See details</div></div>
     <div class="ux-labels-values ux-labels-values--brand"><div class="ux-labels-values__labels">Brand</div><div class="ux-labels-values__values">Brightwell</div></div><div class="ux-labels-values"><div class="ux-labels-values__labels">MPN</div><div class="ux-labels-values__values">Does Not Apply</div></div></main>`,
   'www.amazon.com/s': `<title>Amazon.com : lamp</title><div class="s-main-slot">${[
@@ -206,6 +206,7 @@ try {
   await visit('https://www.ebay.com/itm/110000000001'); t = await see('the eBay product', /Barcode/);
   assert.match(t, /Brand: Brightwell · Barcode: 0712345678904/); assert.match(t, /\$39\.99 free shipping · 1,204 sold · More than 10 available/); assert.match(t, /Seller: lamp_outlet/, 'the username, not the name of the shop'); assert.doesNotMatch(t, /Does Not Apply/i);
   assert.match(await P(`document.getElementById('auto-110000000001').innerText`), /Likely match/, 'found before, so not searched again');
+  assert.match(await P(`document.querySelector('#main .item img').src`), /^https:\/\/i\.ebayimg\.com\/images\/g\/lamp\//, 'the photo of the product, not the sale icon before it');
   await shot('5-ebay-item'); await press('By barcode'); await until('a search by barcode', async () => (await active()) === 'https://www.amazon.com/s?k=0712345678904'); await see('its results', /Looking for this eBay item/);
   await visit('https://www.amazon.com/dp/B0TESTLMP1'); t = await see('the barcode match', /Same barcode/); assert.match(t, /Exact match/);
   step('an eBay product page: barcode, brand, seller, stock, and a match by barcode');
@@ -233,7 +234,7 @@ try {
 
   assert.deepEqual(problems, [], 'no errors in the panel');
   const hosts = new Set(asked.map(a => a.split('/')[0]));
-  assert.deepEqual([...hosts].sort(), ['flipledger-seven.vercel.app', 'i.ebayimg.com', 'm.media-amazon.com', 'www.acme-supplies.test', 'www.amazon.com', 'www.ebay.com']);
+  assert.deepEqual([...hosts].sort(), ['flipledger-seven.vercel.app', 'i.ebayimg.com', 'ir.ebaystatic.com', 'm.media-amazon.com', 'www.acme-supplies.test', 'www.amazon.com', 'www.ebay.com']);
   const E = 'www.ebay.com/', A = 'www.amazon.com/', visits = asked.filter(a => (a.startsWith(E) || a.startsWith(A)) && !a.endsWith('/favicon.ico'));
   assert.deepEqual(visits, [E + 'sch/i.html', A + 's', A + 's', A + 's', E + 'sch/sold', E + 'sch/i.html', A + 's', A + 'dp/B0TESTLMP1', E + 'itm/110000000001', A + 's', A + 'dp/B0TESTLMP1', E + 'str/lampoutlet', A + 's', A + 's', A + 'dp/B0TESTLMP1', E + 'sch/i.html', E + 'itm/110000000005', A + 's', E + 'itm/110000000006', E + 'str/lampoutlet', A + 's', A + 'robot'], 'one search for each product, and nothing else');
   step('it only opened the pages that were asked for');
