@@ -1,7 +1,8 @@
 /**
  * The panel next to the page. It shows what is on the eBay or Amazon page in front, finds the same product on the
  * other site, and works out the profit. It only ever looks at the page you have open, and only while the panel is open.
- * Every page it goes to is one you clicked for: there is no going through a shop by itself.
+ * When you open an eBay product it looks for it on Amazon in a tab behind this one (there is a switch for that), and for
+ * a page of results it does so when you press the button: at most 10, one after the other, and never past a robot check.
  */
 (async function () {
   'use strict';
@@ -24,7 +25,7 @@
   const photo = item => (/^https:\/\//.test(item?.image || '') ? h('img', { src: item.image, alt: '', referrerPolicy: 'no-referrer' }) : h('div', { class: 'nopic' }));
 
   // ── What is remembered, on this computer only ─────────────
-  const kept = { target: null, queue: [], found: [], sellers: [], costs: { ship: 0, ad: 0, tax: 8, min: 3 } };
+  const kept = { target: null, queue: [], found: [], sellers: [], costs: { ship: 0, ad: 0, tax: 8, min: 3 }, byItself: true };
   Object.assign(kept, await chrome.storage.local.get(Object.keys(kept)));
   const keep = () => chrome.storage.local.set(kept);
   const windowId = (await chrome.windows.getCurrent()).id;
@@ -46,6 +47,7 @@
     if (view === 'page') draw();
     if (ranking()) comparePictures(mine);
     else if (comparing()) comparePictures(mine, [page.item]);
+    else if (page.kind === 'item' && page.site === 'ebay' && kept.byItself && !auto.stopped && !auto.results.has(page.item.id)) findAll([page.item]);
   }
   chrome.tabs.onActivated.addListener(a => { if (a.windowId === windowId) look(); });
   chrome.tabs.onUpdated.addListener((id, change, tab) => { if (tab.active && tab.windowId === windowId && change.status === 'complete') look(); });
@@ -79,15 +81,83 @@
     })().catch(() => null));
     return prints.get(url);
   }
+  /** Item id → how far its picture is from the target's. Empty if the target has no usable picture. */
+  async function distances(target, items) {
+    const goal = await print(target?.image), found = new Map();
+    if (goal) await Promise.all(items.map(async i => { const p = await print(i.image); if (p) found.set(i.id, p.filter((bit, n) => bit !== goal[n]).length); }));
+    return found;
+  }
   async function comparePictures(mine, items = M.rank(kept.target, page.items).slice(0, 24).map(x => x.item)) {
-    const target = await print(kept.target?.image);
-    if (!target) return;
-    const found = new Map();
-    await Promise.all(items.map(async i => { const p = await print(i.image); if (p) found.set(i.id, p.filter((bit, n) => bit !== target[n]).length); }));
+    const found = await distances(kept.target, items);
     if (mine !== turn || !found.size) return;
     pictures = found;
     // Not while something is being typed: that would be lost.
     if (view === 'page' && !/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)) draw();
+  }
+
+  // ── Finding it on Amazon by itself ────────────────────────
+  // One search at a time, in a tab behind this one that closes again. A robot check stops everything and is left to you.
+  const AT_ONCE = 10, PAUSE = 3000, sleep = ms => new Promise(r => setTimeout(r, ms));
+  const auto = { results: new Map(), line: [], busy: false, stopped: false, last: 0 };
+
+  async function readBehind(url) {
+    const tab = await chrome.tabs.create({ url, active: false, windowId });
+    let stay = false;
+    try {
+      for (let i = 0; i < 100; i++) { const t = await chrome.tabs.get(tab.id); if (t.status === 'complete' && /^https:/.test(t.url || '')) break; await sleep(200); }
+      const got = (await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['page.js'] }))[0]?.result;
+      if (got?.kind === 'check') { stay = true; await chrome.tabs.update(tab.id, { active: true }); }
+      return got;
+    } finally { if (!stay) await chrome.tabs.remove(tab.id).catch(() => {}); }
+  }
+  async function matchFor(item) {
+    const got = await readBehind(M.searches(item)[0].url);
+    if (got?.kind === 'check') return { state: 'check' };
+    if (got?.site !== 'amazon') return { state: 'error' };
+    const first = M.rank(item, got.items || []).slice(0, 24).map(x => x.item), best = M.best(M.rank(item, first, await distances(item, first)));
+    return best ? { state: 'found', ...best } : { state: 'none' };
+  }
+  function findAll(items) {
+    for (const i of items.slice(0, AT_ONCE)) if (!/busy|wait/.test(auto.results.get(i.id)?.state)) { auto.results.set(i.id, { state: 'wait' }); auto.line.push(i); showAuto(i); }
+    work();
+  }
+  async function work() {
+    if (auto.busy) return;
+    auto.busy = true;
+    while (auto.line.length) {
+      const item = auto.line.shift(), set = r => { auto.results.set(item.id, r); showAuto(item); };
+      set({ state: 'busy' });
+      await sleep(Math.max(0, auto.last + PAUSE - Date.now()));
+      const r = await matchFor(item).catch(() => ({ state: 'error' }));
+      auto.last = Date.now(); set(r);
+      if (r.state === 'check') { auto.stopped = true; stopLine(); }
+    }
+    auto.busy = false; showLine();
+  }
+  function stopLine() { for (const i of auto.line.splice(0)) { auto.results.delete(i.id); showAuto(i); } showLine(); }
+  /** Only the piece that changed is drawn again, so nothing being typed is lost. */
+  function showAuto(item) { el('auto-' + item.id)?.replaceChildren(...autoBody(item)); showLine(); }
+  function showLine() { el('line')?.replaceChildren(...lineBody()); showAll(); }
+  function showAll() { const b = el('all'); if (b) { b.textContent = findLabel(); b.disabled = !ticked.size && !toFind().length; } }
+  /** Those not looked up yet, so the button goes on with the next ones. */
+  const toFind = (list = page.items) => list.filter(i => !/found|none|busy|wait/.test(auto.results.get(i.id)?.state));
+  const lineBody = () => (auto.line.length ? [h('div', { class: 'row' }, h('span', { class: 'dim' }, `Searching Amazon, ${auto.line.length} waiting.`), button('Stop searching', stopLine, 'small'))] : auto.busy ? [h('span', { class: 'dim' }, 'Searching Amazon…')] : []);
+  const autoBox = (item, style = '') => h('div', { id: 'auto-' + item.id, role: 'status', style }, autoBody(item));
+  const lookUp = items => { auto.stopped = false; findAll(items); };
+  function autoBody(item) {
+    const r = auto.results.get(item.id), again = text => [h('div', { class: 'row', style: 'margin-top:6px' }, h('span', { class: 'dim' }, text), button('Try again', () => lookUp([item]), 'small'))];
+    if (!r) return [];
+    if (r.state === 'wait' || r.state === 'busy') return [h('div', { class: 'dim', style: 'margin-top:6px' }, r.state === 'wait' ? 'Waiting its turn…' : 'Searching Amazon…')];
+    if (r.state === 'none') return again('Nothing like it on the first page of Amazon.');
+    if (r.state === 'check') return again('Amazon wants to check that a person is there. Answer it in its tab first.');
+    if (r.state === 'error') return again('Amazon could not be read.');
+    const sell = M.total(item), cost = M.total(r.item), q = sell === null ? null : profitAt(sell, cost), pair = { ebay: brief(item), amazon: brief(r.item), confidence: r.match.level, cost, price: sell, shipping: kept.costs.ship, profit: q?.profit ?? null, at: today() };
+    return [h('div', { class: 'item plain', style: 'margin-top:8px' }, photo(r.item), h('div', {},
+      h('div', { class: 'row', style: 'margin-bottom:3px' }, h('span', { class: 'badge ' + r.match.level }, M.LABEL[r.match.level]), h('span', { class: 'dim' }, 'on Amazon, ' + r.match.score + ' of 100')),
+      h('a', { class: 'name', href: r.item.url, target: '_blank' }, r.item.title), h('div', {}, priceLine(r.item)),
+      q && h('div', {}, h('span', { class: q.profit >= kept.costs.min ? 'up' : 'down' }, `${money(q.profit)} profit`), h('span', { class: 'dim' }, ` if you sell for ${money(sell)}${r.item.shipping === null ? '. Delivery cost not shown' : ''}`)),
+      h('ul', { style: 'margin:4px 0' }, r.match.reasons.slice(0, 3).map(x => h('li', { class: x.good ? 'good' : 'bad' }, x.text))),
+      h('div', { class: 'row' }, button('Check it', () => { kept.target = item; keep(); open(r.item.url); }, 'small'), button('Save this match', () => { addToList(pair); send(pair); }, 'small'))))];
   }
 
   // ── Pieces ────────────────────────────────────────────────
@@ -102,7 +172,8 @@
     kept.target = item; keep();
     open((M.searches(item).find(s => s.by === how) || M.searches(item)[0]).url);
   }
-  const findButtons = item => M.searches(item).map((s, i) => button(i ? `By ${s.by}` : `Find on ${SITE[OTHER[item.site]]}`, () => find(item, s.by), i ? 'small' : 'main small'));
+  const findButtons = item => M.searches(item).map((s, i) => button(i ? `By ${s.by}` : item.site === 'ebay' ? 'Open Amazon' : 'Find on eBay', () => find(item, s.by), i || item.site === 'ebay' ? 'small' : 'main small'));
+  const autoButton = item => item.site === 'ebay' && button('Find on Amazon', () => lookUp([item]), 'main small');
   function sellerRow(name) {
     if (!name) return null;
     const followed = kept.sellers.some(s => s.name === name);
@@ -142,11 +213,13 @@
     const ranked = ranking() ? M.rank(kept.target, page.items, pictures) : null;
     const sums = h('div', {}), rows = h('div', { class: 'rows', style: 'display:flex;flex-direction:column;gap:10px' });
     const soldNumber = i => (parseFloat(String(i.sold).replace(/,/g, '')) || 0) * (/K/i.test(i.sold) ? 1e3 : /M/i.test(i.sold) ? 1e6 : 1);
+    let inList = [];
     const fill = () => {
       const want = filter.toLowerCase().split(/\s+/).filter(Boolean);
       let list = (ranked || page.items.map(item => ({ item }))).filter(x => want.every(w => x.item.title.toLowerCase().includes(w)));
       sums.replaceChildren(...(ranked ? [] : demandCard(list.map(x => x.item))));
       if (sort !== 'page') list = [...list].sort((a, b) => (sort === 'sold' ? soldNumber(b.item) - soldNumber(a.item) : (M.total(a.item) ?? 1e9) - (M.total(b.item) ?? 1e9)));
+      inList = list.map(x => x.item);
       rows.replaceChildren(...list.map(x => (x.match ? matchRow(x) : itemRow(x.item))), ...(list.length ? [] : [h('div', { class: 'dim' }, 'Nothing here with those words.')]));
     };
     fill();
@@ -155,18 +228,24 @@
       ranked && lookingFor(),
       page.site === 'ebay' && page.seller && h('div', { class: 'card' }, sellerRow(page.seller)),
       sums, h('div', { class: 'row f', style: 'flex-wrap:nowrap' }, h('input', { type: 'search', class: 'search', placeholder: `Search these ${page.items.length} items`, 'aria-label': 'Search these items', value: filter, oninput: e => { filter = e.target.value; fill(); } }), pick),
-      !ranked && page.site === 'ebay' && h('div', { class: 'row' }, button('Go through the ticked ones', goThrough, 'main small', { id: 'go', disabled: !ticked.size }), button('Download as CSV', () => download('ebay-items.csv', M.listCsv(page.items)), 'small')),
+      !ranked && page.site === 'ebay' && h('div', { class: 'row' }, button(findLabel(), () => lookUp(ticked.size ? page.items.filter(i => ticked.has(i.id)) : toFind(inList)), 'main small', { id: 'all', disabled: !ticked.size && !toFind().length }), button('Go through the ticked ones', goThrough, 'small', { id: 'go', disabled: !ticked.size }), button('Download as CSV', () => download('ebay-items.csv', M.listCsv(page.items)), 'small')),
+      !ranked && page.site === 'ebay' && h('div', { id: 'line' }, lineBody()),
       rows,
       h('div', { class: 'dim' }, `Only what is on this page. Scroll down on the page or open the next one, then press Read again.${ranked ? '' : ' “Buy under” leaves you your minimum profit after eBay fees.'}`),
     ];
   }
+  function findLabel() {
+    const left = toFind().length;
+    if (ticked.size) return `Find the ticked ${Math.min(ticked.size, AT_ONCE)} on Amazon`;
+    return left ? `Find the ${left < page.items.length ? 'next' : 'first'} ${Math.min(left, AT_ONCE)} on Amazon` : 'All looked up';
+  }
   function itemRow(item) {
     const most = item.site === 'ebay' ? mostToPay(item) : null;
-    const tick = h('input', { type: 'checkbox', checked: ticked.has(item.id), 'aria-label': 'Tick ' + item.title, onchange: e => { if (e.target.checked) ticked.set(item.id, item); else ticked.delete(item.id); if (el('go')) el('go').disabled = !ticked.size; } });
+    const tick = h('input', { type: 'checkbox', checked: ticked.has(item.id), 'aria-label': 'Tick ' + item.title, onchange: e => { if (e.target.checked) ticked.set(item.id, item); else ticked.delete(item.id); if (el('go')) el('go').disabled = !ticked.size; showAll(); } });
     return h('div', { class: 'card item' + (item.site === 'ebay' ? '' : ' plain') }, item.site === 'ebay' && tick, photo(item), h('div', {},
       h('a', { class: 'name', href: item.url, onclick: e => { e.preventDefault(); go(item.url); } }, item.title), h('div', {}, priceLine(item)),
       most !== null && h('div', { class: 'dim' }, most > 0 ? `Buy under ${money(most)} to make ${money(kept.costs.min)}` : `Too cheap to make ${money(kept.costs.min)}`),
-      h('div', { class: 'row', style: 'margin-top:6px' }, findButtons(item)[0], item.site === 'ebay' && button('Sold prices', () => open(R.soldLink(R.cleanPhrase(item.title))), 'small'))));
+      h('div', { class: 'row', style: 'margin-top:6px' }, autoButton(item), findButtons(item)[0], item.site === 'ebay' && button('Sold prices', () => open(R.soldLink(R.cleanPhrase(item.title))), 'small'))), item.site === 'ebay' && autoBox(item, 'grid-column:1/-1'));
   }
   function matchRow({ item, match }) {
     const p = pairOf(kept.target, item), sell = M.total(p.ebay), cost = M.total(p.amazon), q = sell !== null && cost !== null ? profitAt(sell, cost) : null;
@@ -229,8 +308,10 @@
     const facts = [item.brand && 'Brand: ' + item.brand, (item.mpn || item.model) && 'Model: ' + (item.mpn || item.model), item.codes?.length && 'Barcode: ' + item.codes[0]].filter(Boolean).join(' · ');
     return [
       h('div', { class: 'card' }, h('div', { class: 'item plain' }, photo(item), h('div', {}, h('div', { class: 'name' }, item.title), h('div', {}, priceLine(item)), facts && h('div', { class: 'dim' }, facts))),
-        h('div', { class: 'row', style: 'margin-top:8px' }, findButtons(item)), item.site === 'ebay' && h('div', { style: 'margin-top:8px' }, sellerRow(item.seller)),
-        item.site === 'ebay' && h('div', { class: 'row', style: 'margin-top:8px' }, button('Sold prices on eBay', () => open(R.soldLink(R.cleanPhrase(item.title))), 'small'))),
+        h('div', { class: 'row', style: 'margin-top:8px' }, autoButton(item), findButtons(item)), item.site === 'ebay' && h('div', { style: 'margin-top:8px' }, sellerRow(item.seller)),
+        item.site === 'ebay' && h('div', { class: 'row', style: 'margin-top:8px' }, button('Sold prices on eBay', () => open(R.soldLink(R.cleanPhrase(item.title))), 'small')),
+        item.site === 'ebay' && autoBox(item),
+        item.site === 'ebay' && h('label', { class: 'dim', style: 'display:flex;gap:6px;align-items:center;margin-top:8px' }, h('input', { type: 'checkbox', id: 'by-itself', checked: kept.byItself, onchange: e => { kept.byItself = e.target.checked; keep(); } }), 'Search Amazon by itself when I open an eBay product')),
       calc.card, item.site === 'amazon' && amazonNote(),
       button('Save to FlipLedger', () => send({ [item.site]: item, ...calc.values() }), 'main wide', { id: 'send' }),
     ];

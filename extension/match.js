@@ -82,6 +82,12 @@
   const rank = (target, items, pictures = new Map()) => items.map((item, i) => ({ item, i, match: compare(target, item, pictures.get(item.id) ?? null) }))
     .sort((x, y) => y.match.score - x.match.score || x.i - y.i);
 
+  /** From a ranked list: the best match, or a cheaper one that fits just as well. null when nothing with a price looks like it. */
+  function best(ranked) {
+    const able = ranked.filter(x => x.match.level !== 'different' && total(x.item) !== null), top = able[0];
+    return top ? able.filter(x => x.match.level === top.match.level && x.match.score >= top.match.score - 5).reduce((a, b) => (total(b.item) < total(a.item) ? b : a)) : null;
+  }
+
   const LABEL = { exact: 'Exact match', likely: 'Likely match', unsure: 'Not sure', different: 'Probably something else' };
 
   /** What to look for on the other site: by name, and by barcode or model number if the page has one. */
@@ -120,5 +126,5 @@
   const listCsv = items => csv([['Title', 'Price', 'Shipping', 'Image', 'Link', 'Seller', 'Sold'], ...items.map(i => [i.title, i.price ?? '', i.shipping ?? '', i.image, i.url, i.seller || '', i.sold || ''])]);
   const foundCsv = found => csv([['Title', 'Match', 'Cost', 'Your price', 'Shipping you pay', 'Profit', 'eBay link', 'Buy link', 'Saved'], ...found.map(f => [f.ebay?.title || f.amazon?.title || '', f.confidence, f.cost ?? '', f.price ?? '', f.shipping ?? '', f.profit ?? '', f.ebay?.url || '', f.amazon?.url || '', f.at])]);
 
-  root.FLMatch = { LABEL, measures, compare, rank, searches, sellerLink, total, demand, csv, listCsv, foundCsv };
+  root.FLMatch = { LABEL, measures, compare, rank, best, searches, sellerLink, total, demand, csv, listCsv, foundCsv };
 })(globalThis);
