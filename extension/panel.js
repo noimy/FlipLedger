@@ -91,10 +91,11 @@
   }
 
   // ── Pieces ────────────────────────────────────────────────
-  const priceLine = item => [h('span', { class: 'price' }, item.price === null ? 'No price shown' : money(item.price)), ' ', h('span', { class: 'dim' }, [item.shipping === 0 ? 'free shipping' : item.shipping ? `+ ${money(item.shipping)} shipping` : '', item.sold && `${item.sold} ${item.site === 'ebay' ? 'sold' : 'bought'}`, item.rating && `${item.rating}★`, item.stock].filter(Boolean).join(' · '))];
+  const priceLine = item => [h('span', { class: 'price' }, item.price === null ? 'No price shown' : money(item.price)), ' ', h('span', { class: 'dim' }, [item.shipping === 0 ? 'free shipping' : item.shipping ? `+ ${money(item.shipping)} shipping` : '', item.sold && `${item.sold} ${item.site === 'ebay' ? 'sold' : 'bought'}`, item.soldOn && 'last sold ' + new Date(item.soldOn + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), item.rating && `${item.rating}★`, item.stock].filter(Boolean).join(' · '))];
   const profitAt = (price, cost) => FLProfit.quote({ price, cost, shippingCost: kept.costs.ship, adPct: kept.costs.ad, salesTaxPct: kept.costs.tax });
   /** What it may cost at most to still earn your minimum at this selling price. */
-  const mostToPay = item => { const t = M.total(item); return t === null ? null : Math.round((profitAt(t, 0).profit - kept.costs.min) * 100) / 100; };
+  const mostAt = price => FLProfit.maxCost({ price, shippingCost: kept.costs.ship, adPct: kept.costs.ad, salesTaxPct: kept.costs.tax, minProfit: kept.costs.min });
+  const mostToPay = item => { const t = M.total(item); return t === null ? null : mostAt(t); };
   const pairOf = (a, b) => (a.site === 'ebay' ? { ebay: a, amazon: b } : { ebay: b, amazon: a });
 
   function find(item, how) {
@@ -125,14 +126,26 @@
     }, 'small'), button('Forget the rest', () => { kept.queue = []; keep(); draw(); }, 'small'));
   }
 
+  /** Is it selling, and for how much? Only for sold results of one product: a seller's sold items are all different things. */
+  function demandCard(items) {
+    const d = page.sold && !page.seller ? M.demand(items, today()) : null;
+    if (!d) return [];
+    const most = mostAt(d.middle), n = (x, one) => `${x} ${one}${x === 1 ? '' : 's'}`;
+    return [h('div', { class: 'card', id: 'demand' }, h('div', { style: 'font-weight:600' }, `${n(d.count, 'sold listing')}, ${d.recent} in the last 30 days`),
+      h('div', {}, d.count > 3 ? `Most went for ${money(d.low)} to ${money(d.high)}, the middle one for ${money(d.middle)}.` : `The middle one went for ${money(d.middle)}.`),
+      h('div', {}, most > 0 ? `At ${money(d.middle)}, buy under ${money(most)} to make ${money(kept.costs.min)}.` : `At ${money(d.middle)} it is too cheap to make ${money(kept.costs.min)}.`),
+      h('div', { class: 'dim' }, `${d.sellers ? `From ${n(d.sellers, 'seller')}. ` : ''}Only this page is counted, and each listing once.${d.left ? ` ${n(d.left, 'result')} left out: eBay added them although they match fewer of the words.` : ''}`))];
+  }
+
   // ── A page with many items ────────────────────────────────
   function listView() {
     const ranked = ranking() ? M.rank(kept.target, page.items, pictures) : null;
-    const rows = h('div', { class: 'rows', style: 'display:flex;flex-direction:column;gap:10px' });
+    const sums = h('div', {}), rows = h('div', { class: 'rows', style: 'display:flex;flex-direction:column;gap:10px' });
     const soldNumber = i => (parseFloat(String(i.sold).replace(/,/g, '')) || 0) * (/K/i.test(i.sold) ? 1e3 : /M/i.test(i.sold) ? 1e6 : 1);
     const fill = () => {
       const want = filter.toLowerCase().split(/\s+/).filter(Boolean);
       let list = (ranked || page.items.map(item => ({ item }))).filter(x => want.every(w => x.item.title.toLowerCase().includes(w)));
+      sums.replaceChildren(...(ranked ? [] : demandCard(list.map(x => x.item))));
       if (sort !== 'page') list = [...list].sort((a, b) => (sort === 'sold' ? soldNumber(b.item) - soldNumber(a.item) : (M.total(a.item) ?? 1e9) - (M.total(b.item) ?? 1e9)));
       rows.replaceChildren(...list.map(x => (x.match ? matchRow(x) : itemRow(x.item))), ...(list.length ? [] : [h('div', { class: 'dim' }, 'Nothing here with those words.')]));
     };
@@ -141,7 +154,7 @@
     return [
       ranked && lookingFor(),
       page.site === 'ebay' && page.seller && h('div', { class: 'card' }, sellerRow(page.seller)),
-      h('div', { class: 'row f', style: 'flex-wrap:nowrap' }, h('input', { type: 'search', class: 'search', placeholder: `Search these ${page.items.length} items`, 'aria-label': 'Search these items', value: filter, oninput: e => { filter = e.target.value; fill(); } }), pick),
+      sums, h('div', { class: 'row f', style: 'flex-wrap:nowrap' }, h('input', { type: 'search', class: 'search', placeholder: `Search these ${page.items.length} items`, 'aria-label': 'Search these items', value: filter, oninput: e => { filter = e.target.value; fill(); } }), pick),
       !ranked && page.site === 'ebay' && h('div', { class: 'row' }, button('Go through the ticked ones', goThrough, 'main small', { id: 'go', disabled: !ticked.size }), button('Download as CSV', () => download('ebay-items.csv', M.listCsv(page.items)), 'small')),
       rows,
       h('div', { class: 'dim' }, `Only what is on this page. Scroll down on the page or open the next one, then press Read again.${ranked ? '' : ' “Buy under” leaves you your minimum profit after eBay fees.'}`),
@@ -153,7 +166,7 @@
     return h('div', { class: 'card item' + (item.site === 'ebay' ? '' : ' plain') }, item.site === 'ebay' && tick, photo(item), h('div', {},
       h('a', { class: 'name', href: item.url, onclick: e => { e.preventDefault(); go(item.url); } }, item.title), h('div', {}, priceLine(item)),
       most !== null && h('div', { class: 'dim' }, most > 0 ? `Buy under ${money(most)} to make ${money(kept.costs.min)}` : `Too cheap to make ${money(kept.costs.min)}`),
-      h('div', { class: 'row', style: 'margin-top:6px' }, findButtons(item)[0])));
+      h('div', { class: 'row', style: 'margin-top:6px' }, findButtons(item)[0], item.site === 'ebay' && button('Sold prices', () => open(R.soldLink(R.cleanPhrase(item.title))), 'small'))));
   }
   function matchRow({ item, match }) {
     const p = pairOf(kept.target, item), sell = M.total(p.ebay), cost = M.total(p.amazon), q = sell !== null && cost !== null ? profitAt(sell, cost) : null;

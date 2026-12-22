@@ -115,5 +115,13 @@
     };
   }
 
-  root.FLProfit = { DEFAULT_FEES, quote, priceFor, undercut };
+  /** The most the item may cost when it sells at input.price and still meets the minimums. 0: nothing works. null: no price yet. */
+  function maxCost(input = {}) {
+    const c = read({ ...input, cost: 0 }), price = cents(input?.price);
+    if (!price) return null;
+    const s = sale(c, price), left = s.profit - Math.max(c.minProfit, s.revenue * c.minMargin);
+    return Math.max(0, Math.floor(Math.min(left, s.profit / (1 + num(input.minRoiPct) / 100)) + 1e-6)) / 100;
+  }
+
+  root.FLProfit = { DEFAULT_FEES, quote, priceFor, undercut, maxCost };
 })(globalThis);

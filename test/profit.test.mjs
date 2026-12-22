@@ -137,3 +137,14 @@ test('5,000 random sales: the sums add up, prices are right to the cent, never b
   }
   assert.ok(impossible > 50 && atFloor > 500 && near10 > 50, `the loop has to reach the hard cases: ${impossible}, ${atFloor}, ${near10}`);
 });
+
+test('the most to pay: one cent more would miss the minimum', () => {
+  const { maxCost, quote } = ctx.FLProfit;
+  for (let price = 6; price < 120; price += 1.37) for (const more of [{ minProfit: 5 }, { minProfit: 3, shippingCost: 4.5, adPct: 5, salesTaxPct: 8 }, { minProfit: 2, minRoiPct: 30 }, { minMarginPct: 20 }]) {
+    const o = { ...more, price: Math.round(price * 100) / 100 }, most = maxCost(o);
+    const ok = cost => { const q = quote({ ...o, cost }); return q.profit >= (more.minProfit || 0) - 1e-6 && q.profit >= cost * (more.minRoiPct || 0) / 100 - 0.006 && q.profit >= q.revenue * (more.minMarginPct || 0) / 100 - 1e-6; };
+    if (most > 0) assert.ok(ok(most), `${JSON.stringify(o)} at ${most}`);
+    assert.ok(!ok(most + 0.02), `${JSON.stringify(o)} at ${most} + 0.02`);
+  }
+  assert.equal(maxCost({ price: 37.99, salesTaxPct: 8, minProfit: 5 }), 27.01); assert.equal(maxCost({ price: 3, minProfit: 5 }), 0); assert.equal(maxCost({}), null); assert.equal(maxCost(), null);
+});

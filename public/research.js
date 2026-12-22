@@ -459,10 +459,11 @@
     e.suggested = cost === null ? null : u.suggested;
     if (!e.priceSet) $('rs-e-price').value = e.suggested ?? '';
     const price = amount('rs-e-price'), q = cost !== null && price ? FLProfit.quote({ price, ...costs }) : null;
-    const sign = n => (n >= 0 ? 'g' : 'r');
+    const sign = n => (n >= 0 ? 'g' : 'r'), most = FLProfit.maxCost({ price, shippingCost: costs.shippingCost, adPct: p.ad, salesTaxPct: p.tax, minProfit: p.min });
     $('rs-e-profit').innerHTML = q
       ? cell('Profit', app.money(q.profit), sign(q.profit)) + cell('Margin', q.marginPct.toFixed(1) + '%', sign(q.profit)) + cell('ROI', q.roiPct === null ? '—' : q.roiPct.toFixed(1) + '%', sign(q.profit)) + cell('Break-even price', usd(q.breakEvenPrice)) + cell('eBay and ad fees', usd(q.feesTotal))
       : ['Profit', 'Margin', 'ROI', 'Break-even price', 'eBay and ad fees'].map(l => cell(l, '—')).join('');
+    $('rs-e-profit').innerHTML += cell('Most you can pay', usd(most), 'b');
     $('rs-e-under').innerHTML = cell('Price to beat, with shipping', usd(u.lowest)) + cell('Suggested price', usd(e.suggested), 'b') + cell('Your lowest OK price', cost === null ? '—' : usd(u.floor));
     const guess = rivals.filter(r => r.shipping === null).length;
     $('rs-e-undernote').textContent = [cost === null ? 'Enter your cost to see your profit and a suggested price.' : u.lowest === null ? 'Type the lowest price you found to get a suggested price.' : u.note, guess && `${many(guess, 'listing')} here ${guess === 1 ? 'does' : 'do'} not show shipping, so the real lowest total may be higher.`].filter(Boolean).join(' ');
@@ -523,13 +524,14 @@
       <div class="tbl-wrap rs-wrap rs-list"><table><thead><tr><th></th><th>Product</th><th>Your cost</th><th>Last active price</th><th>Your price</th><th>Profit</th><th></th></tr></thead><tbody>${rows.map(r => {
       const d = r.data || {}, has = v => v !== null && v !== undefined, matched = has(r.cost) || (r.source_url && r.source !== 'ebay');
       const q = has(r.cost) && +r.target_price ? FLProfit.quote({ price: +r.target_price, cost: +r.cost, shippingCost: +r.shipping_cost || 0, adPct: p.ad, salesTaxPct: p.tax }) : null;
+      const most = !has(r.cost) && +r.target_price ? FLProfit.maxCost({ price: +r.target_price, shippingCost: +r.shipping_cost || 0, adPct: p.ad, salesTaxPct: p.tax, minProfit: p.min }) : null;
       const seen = !has(r.last_price) ? (r.ebay_item_id ? 'Not checked yet' : '—')
         : `${usd(+r.last_price)}${d.ebay_shipping ? ` + ${usd(+d.ebay_shipping)}` : ''}<div class="rs-meta">${r.last_checked_at ? day(r.last_checked_at) : 'from a file'}${d.ended ? `, ended by ${day(d.ended)}` : d.out ? ', out of stock' : ''}</div>`;
       return `<tr>${picture(r.image_url)}<td class="rs-main">${nameLink(r.title, r.source_url || d.ebay_url)}
           <div class="rs-row" style="margin-top:4px;">${matched ? `<span class="badge ${{ exact: 'bg', likely: 'by', unsure: 'bp' }[r.confidence]}">${SURE[r.confidence]}</span>` : '<span class="badge bp">No match yet</span>'}${whose(r.account_id)}</div>
           ${r.source === 'amazon' ? `<div class="rs-meta y">Amazon. Research only until it's in hand.</div>` : ''}${r.note ? `<div class="rs-meta">${esc(r.note)}</div>` : ''}
           <div class="rs-row" style="margin-top:5px;">${searchLinks(r.phrase || r.title)}</div></td>
-        <td class="rs-num" data-l="Your cost">${has(r.cost) ? usd(+r.cost) + (+r.shipping_cost ? ` + ${usd(+r.shipping_cost)}` : '') : '—'}</td>
+        <td class="rs-num" data-l="Your cost">${has(r.cost) ? usd(+r.cost) + (+r.shipping_cost ? ` + ${usd(+r.shipping_cost)}` : '') : most === null ? '—' : most > 0 ? `Up to ${usd(most)}<div class="rs-meta">to make ${usd(p.min)}</div>` : `<span class="rs-meta">Price too low to make ${usd(p.min)}</span>`}</td>
         <td class="rs-num" data-l="Last active price">${seen}</td><td class="rs-num" data-l="Your price">${+r.target_price ? usd(+r.target_price) : '—'}</td>
         <td class="rs-num" data-l="Profit">${q ? `<b class="${q.profit >= 0 ? 'g' : 'r'}">${app.money(q.profit)}</b><div class="rs-meta">${q.marginPct.toFixed(1)}% margin${q.roiPct === null ? '' : `, ${q.roiPct.toFixed(1)}% ROI`}<br>break-even ${usd(q.breakEvenPrice)}</div>` : '—'}</td>
         <td class="rs-act"><div class="rs-row">${r.ebay_item_id ? `<button type="button" class="btn btn-ghost" data-do="refresh" data-id="${r.id}">Check price</button>` : ''}<button type="button" class="btn btn-ghost" data-do="edit" data-id="${r.id}">Edit</button><button type="button" class="btn btn-ghost" data-do="remove-item" data-id="${r.id}">Remove</button></div></td></tr>`;

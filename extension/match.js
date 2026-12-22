@@ -101,6 +101,18 @@
   /** What the buyer pays, or what it costs to buy: price and shipping. Shipping that isn't shown counts as 0. */
   const total = item => (item.price === null || item.price === undefined ? null : Math.round((item.price + (item.shipping || 0)) * 100) / 100);
 
+  /**
+   * What a page of sold results says about demand. today: 2026-12-21. null when nothing on it can be counted.
+   * One listing counts once, however many it sold, and results that match fewer words are left out.
+   */
+  function demand(items, today) {
+    const sold = items.filter(i => i.soldOn && total(i) !== null), rows = sold.filter(i => !i.loose);
+    if (!rows.length) return null;
+    const prices = rows.map(total).sort((a, b) => a - b), at = f => prices[Math.round((prices.length - 1) * f)];
+    const recent = rows.filter(i => (Date.parse(today) - Date.parse(i.soldOn)) / 864e5 <= 30).length;
+    return { count: rows.length, recent, sellers: new Set(rows.map(i => i.seller).filter(Boolean)).size, low: at(0.25), middle: at(0.5), high: at(0.75), left: sold.length - rows.length };
+  }
+
   /** A spreadsheet runs cells that start with = + - @ as formulas, so those get a ' in front. */
   const cell = v => { let s = String(v ?? '').replace(/[\r\n\t]+/g, ' '); if (typeof v !== 'number' && /^\s*[=+\-@]/.test(s)) s = "'" + s; return /[",;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const csv = rows => '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
@@ -108,5 +120,5 @@
   const listCsv = items => csv([['Title', 'Price', 'Shipping', 'Image', 'Link', 'Seller', 'Sold'], ...items.map(i => [i.title, i.price ?? '', i.shipping ?? '', i.image, i.url, i.seller || '', i.sold || ''])]);
   const foundCsv = found => csv([['Title', 'Match', 'Cost', 'Your price', 'Shipping you pay', 'Profit', 'eBay link', 'Buy link', 'Saved'], ...found.map(f => [f.ebay?.title || f.amazon?.title || '', f.confidence, f.cost ?? '', f.price ?? '', f.shipping ?? '', f.profit ?? '', f.ebay?.url || '', f.amazon?.url || '', f.at])]);
 
-  root.FLMatch = { LABEL, measures, compare, rank, searches, sellerLink, total, csv, listCsv, foundCsv };
+  root.FLMatch = { LABEL, measures, compare, rank, searches, sellerLink, total, demand, csv, listCsv, foundCsv };
 })(globalThis);

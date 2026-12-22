@@ -79,6 +79,12 @@ test('searches go to the other site, sellers to eBay, and nowhere else', () => {
   assert.equal(M.sellerLink('a&b', true), 'https://www.ebay.com/sch/i.html?_ssn=a%26b&LH_Sold=1&LH_Complete=1');
   assert.deepEqual([M.sellerLink('str/lampoutlet'), M.sellerLink('str/lampoutlet', true)], ['https://www.ebay.com/str/lampoutlet', '']);
 });
+test('demand: counts only real matches, by day, and says what was left out', () => {
+  const sold = (price, soldOn, seller, more) => ({ price, shipping: 0, soldOn, seller, ...more });
+  const items = [sold(40, '2026-12-20', 'a'), sold(50, '2026-12-01', 'b'), sold(60, '2026-11-21', 'b'), sold(70, '2026-11-20', ''), sold(9, '2026-12-20', 'c', { loose: true }), sold(null, '2026-12-20', 'd'), sold(5, '', 'e')];
+  assert.deepEqual({ ...M.demand(items, '2026-12-21') }, { count: 4, recent: 3, sellers: 2, low: 50, middle: 60, high: 60, left: 1 });
+  assert.equal(M.demand([sold(9, '2026-12-20', 'c', { loose: true })], '2026-12-21'), null); assert.equal(M.demand([], '2026-12-21'), null);
+});
 test('totals and downloads', () => {
   assert.equal(M.total({ price: 8.5, shipping: 5.25 }), 13.75); assert.equal(M.total({ price: 8.5, shipping: null }), 8.5); assert.equal(M.total({ price: null, shipping: 2 }), null);
   const rows = M.listCsv([{ title: '=HYPERLINK("x")', price: 8.5, shipping: null, image: '', url: 'https://www.ebay.com/itm/1', seller: '-a', sold: '14' }]).split('\r\n');
