@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 
 const file = f => new URL('../extension/' + f, import.meta.url);
 const text = f => fs.readFileSync(file(f), 'utf8');
@@ -17,11 +18,14 @@ test('it may only see eBay and Amazon pages, and the tab it is clicked on', () =
   assert.equal(m.manifest_version, 3);
   assert.deepEqual([...m.permissions].sort(), ['activeTab', 'scripting', 'sidePanel', 'storage']);
   assert.deepEqual([...m.host_permissions].sort(), ['https://*.amazon.com/*', 'https://*.ebay.com/*', 'https://i.ebayimg.com/*', 'https://m.media-amazon.com/*']);
-  for (const k of ['optional_permissions', 'optional_host_permissions', 'content_scripts', 'externally_connectable']) assert.equal(m[k], undefined, k);
+  for (const k of ['optional_permissions', 'optional_host_permissions', 'content_scripts']) assert.equal(m[k], undefined, k);
+  assert.deepEqual(m.externally_connectable, { matches: ['https://flipledger-seven.vercel.app/*'] }, 'only FlipLedger may ask it something');
+  const id = [...createHash('sha256').update(Buffer.from(m.key, 'base64')).digest('hex').slice(0, 32)].map(c => String.fromCharCode(97 + parseInt(c, 16))).join('');
+  assert.ok(fs.readFileSync(new URL('../public/extension-link.js', import.meta.url), 'utf8').includes(`'${id}'`), 'the app asks for the id that follows from the key');
   for (const f of ['page.js', 'match.js', 'clean.js', 'background.js']) assert.doesNotMatch(text(f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|\.click\(|eval\(/, f + ' loads nothing and clicks nothing');
-  assert.equal(text('panel.js').match(/fetch\(/g).length, 1, 'only the pictures that are compared');
+  assert.doesNotMatch(text('panel.js'), /fetch\(/); assert.equal(text('finder.js').match(/fetch\(/g).length, 1, 'only the pictures that are compared');
   for (const f of ['page.js', 'panel.js']) assert.doesNotMatch(text(f), /(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write|eval\(/, f + ' never turns text from a page into HTML');
-  assert.doesNotMatch(text('panel.js') + text('background.js'), /setInterval|chrome\.alarms/, 'no timers: a search starts from a click or from a product you open');
+  assert.doesNotMatch(text('panel.js') + text('background.js') + text('finder.js'), /setInterval|chrome\.alarms/, 'no timers: a search starts from a click or from a product you open');
   assert.doesNotMatch(text('panel.html'), /https?:\/\/|<script>|\son\w+=/, 'nothing loaded from elsewhere, no inline scripts (Chrome blocks them)');
   for (const [size, icon] of Object.entries(m.icons)) {
     const png = fs.readFileSync(file(icon));
@@ -57,6 +61,9 @@ test('the picture helps, but does not decide on its own', () => {
   assert.ok(is('LED Desk Lamp Dimmable', 'Dimmable Reading Light for Desk', 3).score > is('LED Desk Lamp Dimmable', 'Dimmable Reading Light for Desk', 40).score);
   assert.notEqual(is('Ceramic Mug Blue', LAMP, 0).level, 'exact');
   assert.equal(is('', '', 0).level === 'exact', false);
+  const photos = n => M.compare({ title: 'LED Desk Lamp Dimmable' }, { title: 'Dimmable Reading Light for Desk' }, 40, n);
+  assert.ok(photos(3).score > photos(1).score && photos(1).score > photos(0).score); assert.match(photos(3).reasons.map(r => r.text).join(), /3 of the same photos/);
+  assert.ok(!['exact', 'likely'].includes(M.compare({ title: LAMP }, { title: LAMP.replace('12 inch', '16 inch') }, 0, 5).level), 'the same photos in another size is another product');
 });
 test('sizes and packs are read from titles', () => {
   const sizes = t => JSON.parse(JSON.stringify(M.measures(t)));
