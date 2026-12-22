@@ -1,4 +1,4 @@
-// Talks to the FlipLedger Chrome extension, which does the looking on eBay and Amazon in this browser.
+// Talks to the FlipLedger Chrome extension: puts products into its finder and reads what came out. It can't start a search.
 // Chrome only lets this site through (see externally_connectable in extension/manifest.json).
 (function (root) {
   'use strict';
@@ -12,10 +12,13 @@
   root.FLExtension = {
     ID, DOWNLOAD: 'https://github.com/noimy/FlipLedger/archive/refs/heads/main.zip',
     hello: () => ask({ type: 'hello' }),
-    /** The results Amazon shows for a saved product, best match first. */
-    list: ({ id, title, image }) => ask({ type: 'list', id, title, image }),
-    /** One of those results, read from its own page. */
-    open: (ebay, item) => ask({ type: 'open', ebay, item }),
-    photo: url => ask({ type: 'photo', url }),
+    /** Opens the finder page. */
+    show: () => ask({ type: 'show' }),
+    /** eBay products to look up: [{ id, title, image, price, shipping, sold, row, own }]. { added, known, full } */
+    add: items => ask({ type: 'add', items }),
+    /** Everything in the finder, each with its state, match and profit. */
+    finds: () => ask({ type: 'finds' }),
+    got: ids => ask({ type: 'got', ids }),
+    drop: ids => ask({ type: 'drop', ids }),
   };
 })(globalThis);
