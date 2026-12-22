@@ -59,36 +59,8 @@
   const open = url => chrome.tabs.create({ url, index: page.tab.index + 1, windowId });
 
   // ── Are the pictures the same? ────────────────────────────
-  // Copies often use the maker's own photo. The pictures are the ones the page already shows, made very small and compared.
-  const prints = new Map();
-  async function print(url) {
-    if (!/^https:\/\/(i\.ebayimg\.com|m\.media-amazon\.com)\//.test(url || '')) return null;
-    if (!prints.has(url)) prints.set(url, (async () => {
-      const bitmap = await createImageBitmap(await (await fetch(url, { credentials: 'omit' })).blob());
-      const size = 96, big = new OffscreenCanvas(size, size).getContext('2d', { willReadFrequently: true });
-      big.fillStyle = '#fff'; big.fillRect(0, 0, size, size);
-      const k = size / Math.max(bitmap.width, bitmap.height);
-      big.drawImage(bitmap, 0, 0, bitmap.width * k, bitmap.height * k);
-      const px = big.getImageData(0, 0, size, size).data;
-      let l = size, t = size, r = -1, b = -1;   // cut off the white around the product: sites add different amounts
-      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const i = (y * size + x) * 4; if (px[i] + px[i + 1] + px[i + 2] < 720) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); } }
-      if (r - l < 8 || b - t < 8) return null;
-      const small = new OffscreenCanvas(9, 8).getContext('2d', { willReadFrequently: true });
-      small.imageSmoothingQuality = 'high'; small.drawImage(big.canvas, l, t, r - l + 1, b - t + 1, 0, 0, 9, 8);
-      const s = small.getImageData(0, 0, 9, 8).data, gray = i => s[i * 4] * 0.3 + s[i * 4 + 1] * 0.6 + s[i * 4 + 2] * 0.1, bits = [];
-      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits.push(gray(y * 9 + x) > gray(y * 9 + x + 1));
-      return bits;
-    })().catch(() => null));
-    return prints.get(url);
-  }
-  /** Item id → how far its picture is from the target's. Empty if the target has no usable picture. */
-  async function distances(target, items) {
-    const goal = await print(target?.image), found = new Map();
-    if (goal) await Promise.all(items.map(async i => { const p = await print(i.image); if (p) found.set(i.id, p.filter((bit, n) => bit !== goal[n]).length); }));
-    return found;
-  }
   async function comparePictures(mine, items = M.rank(kept.target, page.items).slice(0, 24).map(x => x.item)) {
-    const found = await distances(kept.target, items);
+    const found = await FLFinder.distances(kept.target, items);
     if (mine !== turn || !found.size) return;
     pictures = found;
     // Not while something is being typed: that would be lost.
@@ -97,26 +69,9 @@
 
   // ── Finding it on Amazon by itself ────────────────────────
   // One search at a time, in a tab behind this one that closes again. A robot check stops everything and is left to you.
-  const AT_ONCE = 10, PAUSE = 3000, sleep = ms => new Promise(r => setTimeout(r, ms));
-  const auto = { results: new Map(), line: [], busy: false, stopped: false, last: 0 };
+  const AT_ONCE = 10;
+  const auto = { results: new Map(), line: [], busy: false, stopped: false };
 
-  async function readBehind(url) {
-    const tab = await chrome.tabs.create({ url, active: false, windowId });
-    let stay = false;
-    try {
-      for (let i = 0; i < 100; i++) { const t = await chrome.tabs.get(tab.id); if (t.status === 'complete' && /^https:/.test(t.url || '')) break; await sleep(200); }
-      const got = (await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['page.js'] }))[0]?.result;
-      if (got?.kind === 'check') { stay = true; await chrome.tabs.update(tab.id, { active: true }); }
-      return got;
-    } finally { if (!stay) await chrome.tabs.remove(tab.id).catch(() => {}); }
-  }
-  async function matchFor(item) {
-    const got = await readBehind(M.searches(item)[0].url);
-    if (got?.kind === 'check') return { state: 'check' };
-    if (got?.site !== 'amazon') return { state: 'error' };
-    const first = M.rank(item, got.items || []).slice(0, 24).map(x => x.item), best = M.best(M.rank(item, first, await distances(item, first)));
-    return best ? { state: 'found', ...best } : { state: 'none' };
-  }
   function findAll(items) {
     for (const i of items.slice(0, AT_ONCE)) if (!/busy|wait/.test(auto.results.get(i.id)?.state)) { auto.results.set(i.id, { state: 'wait' }); auto.line.push(i); showAuto(i); }
     work();
@@ -127,9 +82,8 @@
     while (auto.line.length) {
       const item = auto.line.shift(), set = r => { auto.results.set(item.id, r); showAuto(item); };
       set({ state: 'busy' });
-      await sleep(Math.max(0, auto.last + PAUSE - Date.now()));
-      const r = await matchFor(item).catch(() => ({ state: 'error' }));
-      auto.last = Date.now(); set(r);
+      const r = await FLFinder.find(item, { windowId }).catch(() => ({ state: 'error' }));
+      set(r);
       if (r.state === 'check') { auto.stopped = true; stopLine(); }
     }
     auto.busy = false; showLine();
