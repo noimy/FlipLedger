@@ -63,7 +63,7 @@ test('every page, chart and CSV follows the toggle, and All is the sum', async (
     const csv = app.downloads.at(-1), h = id => app.el(id).innerHTML;
     seen[v] = {
       profit: money(h('statsGrid'), 'Net Profit'), revenue: money(h('statsGrid'), 'Gross Revenue'), net: money(h('statsGrid'), 'Net After Expenses'),
-      taxNet: money(h('taxDeduct'), 'Net Taxable Profit'), cogs: money(h('taxIncome'), 'COGS'), fees: money(h('feeSplit'), 'eBay Fees</div>'), expenses: money(h('expCats'), 'Software'),
+      taxNet: money(h('taxDeduct'), 'Net Taxable Profit'), cogs: money(h('taxIncome'), 'COGS'), fees: money(h('feeSplit'), 'eBay fees</span>'), expenses: money(h('expCats'), 'Software'),
       history: (h('histBody').match(/<tr/g) || []).length, csvRows: csv.text.split('\n').length - 1,
     };
     assert.equal(h('histBody').includes('Lamp'), v !== 'AirPods', `${v}: history`);
