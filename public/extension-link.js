@@ -12,8 +12,11 @@
   root.FLExtension = {
     ID, DOWNLOAD: 'https://github.com/noimy/FlipLedger/archive/refs/heads/main.zip',
     hello: () => ask({ type: 'hello' }),
-    /** Opens the finder page. */
-    show: () => ask({ type: 'show' }),
+    /** Opens the hunter, or page 'scanner' or 'tracker'. */
+    show: page => ask({ type: 'show', page }),
+    /** Amazon products whose price and stock it should follow: [{ id, title, sell, live }]. watched: what it saw last. */
+    watch: items => ask({ type: 'watch', items }),
+    watched: () => ask({ type: 'watched' }),
     /** eBay products to look up: [{ id, title, image, price, shipping, sold, row, own }]. { added, known, full } */
     add: items => ask({ type: 'add', items }),
     /** Everything in the finder, each with its state, match and profit. */
