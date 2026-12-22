@@ -11,7 +11,12 @@ chrome.action.onClicked.addListener(tab => {
 async function showFinder(windowId) {
   const url = chrome.runtime.getURL('products.html'), there = (await chrome.tabs.query({})).find(t => (t.url || t.pendingUrl) === url);
   if (there) { await chrome.tabs.update(there.id, { active: true }); await chrome.windows.update(there.windowId, { focused: true }); }
-  else await chrome.tabs.create({ url, windowId });
+  else {
+    // FlipLedger can run in a window of its own, as an app. That can't hold tabs, so the finder goes to a normal one.
+    const own = windowId === undefined ? null : await chrome.windows.get(windowId).catch(() => null);
+    const normal = own?.type === 'normal' ? own : (await chrome.windows.getAll({ windowTypes: ['normal'] })).sort((a, b) => b.focused - a.focused)[0];
+    if (normal) { await chrome.tabs.create({ url, windowId: normal.id }); await chrome.windows.update(normal.id, { focused: true }); } else await chrome.windows.create({ url });
+  }
   return { ok: true };
 }
 
