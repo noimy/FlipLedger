@@ -14,7 +14,7 @@ const id = n => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const PHOTO = 'https://i.ebayimg.com/images/g/x/s-l1600.jpg';
 const NAMES = ['Oak photo frame', 'Brass door bell', 'Garden hose reel', 'Paper lantern', 'Copper kettle', 'Chess board', 'Tin lunch box', 'Bird feeder', 'Yarn winder', 'Desk fan', 'Tea strainer', 'Rope ladder'];
 
-let db, ebay, ai, dbError, ran;
+let db, ebay, ai, dbError, ran, meta;
 /** A listing with everything filled in. */
 function ready(n, more = {}) {
   const account = more.account_id || ONE, facts = `Name: ${NAMES[n % NAMES.length]}\nColor: Green`;
@@ -34,7 +34,7 @@ beforeEach(() => {
     listings: [], suppliers: [], lister_settings: [settings(ONE), settings(TWO)], lister_unlock: [],
   };
   ebay = { offers: {}, published: [], withdrawn: [], calls: [], fail: null, next: 1000 };
-  ai = null; dbError = null; ran = []; delete process.env.ANTHROPIC_API_KEY;
+  ai = null; dbError = null; ran = []; meta = {}; delete process.env.ANTHROPIC_API_KEY;
 });
 
 const json = (data, status = 200) => new Response(data === null ? null : JSON.stringify(data), { status });
@@ -74,7 +74,7 @@ function fakeEbay(u, o) {
 }
 globalThis.fetch = async (url, o = {}) => {
   const u = new URL(url);
-  if (u.pathname === '/auth/v1/user') { const who = { 'jwt-a': 'user-a', 'jwt-b': 'user-b' }[o.headers.Authorization.slice(7)]; return who ? json({ id: who, user_metadata: {} }) : json({}, 401); }
+  if (u.pathname === '/auth/v1/user') { const who = { 'jwt-a': 'user-a', 'jwt-b': 'user-b' }[o.headers.Authorization.slice(7)]; return who ? json({ id: who, user_metadata: meta }) : json({}, 401); }
   if (u.host === 'db.test') return database(u, o);
   if (u.pathname === '/identity/v1/oauth2/token') return json({ access_token: 'access' });
   if (u.host === 'api.ebay.com') return fakeEbay(u, o);
@@ -314,4 +314,14 @@ test('writing with AI is off without a key, sends facts as data, and flags what 
   assert.equal((await call(writer, { items: Array(6).fill(items[0]) })).http, 400);
   assert.equal((await call(writer, { items: [{ facts: 'x'.repeat(4001) }] })).http, 400);
   assert.equal((await call(writer, { items }, 'jwt-b')).http, 403, 'someone without a connected account can\'t spend the owner\'s money');
+});
+
+test('warm-up: one on the first day, then twice as many each day, never over the limit', async () => {
+  const S = globalThis.FLStore, now = Date.parse('2026-05-10T12:00:00Z'), day = n => new Date(now - n * 864e5).toISOString();
+  assert.deepEqual([[], [day(0)], [day(1)], [day(1), day(1), day(3)], [1, 2, 3, 4, 5, 6, 7, 8].map(day)].map(p => S.warmLimit(p, 100, now)), [1, 1, 2, 4, 100]);
+  unlocked(); meta = { fl_warmup: { [ONE]: true } };
+  db.listings = [ready(1, { status: 'queued' }), ready(2, { status: 'queued' })];
+  assert.equal((await act('publish', { listing: id(1) })).http, 200);
+  assert.equal((await act('publish', { listing: id(2) })).code, 'daily_limit', 'the first day has one');
+  meta = {}; assert.equal((await act('publish', { listing: id(2) })).http, 200, 'without the switch only the limit counts');
 });
