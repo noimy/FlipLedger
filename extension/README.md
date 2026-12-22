@@ -18,11 +18,14 @@ other way round), with the profit after eBay fees. What you save shows up on the
    **Sold prices** opens what the same product really sold for. There the panel says how many sold in the last 30 days,
    for how much, and the most you could pay. Results that eBay added although they match fewer words are not counted.
 2. **Their items** and **What they sold** open a seller's page. **Remember** keeps the seller in *My list*.
-3. **Find on Amazon** opens the search. The panel puts the best match first and says why: barcode, brand, model number,
-   size, pack, color, picture.
-4. **Compare** opens that product next to the eBay item, with the profit. **Save to FlipLedger** fills in the Research
-   page; nothing is saved there until you press Save.
-5. To do several, tick them, click **Go through the ticked ones**, then **Next item** after each.
+3. Open an eBay product and the panel looks for it on Amazon by itself, in a tab behind the page that closes again. It
+   shows the best match, why it fits (barcode, brand, model number, size, pack, color, picture) and the profit. You can
+   switch this off under the product.
+4. On a page of results, **Find the first 10 on Amazon** does the same for each, one after the other. Press it
+   again for the next 10, or tick items to choose which.
+5. **Check it** opens the match next to the eBay item. **Save this match** keeps it in *My list* and fills in the Research
+   page; nothing is saved there until you press Save. A product you had saved without a cost gets the match added to it.
+6. Nothing found? **Open Amazon** shows the whole search, with the best match first and **Compare** on each.
 
 A match is a guess. Look at both products yourself, above all size, color and how many are in the pack.
 
@@ -33,7 +36,9 @@ from Amazon after the sale and sending it to your buyer.
 
 - It reads the eBay or Amazon page in front, while the panel is open. On other sites it sees only the title and link of
   the tab you click it on.
-- Every page it opens is one you clicked for. It does not go through shops by itself, and it leaves robot checks to you.
+- By itself it opens one Amazon search for an eBay product you open. For a list it does so when you press the button: at
+  most 10 at a time, a few seconds apart. If Amazon asks for a robot check, it stops and leaves that to you.
+- Amazon's conditions do not allow automated reading of its pages, so use this on a small scale and at your own choice.
 - The list is kept in this browser. Nothing is sent anywhere except to FlipLedger, when you press Save.
 - eBay and Amazon can change their pages. If a price or title is missing or wrong, `page.js` is the file to fix.
 
