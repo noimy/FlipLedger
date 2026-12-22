@@ -12,7 +12,7 @@
   let app = null;
 
   // Lists are redrawn from here. Forms keep their own text and are never redrawn while someone types.
-  const S = { tab: 'find', found: null, seller: '', show: STEP, items: [], sellers: [], sources: [], who: null, loadedAt: 0, trouble: '', edit: null, ticket: 0, repaint: false, hits: new Map(), line: [], looking: false };
+  const S = { tab: 'find', found: null, seller: '', show: STEP, items: [], sellers: [], sources: [], who: null, loadedAt: 0, trouble: '', edit: null, ticket: 0, repaint: false, hits: new Map(), jobs: new Map(), line: [], looking: false, halt: false };
 
   const esc = v => app.esc(v);
   const usd = n => (n === null || n === undefined ? '—' : app.money(n));
@@ -72,6 +72,12 @@
     #rs-root .rs-hit>div{flex:1;min-width:0;}
     #rs-root .rs-hit ul{list-style:none;margin:4px 0;}
     #rs-root .rs-hit .rs-row{margin-top:5px;}
+    #rs-root .rs-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0;}
+    #rs-root .rs-pair>div{min-width:0;}
+    #rs-root .rs-big{width:100%;height:280px;object-fit:contain;background:#fff;border-radius:var(--r);display:block;margin:4px 0 6px;}
+    #rs-root .rs-more{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:5px;margin-bottom:6px;}
+    #rs-root .rs-more img{width:100%;height:110px;object-fit:contain;background:#fff;border-radius:4px;}
+    #rs-root .rs-pair ul{list-style:none;margin:4px 0;}
     #rs-editor{border-color:var(--accent);}
     #rs-editor .card-title{display:flex;justify-content:space-between;align-items:center;gap:8px;outline:none;}
     @media (max-width:768px){
@@ -81,6 +87,9 @@
       #rs-root .modal-close{min-width:36px;}
       #rs-root .rs-text,#rs-root .rs-warn{font-size:12px;}
       #rs-root .rs-meta{font-size:11px;}
+      #rs-root .rs-big{height:170px;}
+      #rs-root .rs-more{grid-template-columns:1fr 1fr;}
+      #rs-root .rs-more img{height:80px;}
       #rs-root .rs-rival{min-height:40px;}
       /* Rows become blocks, so the buttons aren't off the side of a phone */
       #rs-root .rs-list table,#rs-root .rs-list tbody{display:block;}
@@ -131,7 +140,7 @@
         <div id="rs-results"></div>
       </div>
 
-      <div id="rs-tab-saved" class="rs-off"><div class="rs-text rs-status" id="rs-savedmsg" role="status" style="margin:0 0 8px;"></div><div class="rs-row" id="rs-finder" style="margin:0 0 8px;"></div><div id="rs-saved"></div></div>
+      <div id="rs-tab-saved" class="rs-off"><div class="rs-text rs-status" id="rs-savedmsg" role="status" style="margin:0 0 8px;"></div><div class="rs-row" id="rs-finder" style="margin:0 0 8px;"></div><div id="rs-ask"></div><div id="rs-saved"></div></div>
 
       <div id="rs-tab-sellers" class="rs-off">
         <div class="sec">Add a seller to watch</div>
@@ -170,6 +179,7 @@
     el.addEventListener('change', onChange);
     el.addEventListener('focusout', () => setTimeout(() => S.repaint && paintFound(), 150));
     el.addEventListener('keydown', ev => { if (ev.key === 'Escape' && S.edit && $('rs-editor').contains(ev.target)) closeEdit(); });
+    document.addEventListener('keydown', onKey);
     el.addEventListener('error', ev => { if (ev.target.classList?.contains('rs-thumb')) ev.target.style.visibility = 'hidden'; }, true);
   }
 
@@ -219,7 +229,7 @@
     const who = db ? app.accounts().map(a => a.id).sort().join() : '';
     if (who !== S.who) {
       if (S.who) closeEdit(true);
-      Object.assign(S, { who, items: [], sellers: [], sources: [], loadedAt: 0, hits: new Map(), line: [] });
+      Object.assign(S, { who, items: [], sellers: [], sources: [], loadedAt: 0, hits: new Map(), jobs: new Map(), line: [], halt: S.looking });
     }
     if (!db) { S.trouble = `${cantSave()} The CSV import, search links and profit math still work.`; return paint(); }
     if (Date.now() - S.loadedAt < 30000) return;
@@ -522,8 +532,9 @@
   const none = (icon, title, text) => `<div class="tbl-wrap"><div class="empty"><div class="empty-icon">${icon}</div><div class="empty-title">${title}</div><div>${text}</div></div></div>`;
 
   // ── Finding it on Amazon ───────────────────────────────────
-  // The Chrome extension does the looking, in this browser. Here is the queue, what it found, and what is done with it.
-  const AT_ONCE = 10, has = v => v !== null && v !== undefined;
+  // The Chrome extension opens the pages, in this browser. Here is the queue: each result on Amazon's first page gets a yes, a no,
+  // or a question for the person. A question waits while the other products go on.
+  const AT_ONCE = 10, OPEN_MOST = 8, PHOTOS = 8, has = v => v !== null && v !== undefined;
   const toFind = () => inView(S.items).filter(r => !has(r.cost) && !S.hits.has(r.id));
   const hitCost = hit => (has(hit.item.price) ? Math.round((hit.item.price + (hit.item.shipping || 0)) * 100) / 100 : null);
   /** Your own price; without one, what the eBay listing asks. */
@@ -537,54 +548,118 @@
 
   function paintFinder() {
     const n = Math.min(toFind().length, AT_ONCE), good = goodOnes().length;
-    $('rs-finder').innerHTML = (S.looking ? `<button type="button" class="btn btn-ghost" data-do="stop-finding"${S.line.length ? '' : ' disabled'}>Stop</button><span class="rs-text">Looking on Amazon${S.line.length ? `, ${S.line.length} waiting` : ''}. Keep Chrome open.</span>`
+    $('rs-finder').innerHTML = (S.looking ? `<button type="button" class="btn btn-ghost" data-do="stop-finding"${S.halt ? ' disabled' : ''}>Stop</button><span class="rs-text">Going through Amazon's results${S.line.length ? `, ${S.line.length} waiting` : ''}. Keep Chrome open.</span>`
       : n ? `<button type="button" class="btn btn-primary" data-do="find-all">Find ${n} without a cost on Amazon</button>` : '')
       + (good ? `<button type="button" class="btn btn-ghost" data-do="use-good">Use the ${many(good, 'good match').replace(/matchs$/, 'matches')}</button>` : '');
   }
+  function hitFacts(r, hit) {
+    const cost = hitCost(hit), profit = hitProfit(r, hit);
+    return `<div class="rs-text"><b>${usd(cost)}</b>${has(hit.item.shipping) ? ' with shipping' : ', delivery cost not shown'}${profit === null ? '' : `. <b class="${profit >= prefs().min ? 'g' : 'r'}">${app.money(profit)} profit</b> at ${usd(hitPrice(r, hit))}`}</div>
+      <ul class="rs-text">${(hit.reasons || []).slice(0, 6).map(x => `<li><span class="${x.good ? 'g' : 'r'}">${x.good ? '✓' : '✕'}</span> ${esc(x.text)}</li>`).join('')}</ul>`;
+  }
+  // ── The question ───────────────────────────────────────────
+  // In the order they came up, so that the one being looked at is never swapped for another just before a click
+  const asking = () => inView(S.items).filter(r => S.hits.get(r.id)?.state === 'ask').sort((a, b) => S.hits.get(a.id).turn - S.hits.get(b.id).turn);
+  let asked = '', turn = 0;
+  function paintAsk() {
+    const rows = asking(), r = rows[0], hit = r && S.hits.get(r.id), pic = (u, cls) => { const url = R.safeUrl(u); return url ? `<img class="${cls}" src="${esc(url)}" alt="" referrerpolicy="no-referrer">` : ''; };
+    const side = (name, title, url, photos, more) => `<div><div class="rs-meta">${name}</div>${pic(photos[0], 'rs-big')}${hit.more ? `<div class="rs-more">${photos.slice(1, 9).map(u => pic(u)).join('')}</div>` : ''}${nameLink(title, url)}${more}</div>`;
+    const html = !r ? '' : `<div class="card" role="group" aria-label="Is this the same product?"><div class="card-title">Is this the same product?</div>
+      <div class="rs-text">${esc(hit.left ? many(hit.left, 'more result') + ' after this one' : 'This is the last result')}${rows.length > 1 ? `. ${many(rows.length - 1, 'more product')} waiting for an answer` : ''}.</div>
+      <div class="rs-pair">${side('eBay, what you saved', hit.ebay.title || r.title, r.ebay_item_id ? 'https://www.ebay.com/itm/' + r.ebay_item_id : '', hit.ebay.photos, '')}${side('Amazon', hit.item.title, hit.item.url, hit.item.photos, hitFacts(r, hit))}</div>
+      <div class="rs-row"><button type="button" class="btn btn-primary" data-do="ask-yes" data-id="${r.id}">Yes (Y)</button><button type="button" class="btn btn-ghost" data-do="ask-no" data-id="${r.id}">No (N)</button>${hit.more || Math.max(hit.ebay.photos.length, hit.item.photos.length) < 2 ? '' : `<button type="button" class="btn btn-ghost" data-do="ask-more" data-id="${r.id}">More photos (M)</button>`}<button type="button" class="btn btn-ghost" data-do="skip" data-id="${r.id}">Skip this product</button></div>
+      <div class="rs-meta">Yes saves its cost and link. Check size, color and how many are in the pack.</div></div>`;
+    if (html !== asked || !$('rs-ask').innerHTML) $('rs-ask').innerHTML = asked = html;   // not redrawn while someone is on its buttons
+  }
+  function onKey(ev) {
+    const what = { y: 'ask-yes', n: 'ask-no', m: 'ask-more' }[ev.key?.toLowerCase()];
+    if (!what || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || S.tab !== 'saved' || S.edit || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target?.tagName) || !$('rs-ask')?.offsetParent) return;
+    const b = $('rs-ask').querySelector(`[data-do="${what}"]`);
+    if (b && !b.disabled) { ev.preventDefault(); b.click(); }
+  }
+
   function hitCard(r) {
     const hit = S.hits.get(r.id), line = t => `<div class="rs-meta" role="status">${t}</div>`, site = hit?.site === 'ebay' ? 'eBay' : 'Amazon';
     if (!hit) return '';
     if (hit.state === 'wait') return line('Waiting its turn…');
-    if (hit.state === 'busy') return line('Reading the eBay listing and looking on Amazon. This can take half a minute…');
-    if (hit.state === 'none') return line('Nothing like it on the first page of Amazon.');
+    if (hit.state === 'busy') return line(esc(hit.doing || 'Reading the eBay listing and searching Amazon…'));
+    if (hit.state === 'none') return line(`No match on the first page of Amazon.${hit.seen ? ` ${many(hit.seen, 'result')} checked.` : ''}`);
     if (hit.state === 'check') return line(`${site} wants to check that a person is there. Answer it in its tab, then try again.`);
+    if (hit.state === 'ask') return line('Is it this one? The question is at the top of this page.');
     if (hit.state !== 'found') return line(`${site} could not be read. Try again later.`);
-    const cost = hitCost(hit), profit = hitProfit(r, hit), img = R.safeUrl(hit.item.image);
+    const img = R.safeUrl(hit.item.image);
     return `<div class="rs-hit">${img ? `<img class="rs-thumb" src="${esc(img)}" alt="" referrerpolicy="no-referrer">` : ''}<div>
       <div class="rs-row" style="margin:0 0 3px;"><span class="badge ${{ exact: 'bg', likely: 'by' }[hit.level] || 'bp'}">${SURE[hit.level] || SURE.unsure}</span><span class="rs-meta">on Amazon, ${+hit.score || 0} of 100</span></div>
       ${nameLink(hit.item.title, hit.item.url)}
-      <div class="rs-text"><b>${cost === null ? 'No price shown, so it may be out of stock' : usd(cost)}</b>${cost === null ? '' : has(hit.item.shipping) ? ' with shipping' : ', delivery cost not shown'}${profit === null ? '' : `. <b class="${profit >= prefs().min ? 'g' : 'r'}">${app.money(profit)} profit</b> at ${usd(hitPrice(r, hit))}`}</div>
-      <ul class="rs-text">${(hit.reasons || []).slice(0, 5).map(x => `<li><span class="${x.good ? 'g' : 'r'}">${x.good ? '✓' : '✕'}</span> ${esc(x.text)}</li>`).join('')}</ul>
+      ${hitFacts(r, hit)}
       ${hit.ebay?.read === false && r.ebay_item_id ? '<div class="rs-meta">eBay did not show the listing, so only its title and photo were compared.</div>' : ''}
-      <div class="rs-row">${cost === null ? '' : `<button type="button" class="btn btn-primary" data-do="use-hit" data-id="${r.id}">Use this</button>`}<button type="button" class="btn btn-ghost" data-do="drop-hit" data-id="${r.id}">Not this one</button></div></div></div>`;
+      <div class="rs-row"><button type="button" class="btn btn-primary" data-do="use-hit" data-id="${r.id}">Use this</button><button type="button" class="btn btn-ghost" data-do="drop-hit" data-id="${r.id}">Not this one</button></div></div></div>`;
   }
 
   async function findOn(rows) {
-    if (!await FLExtension.hello()) return say('rs-savedmsg', `This needs the FlipLedger Chrome extension, version 2.3.0 or newer, in Chrome on a computer. ${out(FLExtension.DOWNLOAD, 'Download')} Unzip it, open chrome://extensions, press Load unpacked and choose the "extension" folder. Then reload this page.`);
+    const there = await FLExtension.hello(), [big, small] = (there?.version || '0.0').split('.').map(Number);
+    if (big < 2 || (big === 2 && small < 4)) return say('rs-savedmsg', `This needs the FlipLedger Chrome extension, version 2.4.0 or newer, in Chrome on a computer.${there ? ` You have ${esc(there.version)}.` : ''} ${out(FLExtension.DOWNLOAD, 'Download')} Unzip it, open chrome://extensions, press Load unpacked and choose the "extension" folder. Then reload this page.`);
     say('rs-savedmsg', '');
-    for (const r of rows.slice(0, AT_ONCE)) if (!/wait|busy/.test(S.hits.get(r.id)?.state)) { S.hits.set(r.id, { state: 'wait' }); S.line.push(r.id); }
+    for (const r of rows.slice(0, AT_ONCE)) if (!/wait|busy/.test(S.hits.get(r.id)?.state)) { S.jobs.delete(r.id); queue(r.id); }
+    return goOn();
+  }
+  function queue(id, first) { S.hits.set(id, { state: 'wait' }); S.line[first ? 'unshift' : 'push'](id); }
+  async function goOn() {
     paintSaved();
     if (S.looking) return;
-    S.looking = true;
+    S.looking = true; S.halt = false;
     while (S.line.length) {
-      const id = S.line.shift(), hits = S.hits, r = S.items.find(i => i.id === id);
+      const id = S.line.shift(), hits = S.hits, jobs = S.jobs, r = S.items.find(i => i.id === id);
       if (!r) { hits.delete(id); continue; }
-      hits.set(id, { state: 'busy' }); paintSaved();
-      const hit = await FLExtension.find({ id: r.ebay_item_id || '', title: r.title, image: r.image_url || '' }) || { state: 'error', site: 'amazon' };
-      hits.set(id, hit);
-      if (hit.state === 'check') stopFinding();   // a robot check: the rest is not tried
+      const job = jobs.get(id) || { left: null, seen: 0 }; jobs.set(id, job);
+      const hit = await nextResult(r, job, doing => { if (hits === S.hits) { hits.set(id, { state: 'busy', doing }); paintSaved(); } }).catch(err => { console.error(err); return { state: 'error', site: 'amazon' }; });
+      if (hit) hits.set(id, hit); else hits.delete(id);
+      if (!/ask|found/.test(hit?.state)) jobs.delete(id);
+      if (hit?.state === 'check') stopFinding();   // a robot check: the rest is not tried
+      if (hits !== S.hits) S.halt = false;   // somebody else signed in meanwhile
       paintSaved();
     }
-    S.looking = false; paintSaved();
+    S.looking = S.halt = false; paintSaved();
+    if (!FLPhotoCheck.works()) say('rs-savedmsg', 'The photo check could not run in this browser, so you are asked about more of them.');
   }
-  function stopFinding() { for (const id of S.line.splice(0)) S.hits.delete(id); paintSaved(); }
+  /** Goes on through the results until one is a match or a question. null: stopped. */
+  async function nextResult(r, job, tell) {
+    const photo = FLExtension.photo, stopped = () => S.halt;
+    if (!job.left) {
+      tell('Reading the eBay listing and searching Amazon…');
+      const got = await FLExtension.list({ id: r.ebay_item_id || '', title: r.title, image: r.image_url || '' });
+      if (got?.state !== 'found') return got || { state: 'error', site: 'amazon' };
+      if (stopped()) return null;
+      tell('Comparing the photos of the results…');
+      job.ebay = got.ebay; job.left = []; job.seen = got.ranked.length;
+      const mine = got.ebay.photos.slice(0, PHOTOS), scores = await Promise.all(got.ranked.map(x => (x.item.image ? FLPhotoCheck.compare(mine, [x.item.image], photo) : [])));
+      got.ranked.forEach((x, i) => { if (FLPhotoCheck.decide(x.match, scores[i]) !== 'no') job.left.push({ item: x.item, rank: x.match.score / 100 + (scores[i][0] || 0) }); });
+      job.left = job.left.sort((a, b) => b.rank - a.rank).slice(0, OPEN_MOST); job.of = job.left.length;
+    }
+    while (job.left.length) {
+      if (stopped()) return null;
+      const c = job.left.shift();
+      tell(`Looking at ${job.of - job.left.length} of the ${job.of} closest results…`);
+      const got = await FLExtension.open(job.ebay, c.item) || { state: 'error', site: 'amazon' };
+      if (/check|error/.test(got.state)) return got;
+      if (got.state !== 'found' || !has(got.item.price)) continue;   // gone, or out of stock
+      const say = FLPhotoCheck.decide(got.match, await FLPhotoCheck.compare(job.ebay.photos.slice(0, PHOTOS), got.item.photos.slice(0, PHOTOS), photo));
+      if (say === 'no') continue;
+      const level = say === 'yes' && got.match.level !== 'exact' ? 'likely' : got.match.level;
+      return { state: say === 'yes' ? 'found' : 'ask', level, score: got.match.score, reasons: got.match.reasons, ebay: job.ebay, item: got.item, left: job.left.length, turn: ++turn };
+    }
+    return { state: 'none', seen: job.seen };
+  }
+  function stopFinding() { S.halt = S.looking; for (const id of S.line.splice(0)) { S.hits.delete(id); S.jobs.delete(id); } paintSaved(); }
+  /** Not this one: on to the next result. */
+  function notThis(id) { queue(id, true); return goOn(); }
 
   /** Puts what was found into the saved product. Your price, note and account stay. */
   async function useHit(r) {
     const hit = S.hits.get(r.id), patch = { source: 'amazon', source_url: hit.item.url, cost: hitCost(hit), confidence: SURE[hit.level] ? hit.level : 'unsure', ...(+r.target_price ? {} : { target_price: hitPrice(r, hit) }) };
     const problem = await update('research_items', r.id, patch);
     if (problem) { say('rs-savedmsg', esc(problem), true); return false; }
-    putItem({ ...r, ...patch }); S.hits.delete(r.id);
+    putItem({ ...r, ...patch }); S.hits.delete(r.id); S.jobs.delete(r.id);
     return true;
   }
   async function useHits(b, rows) {
@@ -596,7 +671,7 @@
   }
 
   function paintSaved() {
-    paintFinder();
+    paintFinder(); paintAsk();
     const rows = inView(S.items), p = prefs();
     if (!rows.length) { $('rs-saved').innerHTML = none('🔖', 'No saved products', 'Search a seller or read a CSV file, then press Match or Watch price.'); return; }
     $('rs-saved').innerHTML = `<div class="rs-text" style="margin-bottom:7px;">Profit uses your ad rate of ${p.ad}% and ${p.tax}% sales tax from this device. eBay prices are ${NOT_SOLD}, and only change when you press Check price.</div>
@@ -729,7 +804,16 @@
       if (r && (!has(r.cost) || confirm(`Replace your cost of ${usd(+r.cost)} and the link with this one?`))) return useHits(b, [r]);
     },
     'use-good': b => useHits(b, goodOnes()),
-    'drop-hit': b => { S.hits.delete(b.dataset.id); paintSaved(); },
+    'drop-hit': b => notThis(b.dataset.id),
+    'ask-yes': b => {
+      const r = S.items.find(i => i.id === b.dataset.id), hit = r && S.hits.get(r.id);
+      if (hit?.state !== 'ask' || (has(r.cost) && !confirm(`Replace your cost of ${usd(+r.cost)} and the link with this one?`))) return;
+      if (hit.level !== 'exact') hit.level = 'likely';   // a person looked at it
+      return useHits(b, [r]);
+    },
+    'ask-no': b => S.hits.get(b.dataset.id)?.state === 'ask' && notThis(b.dataset.id),
+    'ask-more': b => { S.hits.get(b.dataset.id).more = true; paintAsk(); },
+    skip: b => { S.hits.delete(b.dataset.id); S.jobs.delete(b.dataset.id); paintSaved(); },
     'remove-item': b => removeFrom('research_items', 'items', b.dataset.id, 'Remove this product from your saved list? This can\'t be undone.', 'rs-savedmsg'),
     'remove-seller': b => removeFrom('research_sellers', 'sellers', b.dataset.id, 'Stop watching this seller?', 'rs-sellermsg'),
     'remove-source': b => removeFrom('research_sources', 'sources', b.dataset.id, 'Remove this supplier? Products you saved stay.', 'rs-sourcemsg'),

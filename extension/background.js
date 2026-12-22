@@ -7,15 +7,19 @@ chrome.action.onClicked.addListener(tab => {
   chrome.runtime.sendMessage('clicked').catch(() => {});   // nobody listens yet if the panel was closed: it looks by itself when it opens
 });
 
-// FlipLedger asks for one product at a time. The manifest lets only that site in, and it gets the result and nothing else.
+// FlipLedger asks: for the list of results for one product, for one of those results, or for a photo to compare.
+// The manifest lets only that site in. Pages are opened one at a time.
 let line = Promise.resolve();
+const words = (v, most = 300) => (typeof v === 'string' ? v.slice(0, most) : ''), texts = v => (Array.isArray(v) ? v.slice(0, 12).map(x => words(x, 500)) : []);
+const product = p => ({ ...Object.fromEntries(['title', 'brand', 'mpn', 'model', 'image', 'stock'].map(k => [k, words(p?.[k], 500)])), photos: texts(p?.photos), codes: texts(p?.codes), price: p?.price ?? null, shipping: p?.shipping ?? null });
 chrome.runtime.onMessageExternal.addListener((ask, from, answer) => {
   if (new URL(from.url).origin !== 'https://flipledger-seven.vercel.app') return;
   if (ask?.type === 'hello') return void answer({ version: chrome.runtime.getManifest().version });
-  if (ask?.type !== 'find' || !from.tab) return;
-  const words = v => (typeof v === 'string' ? v.slice(0, 300) : '');
-  const item = { id: /^\d{9,15}$/.test(ask.id) ? ask.id : '', title: words(ask.title), image: words(ask.image) };
-  line = line.then(() => FLFinder.findListing(item, from.tab.windowId)).then(r => answer(r.item ? { state: r.state, ebay: r.ebay, level: r.match.level, score: r.match.score, reasons: r.match.reasons, item: { id: r.item.id, url: r.item.url, title: r.item.title, image: r.item.image, price: r.item.price, shipping: r.item.shipping } } : r))
-    .catch(() => answer({ state: 'error', site: '' }));
+  if (ask?.type === 'photo') { FLFinder.photo(words(ask.url, 500)).catch(() => null).then(answer); return true; }
+  const windowId = from.tab?.windowId;
+  const job = ask?.type === 'list' ? () => FLFinder.list({ id: /^\d{9,15}$/.test(ask.id) ? ask.id : '', title: words(ask.title), image: words(ask.image, 500) }, windowId)
+    : ask?.type === 'open' && /^[A-Z0-9]{10}$/.test(ask.item?.id) ? () => FLFinder.open(product(ask.ebay), { ...product(ask.item), id: ask.item.id, url: 'https://www.amazon.com/dp/' + ask.item.id }, windowId) : null;
+  if (!job || windowId === undefined) return;
+  line = line.then(job).then(answer).catch(() => answer({ state: 'error', site: '' }));
   return true;   // the answer comes later
 });

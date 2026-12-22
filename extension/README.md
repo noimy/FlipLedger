@@ -13,10 +13,16 @@ other way round), with the profit after eBay fees. What you save shows up on the
 
 ## Use it from FlipLedger
 
-On the Research page, under **Saved products**, press **Find on Amazon**. This extension then reads the eBay listing, searches
-Amazon by name and barcode, opens up to three products to compare barcode, model, size and photos, and sends the best one
-back to that page. Its tabs open behind FlipLedger and close again. Nothing is saved until you press **Use this**. Only
-FlipLedger's own address can ask for this.
+On the Research page, under **Saved products**, press **Find on Amazon**. For each product:
+
+1. This extension reads the eBay listing and the first page of Amazon's results.
+2. FlipLedger compares the photos with a small free model that runs in your browser (about 23 MB, downloaded once; no key,
+   no cost, and your photos aren't uploaded). Results that are clearly something else are dropped without opening them.
+3. The closest ones, eight at most, are opened one by one. A sure match is shown with its profit. When it isn't sure, the
+   page asks you: **Y** yes, **N** no, **M** more photos. The other products go on meanwhile.
+
+Nothing is saved until you press **Yes**, **Use this** or **Use the good matches**. Only FlipLedger's own address can ask
+this extension for anything.
 
 ## Use the panel
 

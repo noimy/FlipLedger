@@ -240,11 +240,16 @@ try {
   await visit('https://flipledger-seven.vercel.app/?2'); await until('FlipLedger again', () => inPage('location.search === "?2" && location.host === "flipledger-seven.vercel.app" && document.readyState === "complete"')); await inPage(LINK + ';1');
   assert.deepEqual(await inPage('FLExtension.hello()'), { version: JSON.parse(fs.readFileSync(path.join(EXTENSION, 'manifest.json'), 'utf8')).version });
   const frontTab = () => P('chrome.tabs.query({ active: true }).then(t => t[0].id)'), was = await frontTab(), open = await P(`chrome.tabs.query({}).then(t => t.length)`);
-  const hit = await inPage("FLExtension.find({ id: '110000000001', title: 'Lamp', image: '' })");
-  assert.equal(hit.state, 'found'); assert.equal(hit.level, 'exact'); assert.deepEqual(hit.item, { id: 'B0TESTLMP1', url: 'https://www.amazon.com/dp/B0TESTLMP1', title: 'LED Desk Lamp, 12 inch, Dimmable, USB Charging Port, BW-2040, White', image: 'https://m.media-amazon.com/images/I/lampSmall.png', price: 17.49, shipping: 0 });
-  assert.match(hit.reasons.map(r => r.text).join(' | '), /Same barcode.*2 of the same photos/); assert.deepEqual(hit.ebay, { read: true, price: 39.99, shipping: 0 });
+  const got = await inPage("FLExtension.list({ id: '110000000001', title: 'Lamp', image: '' })");
+  assert.equal(got.state, 'found'); assert.deepEqual(got.ranked.map(x => x.item.id).sort(), ['B0TESTLMP1', 'B0TESTLMP2', 'B0TESTMUG1'], 'every result, also the ones that do not fit'); assert.equal(got.ranked[0].item.id, 'B0TESTLMP1');
+  assert.deepEqual([got.ebay.read, got.ebay.price, got.ebay.shipping, got.ebay.codes, got.ebay.photos.length], [true, 39.99, 0, ['0712345678904'], 2]);
+  const hit = await inPage(`FLExtension.open(${JSON.stringify(got.ebay)}, ${JSON.stringify(got.ranked[0].item)})`);
+  assert.equal(hit.state, 'found'); assert.equal(hit.match.level, 'exact'); assert.equal(hit.match.against, 0); assert.deepEqual([hit.item.id, hit.item.url, hit.item.price, hit.item.shipping, hit.item.photos.length], ['B0TESTLMP1', 'https://www.amazon.com/dp/B0TESTLMP1', 17.49, 0, 2]);
+  assert.match(hit.match.reasons.map(r => r.text).join(' | '), /Same barcode.*2 of the same photos/);
+  assert.match(await inPage("FLExtension.photo('https://i.ebayimg.com/images/g/lamp/s-l1600.png')"), /^data:image\/png;base64,iVBOR/); assert.equal(await inPage("FLExtension.photo('https://www.amazon.com/s')"), null, 'photos of the two sites, and nothing else');
+  assert.equal(await inPage("FLExtension.open({}, { id: '../x' })"), null, 'only an Amazon product number');
   assert.equal(await frontTab(), was, 'FlipLedger stays in front'); assert.equal(await P(`chrome.tabs.query({}).then(t => t.length)`), open, 'its tabs are closed again');
-  step('FlipLedger asks, and the extension finds the exact product by barcode, model and photos');
+  step('FlipLedger asks: every result of the first page, one product compared by barcode, model and photos, and photos to look at');
 
   assert.deepEqual(problems, [], 'no errors in the panel');
   const hosts = new Set(asked.map(a => a.split('/')[0]));
