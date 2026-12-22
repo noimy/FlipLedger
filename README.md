@@ -92,8 +92,12 @@ They only add things: the old `user_data` table is copied from, never changed, a
 
 - **Research**: search eBay or import a CSV, find a match, and save its cost and your confidence in it.
 - **Lister**: paste a batch, review it in a table, publish to the account you confirm by name. The first listing goes out
-  alone; more than one is only possible after you have looked at it on eBay and unlocked the rest.
+  alone; more than one is only possible after you have looked at it on eBay and unlocked the rest. Publishing settings has a warm-up
+  for new accounts: 1 listing on the first day, then 2, 4, 8 and so on. New photos can be put on white by a small free model in the browser.
 - **Orders**: orders to ship, tracking, supplier orders as CSV, and price and stock checks of wholesale suppliers.
+- **Store Tools**: every live eBay listing, also those not made here. What sold out on Amazon (set to 0 with a click, or by itself
+  if you switch that on), products listed twice, and offers to buyers who watch something or have it in the cart.
+  To link a listing to Amazon it uses the Amazon link in FlipLedger, or an Amazon number in the SKU on eBay.
 - **Chrome extension**: `extension/README.md` explains how to add it to Chrome.
 
 What the app will not do, because eBay does not allow it:
