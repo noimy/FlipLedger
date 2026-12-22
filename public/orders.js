@@ -23,26 +23,26 @@
     .od-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:8px;}
     .od-bar .sec{margin:0;}
     .od-btns{display:flex;flex-wrap:wrap;gap:7px;}
-    .od-mute{font-size:11px;color:var(--text2);line-height:1.5;}
-    .od-acct{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--text2);margin:12px 0 6px;}
+    .od-mute{font-size:13px;color:var(--text2);line-height:1.5;}
+    .od-acct{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text2);margin:12px 0 6px;}
     .od-order{display:grid;grid-template-columns:minmax(0,1fr) 130px 130px 260px;gap:6px 14px;align-items:center;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border2);border-radius:var(--r);padding:10px 12px;margin-bottom:7px;}
     .od-order.od-late{border-left-color:var(--red-light);} .od-order.od-soon{border-left-color:var(--yellow-light);}
     .od-item{color:var(--text);font-weight:500;overflow-wrap:anywhere;margin-bottom:3px;}
     .od-item .badge{margin-left:5px;vertical-align:1px;}
-    .od-lbl{font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px;}
+    .od-lbl{font-size:11.5px;color:var(--text2);margin-bottom:2px;}
     .od-act{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;}
     .od-act .od-mute{width:100%;text-align:right;}
     .od-alert{border-color:var(--red);background:var(--red-dim);}
     .od-alert .tbl-wrap{margin:10px 0;max-height:320px;overflow:auto;}
-    .od-note{font-size:11px;line-height:1.5;color:var(--yellow-light);background:var(--yellow-dim);border:1px solid var(--yellow);border-radius:var(--r);padding:8px 12px;margin-bottom:8px;}
-    .od-switch{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer;min-height:36px;}
+    .od-note{font-size:13px;line-height:1.5;color:var(--yellow-light);background:var(--yellow-dim);border:1px solid var(--yellow);border-radius:var(--r);padding:8px 12px;margin-bottom:8px;}
+    .od-switch{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text);cursor:pointer;min-height:36px;}
     .od-switch input{width:17px;height:17px;accent-color:var(--accent);flex-shrink:0;}
-    .od-rules{font-size:11px;color:var(--text2);line-height:1.6;margin:10px 0 0;padding-left:16px;}
+    .od-rules{font-size:13px;color:var(--text2);line-height:1.6;margin:10px 0 0;padding-left:16px;}
     .od-scroll{overflow-x:auto;} .od-scroll table{min-width:760px;}
     .od-wrap{white-space:normal;max-width:260px;min-width:150px;color:var(--text);overflow-wrap:anywhere;}
     .od-modal .fgrp input,.od-modal .fgrp select{min-height:34px;}
-    .od-modal p{font-size:12px;line-height:1.55;color:var(--text2);margin-bottom:10px;}
-    .od-err{color:var(--red-light);font-size:12px;line-height:1.5;margin-top:8px;} .od-err:empty{display:none;}
+    .od-modal p{font-size:13.5px;line-height:1.55;color:var(--text2);margin-bottom:10px;}
+    .od-err{color:var(--red-light);font-size:13.5px;line-height:1.5;margin-top:8px;} .od-err:empty{display:none;}
     @media (max-width:1024px){.od-order{grid-template-columns:minmax(0,1fr) 110px 110px;}.od-act{grid-column:1/-1;justify-content:flex-start;}.od-act .od-mute{text-align:left;}}
     @media (max-width:768px){
       .od-order{grid-template-columns:1fr 1fr;}.od-items{grid-column:1/-1;}
@@ -152,12 +152,12 @@
     const html = page();
     if (html !== shown) { shown = html; el.innerHTML = html; }
   }
-  const empty = (icon, title, body) => `<div class="empty"><div class="empty-icon">${icon}</div><div class="empty-title">${esc(title)}</div><div>${esc(body)}</div></div>`;
+  const empty = (icon, title, body) => `<div class="empty"><div class="empty-icon">${FLPages.icon(icon)}</div><div class="empty-title">${esc(title)}</div><div>${esc(body)}</div></div>`;
 
   function page() {
     const no = app.whyNot();
-    if (!app.db()) return empty('🚚', 'Orders', no || 'Sign in to use this page.');
-    if (!S.data) return S.error ? empty('🚚', S.upgrade ? 'Not ready yet' : 'Not loaded', S.error) + (S.upgrade ? '' : '<div style="text-align:center"><button class="btn btn-ghost od-tap" data-od="reload">Try again</button></div>') : empty('🚚', 'Loading orders…', '');
+    if (!app.db()) return empty('truck', 'Orders', no || 'Sign in to use this page.');
+    if (!S.data) return S.error ? empty('truck', S.upgrade ? 'Not ready yet' : 'Not loaded', S.error) + (S.upgrade ? '' : '<div style="text-align:center"><button class="btn btn-ghost od-tap" data-od="reload">Try again</button></div>') : empty('truck', 'Loading orders…', '');
     return (S.error ? `<div class="od-note">${esc(S.error)}</div>` : '') + stopsHtml() + ordersHtml() + monitorHtml() + logHtml();
   }
 
@@ -173,12 +173,12 @@
       const state = S.pulling === a.id ? 'Reading eBay…' : !app.ebay(a.id) ? 'Not connected to eBay' : at ? `Read ${when(at)}` : 'Not read yet';
       return `<div class="od-acct" style="--acct:${esc(a.color)}"><span class="acct-dot"></span>${esc(a.name)} · ${plural(list.length, 'order')} to ship${late ? ` · <span class="r">${late} late</span>` : ''} <span class="od-mute">· ${esc(state)}</span></div>`
         + (S.notes[a.id] ? `<div class="od-note">${esc(S.notes[a.id])}</div>` : '')
-        + (!app.ebay(a.id) ? `<div class="acct-note">Connect ${esc(a.name)} to see its orders here: press ⟳ eBay at the top, then API Sync.</div>` : '')
+        + (!app.ebay(a.id) ? `<div class="acct-note">Connect ${esc(a.name)} to see its orders here: press eBay at the top, then API Sync.</div>` : '')
         + list.map(orderHtml).join('')
         + (!list.length && app.ebay(a.id) && at ? '<div class="acct-note">Nothing to ship right now.</div>' : '');
     });
     return `<div class="od-bar"><div class="sec">Orders to ship</div>
-      <div class="od-btns"><button class="btn btn-primary" data-od="pull" ${S.pulling || !linked.length ? 'disabled style="opacity:.5"' : ''}>${S.pulling ? '⟳ Reading eBay…' : '⟳ Get orders'}</button></div></div>
+      <div class="od-btns"><button class="btn btn-primary" data-od="pull" ${S.pulling || !linked.length ? 'disabled style="opacity:.5"' : ''}>${S.pulling ? 'Reading eBay…' : 'Get orders'}</button></div></div>
       <div class="od-mute">New orders come in by themselves every 15 minutes while the app is open. Buyer names and addresses are not kept here.</div>${parts.join('')}`;
   }
 
@@ -206,7 +206,7 @@
       <div class="od-items">${items.map(i => `<div class="od-item">${esc(i.title)}${i.variation ? ` (${esc(i.variation)})` : ''} <b>× ${+i.qty || 1}</b>${from(i)}</div>`).join('')}
         <div class="od-mute">${id}${items[0]?.sku ? ` · SKU ${esc(items.map(i => i.sku).filter(Boolean).join(', '))}` : ''}</div></div>
       <div><div class="od-lbl">Ship by</div><div class="${due === 'late' ? 'r fw' : due === 'soon' ? 'y fw' : ''}">${o.ship_by ? esc(when(o.ship_by)) : 'No date'}</div>${due === 'late' ? '<span class="r fw">Late</span>' : due === 'soon' ? '<span class="y">Within a day</span>' : ''}</div>
-      <div><div class="od-lbl">${esc(status)}</div>${sale ? `<span class="g" title="Logged in Sale History">✓ Logged ${esc(app.money(sale.sold))}</span>` : '<span class="od-mute">Sale not logged yet</span>'}</div>
+      <div><div class="od-lbl">${esc(status)}</div>${sale ? `<span class="g" title="Logged in Sale History">Logged ${esc(app.money(sale.sold))}</span>` : '<span class="od-mute">Sale not logged yet</span>'}</div>
       <div class="od-act">
         ${ordered.length ? `<div class="od-mute">Ordered from ${esc([...new Set(ordered.map(x => x.supplier_name))].join(', '))} on ${esc(day(ordered[0].confirmed_at))}</div><button class="btn btn-ghost" data-od="supplier" data-id="${id}">Supplier order</button>`
           : open ? `<button class="btn btn-ghost" data-od="supplier" data-id="${id}">Order from supplier</button>` : ''}
@@ -231,7 +231,7 @@
         ? (r.status === 'stopped' ? `<button class="btn btn-primary" data-od="approve" data-id="${esc(r.id)}">Make these ${plural(held.length, 'change')} on eBay</button>` : r.code === 'small' ? `<button class="btn btn-primary" data-od="approve" data-id="${esc(r.id)}">The shorter list is right</button>` : '')
           + `<button class="btn btn-ghost" data-od="dismiss" data-id="${esc(r.id)}">Dismiss and start again</button>`
         : `<span class="od-mute">Choose ${esc(nameOf(r.account_id))} at the top to deal with this.</span>`;
-      return `<div class="card od-alert" role="alert"><div class="card-title r">⚠ ${esc(nameOf(r.account_id))}: automatic updates are stopped</div>
+      return `<div class="card od-alert" role="alert"><div class="card-title r">${esc(nameOf(r.account_id))}: automatic updates are stopped</div>
         <div class="od-mute">${esc(r.reason)} ${r.code === 'ebay' ? 'The change log shows what was changed before that.' : 'Nothing was changed on eBay.'} (${esc(when(r.created_at))})</div>
         ${held.length ? `<div class="tbl-wrap od-scroll"><table><thead><tr><th>Listing</th><th>Would change</th><th>Supplier price</th><th>Why</th></tr></thead><tbody>${changeRows(held)}</tbody></table></div>` : '<div style="height:10px"></div>'}
         <div class="od-btns">${act}</div></div>`;
@@ -307,13 +307,13 @@
       document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
     }
     M = state || {};
-    modal.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}" style="width:560px"><div class="modal-header"><div class="modal-title">${esc(title)}</div><button class="modal-close" data-od="close" aria-label="Close">✕</button></div>
+    modal.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}" style="width:560px"><div class="modal-header"><div class="modal-title">${esc(title)}</div><button class="modal-close" data-od="close" aria-label="Close">${FLPages.icon('x')}</button></div>
       <div class="modal-body">${body}<div class="od-err" id="od_err" role="alert"></div></div><div class="modal-footer"><button class="btn btn-ghost" data-od="close">Close</button>${footer || ''}</div></div>`;
     modal.classList.add('open');
   }
   function closeModal() { if (modal) { modal.classList.remove('open'); modal.innerHTML = ''; } M = null; }
   const field = id => document.getElementById('od_' + id);
-  const showError = msg => { const e = field('err'); if (e) e.textContent = msg; else app.toast('⚠ ' + msg); };
+  const showError = msg => { const e = field('err'); if (e) e.textContent = msg; else app.toast(msg); };
   const orderById = id => S.data.orders.find(o => o.ebay_order_id === id);
 
   function openSupplier(id) {
@@ -347,7 +347,7 @@
     const o = orderById(btn.dataset.id);
     const r = await app.api('/api/ebay-orders', { action: 'supplier_order', account: o.account_id, orderId: o.ebay_order_id, supplierId: btn.dataset.supplier, via: 'csv', again: btn.dataset.again === '1' });
     download(r.filename, r.csv);
-    app.toast('✓ File downloaded. It has the buyer\'s address: delete it when the supplier has it');
+    app.toast('File downloaded. It has the buyer\'s address: delete it when the supplier has it');
     await load(); openSupplier(o.ebay_order_id);
   }
 
@@ -356,7 +356,7 @@
     const o = orderById(id);
     if (!o) return;
     const name = nameOf(o.account_id), items = (o.data.items || []).filter(i => !i.shipped);
-    if (!app.ebay(o.account_id)) return openModal('Add tracking', `<p>${esc(name)} is not connected to eBay. Press ⟳ eBay at the top, then API Sync.</p>`);
+    if (!app.ebay(o.account_id)) return openModal('Add tracking', `<p>${esc(name)} is not connected to eBay. Press eBay at the top, then API Sync.</p>`);
     const options = list => `<option value="">Choose…</option>${list.map(c => `<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('')}`;
     const stop = FLOrders.whyNotShip(o.data);
     const sources = items.map(i => { const l = listingOf(o, i); return { i, ...FLOrders.trackingCheck(l, S.data.suppliers.find(s => s.id === l?.supplier_id)) }; });
@@ -391,7 +391,7 @@
       r = await app.api('/api/ebay-orders', { ...body, replace: true });
     }
     closeModal();
-    app.toast(r.already ? `✓ eBay already had this tracking for ${name}` : `✓ Tracking sent to eBay for ${name}`);
+    app.toast(r.already ? `eBay already had this tracking for ${name}` : `Tracking sent to eBay for ${name}`);
     await load();
   }
 
@@ -419,7 +419,7 @@
     const l = M.listing, v = limitValues();
     if (v.mode === 'auto' && !confirm(`Let FlipLedger change this price on eBay for ${nameOf(l.account_id)} by itself, within these limits?\n\n${l.title}`)) return;
     await app.api('/api/monitor', { action: 'limits', account: l.account_id, listingId: l.id, ...v });
-    closeModal(); app.toast('✓ Limits saved');
+    closeModal(); app.toast('Limits saved');
     await load();
   }
 
@@ -437,7 +437,7 @@
     S.busy = 'check'; paint();
     try {
       const r = await app.api('/api/monitor', { action: 'check', account: account.id, ...extra });
-      app.toast(r.status === 'ok' ? `✓ ${account.name}: ${r.applied} changed on eBay, ${r.suggested} waiting for your OK${r.failed ? `, ${r.failed} not changed` : ''}` : `⚠ ${account.name}: stopped. See the alert at the top`);
+      app.toast(r.status === 'ok' ? `${account.name}: ${r.applied} changed on eBay, ${r.suggested} waiting for your OK${r.failed ? `, ${r.failed} not changed` : ''}` : `${account.name}: stopped. See the alert at the top`);
     } finally { S.busy = ''; await load(); }
   }
   /** The account that is named and changed. Nothing here runs in the All view. */
@@ -477,7 +477,7 @@
       if (!confirm(run.code === 'small' ? `Use the shorter list for ${a.name} from now on? Nothing changes on eBay until the next check.` : `Make ${plural(n, 'change')} on eBay for ${a.name} now?`)) return;
       let done = { left: 1 }, applied = 0, failed = 0;
       while (done.left > 0) { done = await app.api('/api/monitor', { action: 'approve', account: a.id, runId: run.id }); applied += done.applied; failed += done.failed; }
-      app.toast(run.code === 'small' ? `✓ ${a.name}: updates are on again` : `✓ ${a.name}: ${applied} changed on eBay${failed ? `, ${failed} not changed, see the log` : ''}`);
+      app.toast(run.code === 'small' ? `${a.name}: updates are on again` : `${a.name}: ${applied} changed on eBay${failed ? `, ${failed} not changed, see the log` : ''}`);
       await load();
     },
     async dismiss(b) {
@@ -490,7 +490,7 @@
       const c = S.data.waiting.find(x => x.id === b.dataset.id), a = needAccount(c.account_id);
       const what = [c.new_price !== null && `price ${money(c.old_price)} → ${money(c.new_price)}`, c.new_quantity !== null && `quantity ${c.old_quantity ?? '?'} → ${c.new_quantity}`].filter(Boolean).join(', ');
       if (!confirm(`Change this listing on eBay for ${a.name}?\n\n${c.title}\n${what}`)) return;
-      try { await app.api('/api/monitor', { action: 'approve_change', account: a.id, changeId: c.id }); app.toast(`✓ Changed on eBay for ${a.name}`); }
+      try { await app.api('/api/monitor', { action: 'approve_change', account: a.id, changeId: c.id }); app.toast(`Changed on eBay for ${a.name}`); }
       finally { await load(); }
     },
     async no(b) {
@@ -512,10 +512,10 @@
     if (!e.target.matches('[data-od-auto]')) return;
     const box = e.target, on = box.checked, a = oneAccount();
     if (!a || (on && !confirm(`Check ${a.name} every day by itself?\n\n${WHAT_IT_CHANGES}`))) { box.checked = !on; return; }
-    try { await app.api('/api/monitor', { action: 'auto', account: a.id, on }); app.toast(on ? `✓ ${a.name} is checked every day` : `✓ Daily check is off for ${a.name}`); }
-    catch (err) { box.checked = !on; app.toast('⚠ ' + err.message); }
+    try { await app.api('/api/monitor', { action: 'auto', account: a.id, on }); app.toast(on ? `${a.name} is checked every day` : `Daily check is off for ${a.name}`); }
+    catch (err) { box.checked = !on; app.toast(err.message); }
     await load();
   }
 
-  FLPages.register({ id: 'orders', title: 'Orders', icon: '🚚', render });
+  FLPages.register({ id: 'orders', title: 'Orders', icon: 'truck', render });
 })();
