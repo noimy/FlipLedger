@@ -21,7 +21,11 @@ On the Research page, under **Saved products**, press **Find on Amazon**. For ea
 3. The closest ones, eight at most, are opened one by one. A sure match is shown with its profit. When it isn't sure, the
    page asks you: **Y** yes, **N** no, **M** more photos. The other products go on meanwhile.
 
-Nothing is saved until you press **Yes**, **Use this** or **Use the good matches**. Only FlipLedger's own address can ask
+**Find matches by itself** does this without pressing the button: while FlipLedger is open, one product a minute at most and
+20 a day. Sure matches are saved and have an undo; questions wait for you and don't hold up the rest. A robot check pauses it.
+It is off until you switch it on, on each computer. Opening FlipLedger with #noauto at the end of the address leaves it out.
+
+Otherwise nothing is saved until you press **Yes**, **Use this** or **Use the good matches**. Only FlipLedger's own address can ask
 this extension for anything.
 
 ## Use the panel

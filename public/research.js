@@ -12,7 +12,7 @@
   let app = null;
 
   // Lists are redrawn from here. Forms keep their own text and are never redrawn while someone types.
-  const S = { tab: 'find', found: null, seller: '', show: STEP, items: [], sellers: [], sources: [], who: null, loadedAt: 0, trouble: '', edit: null, ticket: 0, repaint: false, hits: new Map(), jobs: new Map(), line: [], looking: false, halt: false };
+  const S = { tab: 'find', found: null, seller: '', show: STEP, items: [], sellers: [], sources: [], who: null, loadedAt: 0, trouble: '', edit: null, ticket: 0, repaint: false, hits: new Map(), jobs: new Map(), line: [], looking: false, halt: false, restored: false };
 
   const esc = v => app.esc(v);
   const usd = n => (n === null || n === undefined ? '—' : app.money(n));
@@ -78,6 +78,9 @@
     #rs-root .rs-more{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:5px;margin-bottom:6px;}
     #rs-root .rs-more img{width:100%;height:110px;object-fit:contain;background:#fff;border-radius:4px;}
     #rs-root .rs-pair ul{list-style:none;margin:4px 0;}
+    #rs-root .rs-auto{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0 0 8px;}
+    #rs-root .rs-auto label{display:inline-flex;gap:7px;align-items:center;color:var(--text);cursor:pointer;min-height:28px;}
+    #rs-root .rs-auto input{accent-color:var(--accent);width:16px;height:16px;}
     #rs-editor{border-color:var(--accent);}
     #rs-editor .card-title{display:flex;justify-content:space-between;align-items:center;gap:8px;outline:none;}
     @media (max-width:768px){
@@ -140,7 +143,7 @@
         <div id="rs-results"></div>
       </div>
 
-      <div id="rs-tab-saved" class="rs-off"><div class="rs-text rs-status" id="rs-savedmsg" role="status" style="margin:0 0 8px;"></div><div class="rs-row" id="rs-finder" style="margin:0 0 8px;"></div><div id="rs-ask"></div><div id="rs-saved"></div></div>
+      <div id="rs-tab-saved" class="rs-off"><div class="rs-text rs-status" id="rs-savedmsg" role="status" style="margin:0 0 8px;"></div><div class="rs-row" id="rs-finder" style="margin:0 0 8px;"></div><div class="rs-text rs-auto" id="rs-auto"></div><div id="rs-ask"></div><div id="rs-saved"></div></div>
 
       <div id="rs-tab-sellers" class="rs-off">
         <div class="sec">Add a seller to watch</div>
@@ -229,7 +232,7 @@
     const who = db ? app.accounts().map(a => a.id).sort().join() : '';
     if (who !== S.who) {
       if (S.who) closeEdit(true);
-      Object.assign(S, { who, items: [], sellers: [], sources: [], loadedAt: 0, hits: new Map(), jobs: new Map(), line: [], halt: S.looking });
+      Object.assign(S, { who, items: [], sellers: [], sources: [], loadedAt: 0, hits: new Map(), jobs: new Map(), line: [], halt: S.looking, restored: false });
     }
     if (!db) { S.trouble = `${cantSave()} The CSV import, search links and profit math still work.`; return paint(); }
     if (Date.now() - S.loadedAt < 30000) return;
@@ -242,6 +245,7 @@
       if (failed) { S.trouble = trouble(failed.error, 'loaded').replace('Not loaded.', 'Your saved research could not be loaded.'); S.loadedAt = 0; }
       else {
         [S.items, S.sellers, S.sources] = got.map(r => r.data || []);
+        restoreAsks();
         S.trouble = S.items.length === KEEP ? `Only the newest ${KEEP} saved products are shown.` : '';
       }
     } catch (err) { S.trouble = 'Your saved research could not be loaded. Check your connection and open this page again.'; S.loadedAt = 0; console.error('Research:', err.message); }
@@ -571,6 +575,20 @@
       <div class="rs-meta">Yes saves its cost and link. Check size, color and how many are in the pack.</div></div>`;
     if (html !== asked || !$('rs-ask').innerHTML) $('rs-ask').innerHTML = asked = html;   // not redrawn while someone is on its buttons
   }
+  const ASKS = 'fl_research_asks';
+  function keepAsks() {
+    if (!S.restored) return;
+    const list = [...S.hits].filter(([, h]) => h.state === 'ask').map(([id, hit]) => ({ id, hit, job: S.jobs.get(id) }));
+    try { if (list.length) localStorage.setItem(ASKS, JSON.stringify({ who: S.who, list })); else localStorage.removeItem(ASKS); } catch { /* then it is asked again another time */ }
+  }
+  function restoreAsks() {
+    if (S.restored) return;
+    S.restored = true;
+    try {
+      const kept = JSON.parse(localStorage.getItem(ASKS) || 'null');
+      if (kept?.who === S.who) for (const { id, hit, job } of kept.list) if (job && !S.hits.has(id) && S.items.some(r => r.id === id && !has(r.cost))) { S.hits.set(id, { ...hit, turn: ++turn }); S.jobs.set(id, job); }
+    } catch { /* unreadable: start without */ }
+  }
   function onKey(ev) {
     const what = { y: 'ask-yes', n: 'ask-no', m: 'ask-more' }[ev.key?.toLowerCase()];
     if (!what || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || S.tab !== 'saved' || S.edit || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target?.tagName) || !$('rs-ask')?.offsetParent) return;
@@ -596,9 +614,14 @@
       <div class="rs-row"><button type="button" class="btn btn-primary" data-do="use-hit" data-id="${r.id}">Use this</button><button type="button" class="btn btn-ghost" data-do="drop-hit" data-id="${r.id}">Not this one</button></div></div></div>`;
   }
 
-  async function findOn(rows) {
+  /** '' when the extension is there and new enough, otherwise what to do about it. */
+  async function missing() {
     const there = await FLExtension.hello(), [big, small] = (there?.version || '0.0').split('.').map(Number);
-    if (big < 2 || (big === 2 && small < 4)) return say('rs-savedmsg', `This needs the FlipLedger Chrome extension, version 2.4.0 or newer, in Chrome on a computer.${there ? ` You have ${esc(there.version)}.` : ''} ${out(FLExtension.DOWNLOAD, 'Download')} Unzip it, open chrome://extensions, press Load unpacked and choose the "extension" folder. Then reload this page.`);
+    return big > 2 || (big === 2 && small >= 4) ? '' : `This needs the FlipLedger Chrome extension, version 2.4.0 or newer, in Chrome on a computer.${there ? ` You have ${esc(there.version)}.` : ''} ${out(FLExtension.DOWNLOAD, 'Download')} Unzip it, open chrome://extensions, press Load unpacked and choose the "extension" folder. Then reload this page.`;
+  }
+  async function findOn(rows) {
+    const lacks = await missing();
+    if (lacks) return say('rs-savedmsg', lacks);
     say('rs-savedmsg', '');
     for (const r of rows.slice(0, AT_ONCE)) if (!/wait|busy/.test(S.hits.get(r.id)?.state)) { S.jobs.delete(r.id); queue(r.id); }
     return goOn();
@@ -614,6 +637,7 @@
       const job = jobs.get(id) || { left: null, seen: 0 }; jobs.set(id, job);
       const hit = await nextResult(r, job, doing => { if (hits === S.hits) { hits.set(id, { state: 'busy', doing }); paintSaved(); } }).catch(err => { console.error(err); return { state: 'error', site: 'amazon' }; });
       if (hit) hits.set(id, hit); else hits.delete(id);
+      if (job.auto && hits === S.hits) await afterAuto(id, hit);
       if (!/ask|found/.test(hit?.state)) jobs.delete(id);
       if (hit?.state === 'check') stopFinding();   // a robot check: the rest is not tried
       if (hits !== S.hits) S.halt = false;   // somebody else signed in meanwhile
@@ -650,13 +674,70 @@
     }
     return { state: 'none', seen: job.seen };
   }
+
+  // ── By itself ──────────────────────────────────────────────
+  // While FlipLedger is open in Chrome, on any of its pages: one product, a pause, the next. The owner switches it on, on this device.
+  // Sure matches are saved and can be undone; questions wait and don't hold up the rest. A robot check pauses it until the owner says go on.
+  const AUTO = 'fl_research_auto', A_DAY = 20, EVERY = 60e3, AGAIN = 14 * 864e5, NOT_HERE = /noauto/.test(location.hash);
+  const today = () => new Date().toLocaleDateString('en-CA');
+  function auto(patch) {
+    let a = {};
+    try { a = JSON.parse(localStorage.getItem(AUTO) || '{}') || {}; } catch { /* start fresh */ }
+    a = { on: false, paused: '', day: '', n: 0, seen: {}, ...a, ...patch };
+    if (a.day !== today()) { a.day = today(); a.n = 0; }
+    if (patch) try { localStorage.setItem(AUTO, JSON.stringify(a)); } catch { a.on = false; }
+    return a;
+  }
+  const autoRows = a => S.items.filter(r => !has(r.cost) && !S.hits.has(r.id) && !(Date.now() - (a.seen[r.id] || 0) < AGAIN));
+  function paintAuto() {
+    const a = auto(), left = autoRows(a).length;
+    $('rs-auto').innerHTML = `<label><input type="checkbox" id="rs-byitself"${a.on ? ' checked' : ''}>Find matches by itself</label>` + (!a.on ? '<span>While FlipLedger is open in this Chrome, it looks up products without a cost.</span>'
+      : a.paused === 'check' ? '<span class="y">Paused: a site wants to check that a person is there. Answer it in its tab first.</span><button type="button" class="rs-go" data-do="auto-go">Go on</button>'
+      : a.paused === 'extension' ? '<span class="y">Paused: the Chrome extension 2.4.0 or newer was not found.</span><button type="button" class="rs-go" data-do="auto-go">Try again</button>'
+      : `<span>${a.n >= A_DAY ? `Done for today: ${A_DAY} products looked up. It goes on tomorrow.` : left ? `${many(left, 'product')} to go, ${a.n} of ${A_DAY} looked up today.` : 'Everything is looked up. New products are picked up when you save them.'}</span>`);
+  }
+  async function autoStep() {
+    let a = auto();
+    if (NOT_HERE || !a.on || a.paused || a.n >= A_DAY || S.looking) return;
+    app = app || FLApp;
+    if (!app.db()) return;
+    if (!$('rs-root')) build($('page-' + PAGE));
+    if (!S.items.length || Date.now() - S.loadedAt > 30 * 60e3 || app.accounts().map(x => x.id).sort().join() !== S.who) await load();
+    const r = autoRows(a)[0];
+    if (!r || !S.restored || S.looking) return;
+    if (await missing()) { auto({ paused: 'extension' }); return paintSaved(); }
+    a = auto(); auto({ n: a.n + 1, seen: { ...a.seen, [r.id]: Date.now() } });
+    S.jobs.set(r.id, { left: null, seen: 0, auto: true }); queue(r.id);
+    return goOn();
+  }
+  /** Only one tab does it, also when FlipLedger is open twice. */
+  const autoTick = () => { const locks = globalThis.navigator?.locks; return (locks ? locks.request('fl-auto', { ifAvailable: true }, lock => lock && autoStep()) : autoStep()).catch(err => console.error('Research:', err)); };
+  async function afterAuto(id, hit) {
+    const r = S.items.find(i => i.id === id);
+    if (hit?.state === 'check') auto({ paused: 'check' });
+    if (!hit || /check|error/.test(hit.state)) { const { [id]: _, ...seen } = auto().seen; auto({ seen }); }   // not looked up after all
+    if (hit?.state === 'ask' && !$('rs-ask').offsetParent) app.toast('Research has a question about a match');
+    if (hit?.state === 'found' && r && !has(r.cost) && await useHit(r, true)) app.toast('Match saved: ' + r.title.slice(0, 40));
+  }
+  async function undoAuto(b) {
+    const r = S.items.find(i => i.id === b.dataset.id);
+    if (!r?.data?.auto) return;
+    const { auto: _, ...data } = r.data, patch = { cost: null, source: 'other', source_url: null, confidence: 'unsure', data };
+    busy(b, true, 'Removing…');
+    const problem = await update('research_items', r.id, patch);
+    busy(b, false);
+    if (problem) return say('rs-savedmsg', esc(problem), true);
+    auto({ seen: { ...auto().seen, [r.id]: Date.now() } });   // or it would find the same one again
+    putItem({ ...r, ...patch }); paintSaved();
+  }
+
   function stopFinding() { S.halt = S.looking; for (const id of S.line.splice(0)) { S.hits.delete(id); S.jobs.delete(id); } paintSaved(); }
   /** Not this one: on to the next result. */
   function notThis(id) { queue(id, true); return goOn(); }
 
   /** Puts what was found into the saved product. Your price, note and account stay. */
-  async function useHit(r) {
-    const hit = S.hits.get(r.id), patch = { source: 'amazon', source_url: hit.item.url, cost: hitCost(hit), confidence: SURE[hit.level] ? hit.level : 'unsure', ...(+r.target_price ? {} : { target_price: hitPrice(r, hit) }) };
+  async function useHit(r, byItself) {
+    const hit = S.hits.get(r.id), patch = { source: 'amazon', source_url: hit.item.url, cost: hitCost(hit), confidence: SURE[hit.level] ? hit.level : 'unsure', ...(+r.target_price ? {} : { target_price: hitPrice(r, hit) }), ...(byItself ? { data: { ...r.data, auto: today() } } : {}) };
     const problem = await update('research_items', r.id, patch);
     if (problem) { say('rs-savedmsg', esc(problem), true); return false; }
     putItem({ ...r, ...patch }); S.hits.delete(r.id); S.jobs.delete(r.id);
@@ -671,7 +752,7 @@
   }
 
   function paintSaved() {
-    paintFinder(); paintAsk();
+    paintFinder(); paintAuto(); paintAsk(); keepAsks();
     const rows = inView(S.items), p = prefs();
     if (!rows.length) { $('rs-saved').innerHTML = none('🔖', 'No saved products', 'Search a seller or read a CSV file, then press Match or Watch price.'); return; }
     $('rs-saved').innerHTML = `<div class="rs-text" style="margin-bottom:7px;">Profit uses your ad rate of ${p.ad}% and ${p.tax}% sales tax from this device. eBay prices are ${NOT_SOLD}, and only change when you press Check price.</div>
@@ -683,7 +764,7 @@
         : `${usd(+r.last_price)}${d.ebay_shipping ? ` + ${usd(+d.ebay_shipping)}` : ''}<div class="rs-meta">${r.last_checked_at ? day(r.last_checked_at) : 'from a file'}${d.ended ? `, ended by ${day(d.ended)}` : d.out ? ', out of stock' : ''}</div>`;
       return `<tr>${picture(r.image_url)}<td class="rs-main">${nameLink(r.title, r.source_url || d.ebay_url)}
           <div class="rs-row" style="margin-top:4px;">${matched ? `<span class="badge ${{ exact: 'bg', likely: 'by', unsure: 'bp' }[r.confidence]}">${SURE[r.confidence]}</span>` : '<span class="badge bp">No match yet</span>'}${whose(r.account_id)}</div>
-          ${r.source === 'amazon' ? `<div class="rs-meta y">Amazon. Research only until it's in hand.</div>` : ''}${r.note ? `<div class="rs-meta">${esc(r.note)}</div>` : ''}
+          ${r.source === 'amazon' ? `<div class="rs-meta y">Amazon. Research only until it's in hand.</div>` : ''}${r.data?.auto && has(r.cost) ? `<div class="rs-meta">Match saved by itself on ${esc(r.data.auto)}. Check size and pack. <button type="button" class="rs-go" data-do="undo-auto" data-id="${r.id}">Wrong, undo</button></div>` : ''}${r.note ? `<div class="rs-meta">${esc(r.note)}</div>` : ''}
           <div class="rs-row" style="margin-top:5px;"><button type="button" class="rs-go" data-do="find-one" data-id="${r.id}"${/wait|busy/.test(S.hits.get(r.id)?.state) ? ' disabled' : ''}>Find on Amazon</button>${searchLinks(r.phrase || r.title)}</div>${hitCard(r)}</td>
         <td class="rs-num" data-l="Your cost">${has(r.cost) ? usd(+r.cost) + (+r.shipping_cost ? ` + ${usd(+r.shipping_cost)}` : '') : most === null ? '—' : most > 0 ? `Up to ${usd(most)}<div class="rs-meta">to make ${usd(p.min)}</div>` : `<span class="rs-meta">Price too low to make ${usd(p.min)}</span>`}</td>
         <td class="rs-num" data-l="Last active price">${seen}</td><td class="rs-num" data-l="Your price">${+r.target_price ? usd(+r.target_price) : '—'}</td>
@@ -798,7 +879,9 @@
     refresh,
     'find-one': b => { const r = S.items.find(i => i.id === b.dataset.id); return r && findOn([r]); },
     'find-all': () => findOn(toFind()),
-    'stop-finding': stopFinding,
+    'stop-finding': () => { if (auto().on) auto({ on: false }); stopFinding(); },
+    'auto-go': () => { auto({ paused: '' }); paintSaved(); return autoTick(); },
+    'undo-auto': undoAuto,
     'use-hit': b => {
       const r = S.items.find(i => i.id === b.dataset.id);
       if (r && (!has(r.cost) || confirm(`Replace your cost of ${usd(+r.cost)} and the link with this one?`))) return useHits(b, [r]);
@@ -849,6 +932,11 @@
   function onChange(ev) {
     const t = ev.target;
     if (t.id === 'rs-file' && t.files[0]) { const file = t.files[0]; readFile(file).catch(err => { console.error(err); say('rs-csv', 'That file could not be read.', true); }); t.value = ''; }
+    if (t.id === 'rs-byitself') {
+      const on = t.checked && confirm(`Find matches by itself?\n\nWhile FlipLedger is open in this Chrome, the extension opens eBay and Amazon pages in tabs behind it: up to ${A_DAY} products a day, one at a time. Sure matches are saved with their cost, and you can undo them.\n\nAmazon's terms don't allow automated reading, so this is your choice.`);
+      auto({ on, paused: '' }); if (!on) S.halt = S.looking; paintSaved();
+      return autoTick();
+    }
     if (t.id === 'rs-onlyseller') { S.seller = t.value; S.show = STEP; paintFound(); }
     if (/^rs-n-/.test(t.id)) paintSaved();
   }
@@ -876,5 +964,6 @@
   }
 
   FLPages.register({ id: PAGE, title: 'Research', icon: '🔎', render });
-  globalThis.FLResearchPage = { prefill };
+  setInterval(autoTick, EVERY);
+  globalThis.FLResearchPage = { prefill, autoTick };
 })();
