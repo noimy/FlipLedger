@@ -6,15 +6,24 @@
  */
 (async function () {
   'use strict';
-  const R = FLResearch, M = FLMatch, C = FLClean, F = FLFinds, { h, button, photo, money } = FLUi;
+  const R = FLResearch, M = FLMatch, C = FLClean, F = FLFinds, SC = FLScan, { h, button, photo, money } = FLUi;
   const el = id => document.getElementById(id);
   const SITE = { ebay: 'eBay', amazon: 'Amazon' }, OTHER = { ebay: 'amazon', amazon: 'ebay' };
 
   // ── What is remembered, on this computer only ─────────────
-  const kept = { target: null, queue: [], found: [], sellers: [], costs: { ship: 0, ad: 0, tax: 8, min: 3 }, byItself: true };
+  const kept = { target: null, queue: [], found: [], costs: { ship: 0, ad: 0, tax: 8, min: 3 }, byItself: true, buttons: true };
   Object.assign(kept, await chrome.storage.local.get(Object.keys(kept)));
   const keep = () => chrome.storage.local.set(kept);
   const windowId = (await chrome.windows.getCurrent()).id, rules = await F.rules();
+  // Until 3.1 the sellers were in one list
+  const { sellers: before } = await chrome.storage.local.get('sellers');
+  if (before) { await SC.add(before.map(s => s.name)); await chrome.storage.local.remove('sellers'); }
+  let sellers = await SC.all();
+  chrome.storage.onChanged.addListener(async changes => {
+    if (Object.keys(changes).some(k => k.startsWith(SC.KEY))) { sellers = await SC.all(); if (view === 'saved' || page?.kind === 'item') draw(); }
+    // "Search on eBay" on an Amazon page: the panel compares with that product
+    const t = changes.target?.newValue; if (t && t.id !== kept.target?.id) { kept.target = t; look(); }
+  });
   let page = null, turn = 0, view = 'page', filter = '', sort = 'page', pictures = new Map(), message = '';
   const ticked = new Map();
 
@@ -116,10 +125,10 @@
   const autoButton = item => item.site === 'ebay' && button('Find on Amazon', () => lookUp([item]), 'main small');
   function sellerRow(name) {
     if (!name) return null;
-    const followed = kept.sellers.some(s => s.name === name);
+    const followed = sellers.some(s => s.name === name);
     return h('div', { class: 'row' }, h('span', { class: 'dim' }, /^str\//.test(name) ? 'Shop: ' + name.slice(4) : 'Seller: ' + name),
       button('Their items', () => go(M.sellerLink(name)), 'small'), M.sellerLink(name, true) && button('What they sold', () => go(M.sellerLink(name, true)), 'small'),
-      button(followed ? 'In my list ✓' : 'Remember', () => { kept.sellers = followed ? kept.sellers.filter(s => s.name !== name) : [{ name, at: today() }, ...kept.sellers].slice(0, 200); keep(); draw(); }, 'small'));
+      SC.valid(name) && button(followed ? 'In competitors' : 'Add to competitors', async () => { if (followed) await SC.remove([name]); else await SC.add([name]); sellers = await SC.all(); draw(); }, 'small'));
   }
   const today = () => new Date().toLocaleDateString('en-CA');
   function lookingFor() {
@@ -149,10 +158,17 @@
   }
 
   // ── To the product finder ─────────────────────────────────
-  const showFinder = () => chrome.runtime.sendMessage({ show: 'finder', windowId });
+  const showFinder = () => chrome.runtime.sendMessage({ show: 'finder', windowId }), showScanner = () => chrome.runtime.sendMessage({ show: 'scanner', windowId });
   async function toFinder(items) {
     const { added, known } = await F.add(items);
     message = `${added} added to the product finder${known ? `, ${known} there already` : ''}.`; draw();
+  }
+  /** Everyone who sells this. With an Amazon product in hand: only those who ask more than Amazon. */
+  function sellersCard() {
+    if (page.site !== 'ebay' || page.seller) return null;
+    const names = SC.sellersOn(page.items, kept.target?.site === 'amazon' ? M.total(kept.target) : null), fresh = names.filter(n => !sellers.some(s => s.name === n)).length;
+    return names.length > 0 && h('div', { class: 'card', id: 'sellers' }, h('div', { style: 'font-weight:600' }, `${names.length} ${names.length === 1 ? 'seller' : 'sellers'} on this page${kept.target?.site === 'amazon' ? ' above the Amazon price' : ''}`),
+      h('div', { class: 'row', style: 'margin-top:8px' }, button(fresh ? `Add ${fresh} to competitors` : 'All in competitors', async () => { const { added, total } = await SC.add(names); sellers = await SC.all(); message = `${added} ${added === 1 ? 'seller' : 'sellers'} added, ${total} in all.`; draw(); }, 'main small', { id: 'add-sellers', disabled: !fresh }), button('Open the scanner', showScanner, 'small')));
   }
   function winnersCard() {
     const good = page.site === 'ebay' ? F.winners(page.items, rules) : [];
@@ -179,7 +195,7 @@
     fill();
     const pick = h('select', { 'aria-label': 'Order', onchange: e => { sort = e.target.value; fill(); } }, ...[['page', ranked ? 'Best match first' : 'As on the page'], ['price', 'Cheapest first'], ['sold', 'Most sold first']].map(([value, label]) => h('option', { value, selected: value === sort }, label)));
     return [
-      ranked && lookingFor(),
+      ranked && lookingFor(), sellersCard(),
       page.site === 'ebay' && page.seller && h('div', { class: 'card' }, sellerRow(page.seller)),
       !ranked && winnersCard(),
       sums, h('div', { class: 'row f', style: 'flex-wrap:nowrap' }, h('input', { type: 'search', class: 'search', placeholder: `Search these ${page.items.length} items`, 'aria-label': 'Search these items', value: filter, oninput: e => { filter = e.target.value; fill(); } }), pick),
@@ -289,7 +305,8 @@
       ...kept.found.map(f => h('div', { class: 'card item plain' }, photo(f.ebay || f.amazon), h('div', {}, h('a', { class: 'name', href: f.ebay.url, target: '_blank' }, f.ebay.title),
         h('div', { class: 'dim' }, `Sells for ${money(f.price)} · costs ${money(f.cost)}`), h('div', {}, h('span', { class: f.profit > 0 ? 'up' : 'down' }, `${money(f.profit)} profit`), ' ', h('span', { class: 'badge ' + f.confidence }, M.LABEL[f.confidence])),
         h('div', { class: 'row', style: 'margin-top:6px' }, h('a', { href: f.amazon.url, target: '_blank' }, 'Amazon'), button('Save to FlipLedger', () => send(f), 'small'), button('Remove', () => { kept.found = kept.found.filter(x => x !== f); keep(); draw(); }, 'small'))))),
-      kept.sellers.length > 0 && h('div', { class: 'card' }, h('div', { style: 'font-weight:600;margin-bottom:6px' }, 'Sellers'), kept.sellers.map(s => h('div', { style: 'margin-bottom:8px' }, sellerRow(s.name)))),
+      sellers.length > 0 && h('div', { class: 'card' }, h('div', { style: 'font-weight:600;margin-bottom:6px' }, `Competitors (${sellers.length})`), button('Open the scanner', showScanner, 'small'), sellers.slice(0, 50).map(s => h('div', { style: 'margin-bottom:8px' }, sellerRow(s.name)))),
+      h('label', { class: 'dim', style: 'display:flex;gap:6px;align-items:center' }, h('input', { type: 'checkbox', id: 'on-pages', checked: kept.buttons, onchange: e => { kept.buttons = e.target.checked; keep(); } }), 'Show the FlipLedger buttons on eBay and Amazon pages'),
       h('div', { class: 'dim' }, 'This list is kept in this browser only. Save what matters to FlipLedger.'),
     ];
   }
@@ -305,7 +322,7 @@
       : page.kind === 'list' ? listView() : comparing() ? compareView() : page.kind === 'item' ? itemView() : otherView();
     el('main').replaceChildren(...[message && view === 'page' && h('div', { class: 'card up', role: 'status' }, message), ...body].filter(Boolean));
   }
-  el('again').addEventListener('click', look); el('finder').addEventListener('click', showFinder);
+  el('again').addEventListener('click', look); el('finder').addEventListener('click', showFinder); el('scanner').addEventListener('click', showScanner);
   for (const v of ['page', 'saved']) el('t-' + v).addEventListener('click', () => { view = v; draw(); });
   draw();
   look();

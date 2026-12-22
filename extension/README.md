@@ -11,26 +11,28 @@ other way round), with the profit after eBay fees. What you save shows up on the
 4. Click **Load unpacked** and choose the `extension` folder.
 5. Click the puzzle piece next to the address bar and pin **FlipLedger**.
 
-## The product finder
+## The way through it
 
-Click the FlipLedger button, then **Product finder**. (Or press **Open the finder** on the Research page in FlipLedger.)
+1. **Find sellers.** Open a best seller on Amazon that is generic, not a big brand, and press **Search on eBay** at the bottom of the page.
+   On eBay press **Add sellers**: that adds everyone who asks at least a tenth more than Amazon. Do this for a few products.
+2. **Scan them.** Press **Competitors**, then **Scan**. It reads what each seller sold in the last 30 days, one page for each.
+   **Count sales** reads eBay's sales history of each product: how many were bought in 30 days. Then ask for 3 or more.
+3. **Hunt.** **Send to the hunter**, open **Product hunter** and press **Start** once. For each product it reads the eBay listing, searches Amazon
+   for its whole name, compares photos, names, sizes and barcodes, and works out the profit.
+4. **Price and title.** Set **Your markup %** to price from what Amazon asks ($12.99 and 80% is $23.99), or leave it at 0 to ask what the eBay
+   listing asks. Each good product gets a title of its own that you can change, and so can its price.
+5. **FlipLedger.** Good ones go to the Research page by themselves while FlipLedger is open. There you make drafts of them on the List page.
 
-1. Write what to look for on eBay, one search on each line. `@name` looks through one seller.
-2. Set what counts as worth selling: minimum profit and margin, how many sold, the price range, and the sales tax you pay.
-3. Press **Start** once. For each search it keeps the 10 best sellers that are new, in your price range and not a risky brand.
-   Then it goes through the products one by one: reads the eBay listing, searches Amazon for its whole name,
-   compares photos, names, sizes and barcodes, opens the closest results that are cheap enough (three at most), and works out the profit.
-4. **Worth selling** goes to FlipLedger by itself while FlipLedger is open, or when you press **Send to FlipLedger**.
-   There it is saved on the Research page, once, and a product that has a cost already is never changed.
-5. When it isn't sure, it shows the closest products on Amazon next to the eBay one, always with the first two Amazon showed.
-   Click the right one (or press its number), or **N** for none of these. The other products go on meanwhile. **No match** keeps
-   the closest ones too, so you can still look at them.
+When the hunter isn't sure, it shows the closest products on Amazon next to the eBay one, always with the first two Amazon showed.
+Click the right one (or press its number), or **N** for none of these. The other products go on meanwhile. **No match** keeps the closest ones too.
 
-One start looks up 40 products at most, a few seconds apart. Keep the page open while it runs. A robot check stops it: answer
-it yourself, then press Start again. Nothing is lost.
+A start of the hunter looks up 100 products at most, a scan as many sellers as you set (200 at most), each a few seconds apart, and never both
+at once. Keep the page open while it runs. A robot check stops it: answer it yourself, then go on. Nothing is lost.
 
-Products also get into the finder from an eBay page (**Add to the finder** in the panel) and from FlipLedger
-(**Send … without a match**, or **Send … to the product finder** under a search). FlipLedger can fill the list and read it, but it can't start a search.
+You can also type searches in the hunter: one on each line, `@name` looks through one seller. It keeps the 10 best sellers of each.
+FlipLedger can fill the lists and read them, but it can't start anything.
+
+Not in here on purpose: putting listings on eBay in bulk, and ordering on Amazon for a buyer. eBay does not allow sending Amazon purchases straight to buyers, and accounts are closed for it.
 
 Photos are compared by a small free model that runs in your browser (about 23 MB, downloaded once; no key, no cost, and your
 photos aren't uploaded). It can't be loaded inside an extension, so it runs in `photos.html` on FlipLedger's address, in a hidden frame.
@@ -41,7 +43,7 @@ photos aren't uploaded). It can't be loaded inside an extension, so it runs in `
    the most you could pay and still make your minimum.
    **Sold prices** opens what the same product really sold for. There the panel says how many sold in the last 30 days,
    for how much, and the most you could pay. Results that eBay added although they match fewer words are not counted.
-2. **Their items** and **What they sold** open a seller's page. **Remember** keeps the seller in *My list*.
+2. **Their items** and **What they sold** open a seller's page. **Add to competitors** puts the seller in the scanner.
 3. Open an eBay product and the panel looks for it on Amazon by itself, in a tab behind the page that closes again. It
    shows the best match, why it fits (barcode, brand, model number, size, pack, color, picture) and the profit. You can
    switch this off under the product.
@@ -58,11 +60,11 @@ from Amazon after the sale and sending it to your buyer.
 
 ## What it does and doesn't do
 
-- It reads the eBay or Amazon page in front, while the panel is open. On other sites it sees only the title and link of
+- On eBay and Amazon pages it reads the page to show its buttons. You can switch those off under *My list* in the panel. On other sites it sees only the title and link of
   the tab you click it on.
-- The finder opens pages only after you press Start. The panel by itself opens one Amazon search for an eBay product you open. For a list it does so when you press the button: at
+- The scanner and the hunter open pages only after you press Scan, Count sales or Start. The panel by itself opens one Amazon search for an eBay product you open. For a list it does so when you press the button: at
   most 10 at a time, a few seconds apart. If Amazon asks for a robot check, it stops and leaves that to you.
-- Amazon's conditions do not allow automated reading of its pages, so use this on a small scale and at your own choice.
+- Amazon's and eBay's conditions do not allow automated reading of their pages, so use this on a small scale and at your own choice.
 - The list is kept in this browser. Nothing is sent anywhere except to FlipLedger, when you press Save.
 - eBay and Amazon can change their pages. If a price or title is missing or wrong, `page.js` is the file to fix.
 

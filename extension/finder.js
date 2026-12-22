@@ -99,6 +99,11 @@
     const got = await read(url, windowId);
     return got?.kind === 'check' ? { state: 'check' } : got?.kind === 'list' ? { state: 'found', items: got.items } : got?.site === 'ebay' ? { state: 'none', items: [] } : { state: 'error' };
   }
+  /** When an eBay listing was bought: { state: 'found', sales } */
+  async function history(url, windowId) {
+    const got = await read(url, windowId);
+    return got?.kind === 'check' ? { state: 'check' } : got?.kind === 'history' ? { state: 'found', sales: got.sales } : { state: got?.site === 'ebay' ? 'none' : 'error' };
+  }
   /** Reads the eBay listing. What was known before is kept where the page doesn't say, or can't be shown. */
   async function listing(from, windowId) {
     let ebay = { photos: [], codes: [], ...from };
@@ -121,5 +126,5 @@
     return { state: 'found', item: full, match: M.compare(ebay, full, alike, await samePhotos(ebay, full)) };
   }
 
-  root.FLFinder = { distances, find, results, listing, search, open, photo };
+  root.FLFinder = { distances, find, results, history, listing, search, open, photo };
 })(globalThis);
