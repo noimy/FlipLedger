@@ -12,6 +12,10 @@
   root.FLExtension = {
     ID, DOWNLOAD: 'https://github.com/noimy/FlipLedger/archive/refs/heads/main.zip',
     hello: () => ask({ type: 'hello' }),
-    find: ({ id, title, image }) => ask({ type: 'find', id, title, image }),
+    /** The results Amazon shows for a saved product, best match first. */
+    list: ({ id, title, image }) => ask({ type: 'list', id, title, image }),
+    /** One of those results, read from its own page. */
+    open: (ebay, item) => ask({ type: 'open', ebay, item }),
+    photo: url => ask({ type: 'photo', url }),
   };
 })(globalThis);
