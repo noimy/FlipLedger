@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FlipLedger — eBay Reseller Accountant</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgYXJpYS1oaWRkZW49InRydWUiPjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgcng9IjYiIGZpbGw9IiNlY2VlZjEiLz48cGF0aCBkPSJNNyAxOFY2aDEwTTcgMTJoNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTExMzE2IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxyZWN0IHg9IjE0LjUiIHk9IjE1LjUiIHdpZHRoPSIzIiBoZWlnaHQ9IjMiIGZpbGw9IiMyZjllNzAiLz48L3N2Zz4=">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="theme-color" content="#0b0c0e">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/ledger-core.js"></script>
@@ -19,6 +21,8 @@
 <script src="/orders-core.js"></script>
 <script src="/orders.js"></script>
 <style>
+  #installBtn[hidden]{display:none;}
+  @media (max-width:768px){ #installBtn{display:none !important;} }
   /* ── AUTH SCREEN ── */
   #authScreen{
     position:fixed;inset:0;z-index:9999;
@@ -898,7 +902,8 @@
           <button onclick="exportCSV()" title="Sales in the account you are viewing"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Export sales CSV</button>
           <button onclick="exportBackup()" title="Everything, in every account"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Download backup</button>
           <button onclick="openImportModal()"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Import backup</button>
-          <button id="signOutBtn" style="display:none;" onclick="doSignOut()"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg>Sign out</button>
+          <button id="installBtn" hidden onclick="installApp()"><svg class="ic" aria-hidden="true"><use href="#i-screen"/></svg>Install app</button>
+        <button id="signOutBtn" style="display:none;" onclick="doSignOut()"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg>Sign out</button>
         </div>
       </details>
     </div>
@@ -2295,6 +2300,21 @@ document.addEventListener('keydown', ev => {
 });
 
 // The "More" menu closes after a choice, a click elsewhere, or Esc.
+// Installing FlipLedger as an app with its own window. Chrome and Edge say when that is possible: not when it is
+// installed already. The button is for computers only, never for phones and tablets.
+let installAsk = null;
+function onComputer() {
+  return !navigator.userAgentData?.mobile && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) && !(/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // an iPad says it is a Mac
+}
+function showInstall() { ge('installBtn').hidden = !installAsk || !onComputer(); }
+async function installApp() {
+  const ask = installAsk;
+  if(!ask) return;
+  installAsk = null; showInstall();   // it can be asked once; Chrome sends a new one if the answer was no
+  await ask.prompt();
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installAsk = e; showInstall(); });
+window.addEventListener('appinstalled', () => { installAsk = null; showInstall(); toast('FlipLedger is installed. You can find it in the Start menu'); });
 document.addEventListener('click', e => { const m = ge('moreMenu'); if(m?.open && !e.target.closest('#moreMenu > summary')) m.open = false; });
 document.addEventListener('keydown', e => { if(e.key==='Escape' && ge('moreMenu')?.open) ge('moreMenu').open = false; });
 

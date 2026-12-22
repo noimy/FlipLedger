@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FlipLedger: product finder",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApVJx5Fq/SSFjq/HIbInJBolSkyalgCxOLaMy5GOmhhxvYuWZjp6fWmf9M8mnLBx3mRi/LLHyi2lAPUtk2e0L8bVcDiebNjQU8qJJ9l71QBYmc78WbNM1ZOYZL6IGhAiN5klYv+u4dTR3vaMeuv/w/QArqqH9vsRsLrExF7sEOzwIf6arpEzURXMXwVHds2AwM+vX92dBKtxiXjY+0+CdQ7860P/GMktPOAYzjEuLm/Y+ypTzlhCzrSWt/udfpvoqrCqlwUodtDd+0r7wTkenEJ+prlUoHSOYbCikE+8fHqvotTimwzL44E/OPQq1GLUECDA6fI/PThNicaP6M52uKQIDAQAB",
   "description": "Finds products that sell on eBay, matches them with Amazon, works out the profit and sends the good ones to FlipLedger.",
   "minimum_chrome_version": "116",
