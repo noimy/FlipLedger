@@ -123,10 +123,12 @@
     pairs.push(['brand', p.brand?.name || p.brand], ['mpn', p.mpn], ['model', p.model?.name || p.model], ['gtin', p.gtin13 || p.gtin12 || p.gtin || p.gtin14 || p.gtin8]);
     const box = document.querySelector('#mainContent, main, [role="main"]') || document.body, text = shown(box);
     const ship = pairs.find(([l]) => /^(shipping|delivery|postage)\b/i.test(tidy(l)));
+    // The big photo. Sale icons and the like can come before it, but those are not on eBay's photo server.
+    const photo = [...box.querySelectorAll('[class*="image-carousel"] img'), ...box.querySelectorAll('[class*="image"] img')].map(picture).find(u => u.startsWith('https://i.ebayimg.com/')) || document.querySelector('meta[property="og:image"]')?.content;
     const price = first(box, '[class*="price-primary"]', '[itemprop="price"]', '[data-testid*="price"]');
     return { site, kind: 'item', item: {
       site, id, url: 'https://www.ebay.com/itm/' + id, title: ebayTitle(shown(first(box, 'h1')) || p.name || document.title.replace(/\s*\|\s*eBay.*$/, '')).slice(0, 300),
-      image: picture(box.querySelector('[class*="image-carousel"] img, [class*="image"] img')) || [].concat(p.image || [])[0] || '',
+      image: photo || [].concat(p.image || [])[0] || '',
       price: amount(shown(price)) ?? (Number(offer.price) > 0 ? Number(offer.price) : null),
       shipping: ship ? (/^free\b/i.test(ship[1]) ? 0 : amount(ship[1])) : null,
       sold: soldIn(text), seller: sellerFrom(...sellerLinks(box)), stock: (text.match(/\b(?:more than \d+|\d+|last one) available(?![a-z])/i) || [])[0] || '', ...facts(pairs),
