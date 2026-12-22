@@ -29,7 +29,7 @@ const ASKS = {
   hello: () => ({ version: chrome.runtime.getManifest().version }),
   show: (ask, from) => showFinder(from.tab?.windowId),
   add: ask => FLFinds.add(Array.isArray(ask.items) ? ask.items.slice(0, 200) : []),
-  finds: async () => ({ finds: (await FLFinds.all()).map(({ id, uid, row, state, sent, price, cost, profit, margin, why, match, ebay, item }) => ({ id, uid, row, state, sent: !!sent, price, cost, profit, margin, why, level: match?.level, score: match?.score, ebay: short(ebay), item: short(item) })) }),
+  finds: async () => ({ finds: (await FLFinds.all()).map(({ id, uid, row, state, sent, price, cost, profit, margin, why, match, ebay, item, options }) => ({ id, uid, row, state, sent: !!sent, price, cost, profit, margin, why, level: match?.level, score: match?.score, ebay: short(ebay), item: short(item), options: (options || []).map(o => ({ ...short(o.item), place: o.place, photo: o.photo, share: o.share, close: o.close })) })) }),
   got: ask => change(ids(ask.ids), f => ({ ...f, sent: Date.now() })),
   drop: ask => change(ids(ask.ids), f => ({ ...f, state: 'dropped' })),
 };

@@ -139,6 +139,15 @@
   // ── Amazon ────────────────────────────────────────────────
   const asinOf = s => (String(s).match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?=[/?#]|$)/i) || [])[1]?.toUpperCase() || '';
 
+  /** Amazon writes a price twice, once for screen readers. Where that one is empty, dollars and cents are in separate boxes. */
+  function amazonPrice(e) {
+    if (!e) return null;
+    const plain = amount([...e.querySelectorAll('.a-offscreen')].map(x => x.textContent).find(t => /\d/.test(t)));
+    if (plain !== null) return plain;
+    const whole = tidy(e.querySelector('.a-price-whole')?.textContent).replace(/\D/g, ''), cents = tidy(e.querySelector('.a-price-fraction')?.textContent).replace(/\D/g, '');
+    return whole ? +(whole + '.' + (cents || '00')) : amount(shown(e));
+  }
+
   function amazonList() {
     const items = [], seen = new Set();
     for (const box of document.querySelectorAll('[data-asin]')) {
@@ -150,7 +159,7 @@
       const title = heads.length > 1 && heads[0].length < 30 && !heads[1].toLowerCase().startsWith(heads[0].toLowerCase()) ? heads.join(' ') : heads.sort((a, b) => b.length - a.length)[0] || tidy(img?.alt).replace(/^sponsored ad\s*[-–]\s*/i, '');
       if (!title) continue;
       seen.add(id);
-      items.push({ site, id, url: 'https://www.amazon.com/dp/' + id, title: title.slice(0, 300), image: picture(img), price: priceIn(box), shipping: shippingIn(box), sold: soldIn(text), rating: (text.match(/\b([1-5](?:\.\d)?) out of 5/) || box.innerHTML.match(/\b([1-5](?:\.\d)?) out of 5/) || [])[1] || '' });
+      items.push({ site, id, url: 'https://www.amazon.com/dp/' + id, title: title.slice(0, 300), image: picture(img), price: amazonPrice(box.querySelector('.a-price:not(.a-text-price)')) ?? priceIn(box), shipping: shippingIn(box), sold: soldIn(text), rating: (text.match(/\b([1-5](?:\.\d)?) out of 5/) || box.innerHTML.match(/\b([1-5](?:\.\d)?) out of 5/) || [])[1] || '' });
     }
     return { site, kind: 'list', items };
   }
@@ -167,10 +176,10 @@
     const buy = document.querySelector('#buybox, #desktop_buybox, #rightCol') || document.body;
     const price = first(document, '#corePriceDisplay_desktop_feature_div .a-price:not(.a-text-price)', '#corePrice_feature_div .a-price:not(.a-text-price)', '#corePrice_desktop .a-price:not(.a-text-price)', '#price_inside_buybox', '#priceblock_ourprice', '#apex_desktop .a-price:not(.a-text-price)');
     const big = document.querySelector('#landingImage, #imgBlkFront, #imgTagWrapperId img, #main-image');
-    // "$12.99" is written twice in there, once for screen readers: amount() takes the first
+    // The name comes from its own box only: the first heading on the page can be "Chat history", from Amazon's chat
     return { site, kind: 'item', item: {
-      site, id, url: 'https://www.amazon.com/dp/' + id, title: shown(document.querySelector('#productTitle, #title, h1')).slice(0, 300), image: picture(big), photos: [...new Set([picture(big), ...[...document.querySelectorAll('#altImages img')].map(picture)].filter(u => u.startsWith('https://m.media-amazon.com/images/I/')))].slice(0, 12),
-      price: amount(price?.querySelector('.a-offscreen')?.textContent) ?? amount(shown(price)), shipping: shippingFrom(shown(document.querySelector('#mir-layout-DELIVERY_BLOCK, #deliveryBlockMessage'))),
+      site, id, url: 'https://www.amazon.com/dp/' + id, title: (shown(document.querySelector('#productTitle')) || tidy(document.title).replace(/^amazon\.com\s*:\s*/i, '').split(' : ')[0]).slice(0, 300), named: !!shown(document.querySelector('#productTitle')), image: picture(big), photos: [...new Set([picture(big), ...[...document.querySelectorAll('#altImages img')].map(picture)].filter(u => u.startsWith('https://m.media-amazon.com/images/I/')))].slice(0, 12),
+      price: amazonPrice(price), shipping: shippingFrom(shown(document.querySelector('#mir-layout-DELIVERY_BLOCK, #deliveryBlockMessage'))),
       sold: soldIn(shown(document.querySelector('#social-proofing-faceout-title-tk_bought, #socialProofingAsinFaceout_feature_div'))),
       stock: shown(document.querySelector('#availability, #outOfStock')).slice(0, 80),
       seller: shown(buy.querySelector('#sellerProfileTriggerId, #merchantInfoFeature_feature_div .offer-display-feature-text, #merchant-info')).slice(0, 80), ...facts(pairs),
