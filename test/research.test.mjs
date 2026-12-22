@@ -397,6 +397,39 @@ test('finding on Amazon from the app: result by result, a question where it is u
   assert.equal(calls, 1); assert.match(again.app.el('rs-finder').innerHTML, /Find \d without/);
 });
 
+test('by itself: off until switched on, one product at a time, sure ones saved with undo, questions kept, a robot check pauses it', async () => {
+  const row = (n, more) => ({ id: 'r' + n, title: 'Desk lamp ' + n, phrase: 'desk lamp', account_id: null, source: 'other', source_url: null, cost: null, shipping_cost: null, target_price: 40, note: 'n' + n, confidence: 'unsure', ebay_item_id: '11000000000' + n, last_price: 41, data: { ebay_url: 'x' }, created_at: '2026-12-0' + n, updated_at: '2026-12-01', ...more });
+  const rows = { research_items: [row(1), row(2), row(3), row(4, { cost: 5 })] }, storage = new Map(), listed = [];
+  const { app, db, press } = await openResearch({ rows, storage }), page = app.run('globalThis'), saved = id => db.research_items.find(r => r.id === id);
+  const result = (id, level) => ({ item: { id, url: 'https://www.amazon.com/dp/' + id, title: 'Lamp', image: '', photos: ['https://m.media-amazon.com/images/I/x.jpg'], price: 12, shipping: 0 }, match: { level, score: 60, against: 0, reasons: [] } });
+  const shelf = { 110000000001: result('B0QUESTION', 'unsure'), 110000000002: result('B0EXACT000', 'exact') }, ebay = { title: 'L', photos: [], price: 50, shipping: 0, read: true };
+  const link = { hello: async () => ({ version: '2.4.0' }), photo: async () => null, list: async q => { listed.push(q.id); return shelf[q.id] ? { state: 'found', ebay, ranked: [shelf[q.id]] } : { state: 'check', site: 'amazon' }; }, open: async (e, i) => ({ state: 'found', ...Object.values(shelf).find(x => x.item.id === i.id) }) };
+  page.FLExtension = link;
+  const tick = async (a = app) => { await a.run('FLResearchPage.autoTick()'); await a.settle(); }, flip = async on => { page.box = { id: 'rs-byitself', checked: on, dataset: {} }; app.run('L.change({ target: box })'); await app.settle(); };
+
+  await tick(); assert.equal(listed.length, 0, 'off at first');
+  app.confirms = false; await flip(true); assert.equal(listed.length, 0, 'off when the question is answered with no'); assert.match(app.alerts.at(-1), /Amazon's terms/);
+  app.confirms = true; await flip(true); assert.equal(listed.length, 1, 'one product, then a pause');
+  assert.match(app.el('rs-ask').innerHTML, /B0QUESTION/); assert.equal(saved('r1').cost, null, 'a question is never saved by itself');
+  await tick(); assert.deepEqual(listed, ['110000000001', '110000000002'], 'the question does not hold up the next one');
+  assert.deepEqual([saved('r2').cost, saved('r2').confidence, saved('r2').note, saved('r2').data.ebay_url, !!saved('r2').data.auto], [12, 'exact', 'n2', 'x', true]);
+  await tick(); assert.equal(listed.length, 3); assert.match(app.el('rs-auto').innerHTML, /Paused/); await tick(); assert.equal(listed.length, 3, 'nothing after a robot check');
+
+  // Closed and opened again: the question is still there and is not looked up again
+  const again = await openResearch({ rows: { research_items: db.research_items }, storage }); again.app.run('globalThis').FLExtension = link;
+  assert.match(again.app.el('rs-ask').innerHTML, /B0QUESTION/);
+  await again.press('undo-auto', { id: 'r2' }); const back = again.db.research_items.find(r => r.id === 'r2');
+  assert.deepEqual(plain([back.cost, back.source_url, back.source, back.data]), [null, null, 'other', { ebay_url: 'x' }]);
+  await again.press('auto-go'); assert.deepEqual(listed.slice(3), ['110000000003'], 'only the one the robot check stopped, not the undone one');
+  await again.press('ask-yes', { id: 'r1' }); assert.equal(again.db.research_items.find(r => r.id === 'r1').cost, 12); assert.equal(storage.has('fl_research_asks'), false);
+
+  // The daily limit, and a tab that was told to stay out of it
+  const full = new Map([['fl_research_auto', JSON.stringify({ on: true, day: new Date().toLocaleDateString('en-CA'), n: 20 })]]), idle = await openResearch({ rows: { research_items: [row(3)] }, storage: full }); idle.app.run('globalThis').FLExtension = link;
+  await tick(idle.app); assert.equal(listed.length, 4); assert.match(idle.app.el('rs-auto').innerHTML, /Done for today/);
+  const out = await openResearch({ rows: { research_items: [row(3)] }, storage: new Map([['fl_research_auto', '{"on":true}']]), hash: '#noauto' }); out.app.run('globalThis').FLExtension = link;
+  await tick(out.app); assert.equal(listed.length, 4);
+});
+
 test('saving twice keeps one copy', async () => {
   const { app, db, saves, press } = await openResearch();
   app.run(`FLResearchPage.prefill(${JSON.stringify(AMAZON)})`);
