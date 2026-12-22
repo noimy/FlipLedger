@@ -12,7 +12,7 @@
   let app = null;
 
   // Lists are redrawn from here. Forms keep their own text and are never redrawn while someone types.
-  const S = { tab: 'find', found: null, seller: '', show: STEP, items: [], sellers: [], sources: [], who: null, loadedAt: 0, trouble: '', edit: null, ticket: 0, repaint: false };
+  const S = { tab: 'find', found: null, seller: '', show: STEP, items: [], sellers: [], sources: [], who: null, loadedAt: 0, trouble: '', edit: null, ticket: 0, repaint: false, hits: new Map(), line: [], looking: false };
 
   const esc = v => app.esc(v);
   const usd = n => (n === null || n === undefined ? '—' : app.money(n));
@@ -68,6 +68,10 @@
     #rs-root .rs-rival:last-child{border-bottom:none;}
     #rs-root .rs-rival span{flex:1;min-width:0;overflow-wrap:anywhere;}
     #rs-root .rs-rival input{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0;}
+    #rs-root .rs-hit{display:flex;gap:10px;margin-top:8px;padding:9px;border:1px solid var(--border2);border-radius:var(--r);background:var(--surface2);clear:left;}
+    #rs-root .rs-hit>div{flex:1;min-width:0;}
+    #rs-root .rs-hit ul{list-style:none;margin:4px 0;}
+    #rs-root .rs-hit .rs-row{margin-top:5px;}
     #rs-editor{border-color:var(--accent);}
     #rs-editor .card-title{display:flex;justify-content:space-between;align-items:center;gap:8px;outline:none;}
     @media (max-width:768px){
@@ -127,7 +131,7 @@
         <div id="rs-results"></div>
       </div>
 
-      <div id="rs-tab-saved" class="rs-off"><div class="rs-text rs-status" id="rs-savedmsg" role="status" style="margin:0 0 8px;"></div><div id="rs-saved"></div></div>
+      <div id="rs-tab-saved" class="rs-off"><div class="rs-text rs-status" id="rs-savedmsg" role="status" style="margin:0 0 8px;"></div><div class="rs-row" id="rs-finder" style="margin:0 0 8px;"></div><div id="rs-saved"></div></div>
 
       <div id="rs-tab-sellers" class="rs-off">
         <div class="sec">Add a seller to watch</div>
@@ -215,7 +219,7 @@
     const who = db ? app.accounts().map(a => a.id).sort().join() : '';
     if (who !== S.who) {
       if (S.who) closeEdit(true);
-      Object.assign(S, { who, items: [], sellers: [], sources: [], loadedAt: 0 });
+      Object.assign(S, { who, items: [], sellers: [], sources: [], loadedAt: 0, hits: new Map(), line: [] });
     }
     if (!db) { S.trouble = `${cantSave()} The CSV import, search links and profit math still work.`; return paint(); }
     if (Date.now() - S.loadedAt < 30000) return;
@@ -517,12 +521,87 @@
   const whose = id => (id ? app.accountTag(id) : '<span class="acct-tag">no account yet</span>');
   const none = (icon, title, text) => `<div class="tbl-wrap"><div class="empty"><div class="empty-icon">${icon}</div><div class="empty-title">${title}</div><div>${text}</div></div></div>`;
 
+  // ── Finding it on Amazon ───────────────────────────────────
+  // The Chrome extension does the looking, in this browser. Here is the queue, what it found, and what is done with it.
+  const AT_ONCE = 10, has = v => v !== null && v !== undefined;
+  const toFind = () => inView(S.items).filter(r => !has(r.cost) && !S.hits.has(r.id));
+  const hitCost = hit => (has(hit.item.price) ? Math.round((hit.item.price + (hit.item.shipping || 0)) * 100) / 100 : null);
+  /** Your own price; without one, what the eBay listing asks. */
+  const hitPrice = (r, hit) => +r.target_price || (has(hit.ebay?.price) ? Math.round((hit.ebay.price + (hit.ebay.shipping || 0)) * 100) / 100 : null);
+  function hitProfit(r, hit) {
+    const p = prefs(), price = hitPrice(r, hit), cost = hitCost(hit);
+    return price && cost !== null ? FLProfit.quote({ price, cost, shippingCost: +r.shipping_cost || 0, adPct: p.ad, salesTaxPct: p.tax }).profit : null;
+  }
+  /** Sure enough, and it makes the minimum: these can all be used with one press. */
+  const goodOnes = () => inView(S.items).filter(r => { const hit = S.hits.get(r.id), profit = !has(r.cost) && hit?.state === 'found' && hit.level !== 'unsure' ? hitProfit(r, hit) : null; return profit !== null && profit >= prefs().min; });
+
+  function paintFinder() {
+    const n = Math.min(toFind().length, AT_ONCE), good = goodOnes().length;
+    $('rs-finder').innerHTML = (S.looking ? `<button type="button" class="btn btn-ghost" data-do="stop-finding"${S.line.length ? '' : ' disabled'}>Stop</button><span class="rs-text">Looking on Amazon${S.line.length ? `, ${S.line.length} waiting` : ''}. Keep Chrome open.</span>`
+      : n ? `<button type="button" class="btn btn-primary" data-do="find-all">Find ${n} without a cost on Amazon</button>` : '')
+      + (good ? `<button type="button" class="btn btn-ghost" data-do="use-good">Use the ${many(good, 'good match').replace(/matchs$/, 'matches')}</button>` : '');
+  }
+  function hitCard(r) {
+    const hit = S.hits.get(r.id), line = t => `<div class="rs-meta" role="status">${t}</div>`, site = hit?.site === 'ebay' ? 'eBay' : 'Amazon';
+    if (!hit) return '';
+    if (hit.state === 'wait') return line('Waiting its turn…');
+    if (hit.state === 'busy') return line('Reading the eBay listing and looking on Amazon. This can take half a minute…');
+    if (hit.state === 'none') return line('Nothing like it on the first page of Amazon.');
+    if (hit.state === 'check') return line(`${site} wants to check that a person is there. Answer it in its tab, then try again.`);
+    if (hit.state !== 'found') return line(`${site} could not be read. Try again later.`);
+    const cost = hitCost(hit), profit = hitProfit(r, hit), img = R.safeUrl(hit.item.image);
+    return `<div class="rs-hit">${img ? `<img class="rs-thumb" src="${esc(img)}" alt="" referrerpolicy="no-referrer">` : ''}<div>
+      <div class="rs-row" style="margin:0 0 3px;"><span class="badge ${{ exact: 'bg', likely: 'by' }[hit.level] || 'bp'}">${SURE[hit.level] || SURE.unsure}</span><span class="rs-meta">on Amazon, ${+hit.score || 0} of 100</span></div>
+      ${nameLink(hit.item.title, hit.item.url)}
+      <div class="rs-text"><b>${cost === null ? 'No price shown, so it may be out of stock' : usd(cost)}</b>${cost === null ? '' : has(hit.item.shipping) ? ' with shipping' : ', delivery cost not shown'}${profit === null ? '' : `. <b class="${profit >= prefs().min ? 'g' : 'r'}">${app.money(profit)} profit</b> at ${usd(hitPrice(r, hit))}`}</div>
+      <ul class="rs-text">${(hit.reasons || []).slice(0, 5).map(x => `<li><span class="${x.good ? 'g' : 'r'}">${x.good ? '✓' : '✕'}</span> ${esc(x.text)}</li>`).join('')}</ul>
+      ${hit.ebay?.read === false && r.ebay_item_id ? '<div class="rs-meta">eBay did not show the listing, so only its title and photo were compared.</div>' : ''}
+      <div class="rs-row">${cost === null ? '' : `<button type="button" class="btn btn-primary" data-do="use-hit" data-id="${r.id}">Use this</button>`}<button type="button" class="btn btn-ghost" data-do="drop-hit" data-id="${r.id}">Not this one</button></div></div></div>`;
+  }
+
+  async function findOn(rows) {
+    if (!await FLExtension.hello()) return say('rs-savedmsg', `This needs the FlipLedger Chrome extension, version 2.3.0 or newer, in Chrome on a computer. ${out(FLExtension.DOWNLOAD, 'Download')} Unzip it, open chrome://extensions, press Load unpacked and choose the "extension" folder. Then reload this page.`);
+    say('rs-savedmsg', '');
+    for (const r of rows.slice(0, AT_ONCE)) if (!/wait|busy/.test(S.hits.get(r.id)?.state)) { S.hits.set(r.id, { state: 'wait' }); S.line.push(r.id); }
+    paintSaved();
+    if (S.looking) return;
+    S.looking = true;
+    while (S.line.length) {
+      const id = S.line.shift(), hits = S.hits, r = S.items.find(i => i.id === id);
+      if (!r) { hits.delete(id); continue; }
+      hits.set(id, { state: 'busy' }); paintSaved();
+      const hit = await FLExtension.find({ id: r.ebay_item_id || '', title: r.title, image: r.image_url || '' }) || { state: 'error', site: 'amazon' };
+      hits.set(id, hit);
+      if (hit.state === 'check') stopFinding();   // a robot check: the rest is not tried
+      paintSaved();
+    }
+    S.looking = false; paintSaved();
+  }
+  function stopFinding() { for (const id of S.line.splice(0)) S.hits.delete(id); paintSaved(); }
+
+  /** Puts what was found into the saved product. Your price, note and account stay. */
+  async function useHit(r) {
+    const hit = S.hits.get(r.id), patch = { source: 'amazon', source_url: hit.item.url, cost: hitCost(hit), confidence: SURE[hit.level] ? hit.level : 'unsure', ...(+r.target_price ? {} : { target_price: hitPrice(r, hit) }) };
+    const problem = await update('research_items', r.id, patch);
+    if (problem) { say('rs-savedmsg', esc(problem), true); return false; }
+    putItem({ ...r, ...patch }); S.hits.delete(r.id);
+    return true;
+  }
+  async function useHits(b, rows) {
+    busy(b, true, 'Saving…');
+    let n = 0;
+    for (const r of rows) { if (!await useHit(r)) break; n++; }
+    busy(b, false); paintSaved();
+    if (n) app.toast('Cost and link saved for ' + many(n, 'product'));
+  }
+
   function paintSaved() {
+    paintFinder();
     const rows = inView(S.items), p = prefs();
     if (!rows.length) { $('rs-saved').innerHTML = none('🔖', 'No saved products', 'Search a seller or read a CSV file, then press Match or Watch price.'); return; }
     $('rs-saved').innerHTML = `<div class="rs-text" style="margin-bottom:7px;">Profit uses your ad rate of ${p.ad}% and ${p.tax}% sales tax from this device. eBay prices are ${NOT_SOLD}, and only change when you press Check price.</div>
       <div class="tbl-wrap rs-wrap rs-list"><table><thead><tr><th></th><th>Product</th><th>Your cost</th><th>Last active price</th><th>Your price</th><th>Profit</th><th></th></tr></thead><tbody>${rows.map(r => {
-      const d = r.data || {}, has = v => v !== null && v !== undefined, matched = has(r.cost) || (r.source_url && r.source !== 'ebay');
+      const d = r.data || {}, matched = has(r.cost) || (r.source_url && r.source !== 'ebay');
       const q = has(r.cost) && +r.target_price ? FLProfit.quote({ price: +r.target_price, cost: +r.cost, shippingCost: +r.shipping_cost || 0, adPct: p.ad, salesTaxPct: p.tax }) : null;
       const most = !has(r.cost) && +r.target_price ? FLProfit.maxCost({ price: +r.target_price, shippingCost: +r.shipping_cost || 0, adPct: p.ad, salesTaxPct: p.tax, minProfit: p.min }) : null;
       const seen = !has(r.last_price) ? (r.ebay_item_id ? 'Not checked yet' : '—')
@@ -530,7 +609,7 @@
       return `<tr>${picture(r.image_url)}<td class="rs-main">${nameLink(r.title, r.source_url || d.ebay_url)}
           <div class="rs-row" style="margin-top:4px;">${matched ? `<span class="badge ${{ exact: 'bg', likely: 'by', unsure: 'bp' }[r.confidence]}">${SURE[r.confidence]}</span>` : '<span class="badge bp">No match yet</span>'}${whose(r.account_id)}</div>
           ${r.source === 'amazon' ? `<div class="rs-meta y">Amazon. Research only until it's in hand.</div>` : ''}${r.note ? `<div class="rs-meta">${esc(r.note)}</div>` : ''}
-          <div class="rs-row" style="margin-top:5px;">${searchLinks(r.phrase || r.title)}</div></td>
+          <div class="rs-row" style="margin-top:5px;"><button type="button" class="rs-go" data-do="find-one" data-id="${r.id}"${/wait|busy/.test(S.hits.get(r.id)?.state) ? ' disabled' : ''}>Find on Amazon</button>${searchLinks(r.phrase || r.title)}</div>${hitCard(r)}</td>
         <td class="rs-num" data-l="Your cost">${has(r.cost) ? usd(+r.cost) + (+r.shipping_cost ? ` + ${usd(+r.shipping_cost)}` : '') : most === null ? '—' : most > 0 ? `Up to ${usd(most)}<div class="rs-meta">to make ${usd(p.min)}</div>` : `<span class="rs-meta">Price too low to make ${usd(p.min)}</span>`}</td>
         <td class="rs-num" data-l="Last active price">${seen}</td><td class="rs-num" data-l="Your price">${+r.target_price ? usd(+r.target_price) : '—'}</td>
         <td class="rs-num" data-l="Profit">${q ? `<b class="${q.profit >= 0 ? 'g' : 'r'}">${app.money(q.profit)}</b><div class="rs-meta">${q.marginPct.toFixed(1)}% margin${q.roiPct === null ? '' : `, ${q.roiPct.toFixed(1)}% ROI`}<br>break-even ${usd(q.breakEvenPrice)}</div>` : '—'}</td>
@@ -642,6 +721,15 @@
       if (s) openEdit({ heading: 'Edit saved product', saved: s, v: { ...s, phrase: s.phrase || R.cleanPhrase(s.title), ebay: s.data?.ebay_url || s.ebay_item_id } });
     },
     refresh,
+    'find-one': b => { const r = S.items.find(i => i.id === b.dataset.id); return r && findOn([r]); },
+    'find-all': () => findOn(toFind()),
+    'stop-finding': stopFinding,
+    'use-hit': b => {
+      const r = S.items.find(i => i.id === b.dataset.id);
+      if (r && (!has(r.cost) || confirm(`Replace your cost of ${usd(+r.cost)} and the link with this one?`))) return useHits(b, [r]);
+    },
+    'use-good': b => useHits(b, goodOnes()),
+    'drop-hit': b => { S.hits.delete(b.dataset.id); paintSaved(); },
     'remove-item': b => removeFrom('research_items', 'items', b.dataset.id, 'Remove this product from your saved list? This can\'t be undone.', 'rs-savedmsg'),
     'remove-seller': b => removeFrom('research_sellers', 'sellers', b.dataset.id, 'Stop watching this seller?', 'rs-sellermsg'),
     'remove-source': b => removeFrom('research_sources', 'sources', b.dataset.id, 'Remove this supplier? Products you saved stay.', 'rs-sourcemsg'),
