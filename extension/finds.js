@@ -7,7 +7,7 @@
   'use strict';
   const M = root.FLMatch, P = root.FLProfit;
   /** What counts as worth selling. Percentages and dollars; the owner can change them on the finder page. */
-  const RULES = Object.freeze({ profit: 5, margin: 10, sold: 10, low: 15, high: 150, buyTax: 8, tax: 8, ad: 0, ship: 0 });
+  const RULES = Object.freeze({ profit: 5, margin: 10, sold: 10, low: 15, high: 150, buyTax: 8, tax: 8, ad: 0, ship: 0, markup: 0 });
 
   // ── Is it worth selling? ───────────────────────────────────
   const cents = n => Math.round(n * 100) / 100;
@@ -19,11 +19,13 @@
   }
   /** The most Amazon may ask for it. 0: nothing works at this price. */
   const mostToPay = (rules, price) => Math.floor((P.maxCost({ price, shippingCost: rules.ship, adPct: rules.ad, salesTaxPct: rules.tax, minProfit: rules.profit, minMarginPct: rules.margin }) || 0) / (1 + rules.buyTax / 100) * 100) / 100;
-  /** Your own price if you set one, otherwise what the eBay listing asks. */
-  const priceOf = f => (f.own > 0 ? f.own : M.total(f.ebay));
+  /** What Amazon asks plus your markup, up to the next .99: $12.99 and 80% is $23.99. */
+  const marked = (store, markup) => (store > 0 ? cents(Math.ceil(cents(store * (1 + markup / 100) + 0.01)) - 0.01) : null);
+  /** Your own price if you set one, or your markup if you use that, otherwise what the eBay listing asks. */
+  const priceOf = (f, rules) => (f.own > 0 ? f.own : (rules?.markup > 0 && f.item && marked(M.total(f.item), rules.markup)) || M.total(f.ebay));
   /** Works out the money again, and with it where the product belongs. */
   function settle(f, rules) {
-    const price = priceOf(f), q = f.item && quote(rules, price, M.total(f.item));
+    const price = priceOf(f, rules), q = f.item && quote(rules, price, M.total(f.item));
     if (!q) return f;
     return { ...f, price, cost: q.cost, profit: q.profit, margin: q.margin, roi: q.roi, state: !q.good ? 'thin' : f.sure ? 'good' : 'ask' };
   }
@@ -33,6 +35,7 @@
   // Brands that report other sellers or need approval, and things that are one of a kind: no shop has those in a shelf
   const NO_GO = /\b(nike|adidas|jordan|yeezy|apple|iphone|airpods?|samsung|sony|playstation|nintendo|xbox|bose|beats|dyson|lego|disney|pok[eé]mon|barbie|hot wheels|funko|gucci|prada|louis vuitton|chanel|coach|rolex|yeti|stanley|north face|patagonia|lululemon|crocs|ugg|oakley|ray-?ban|harley|snap-on|milwaukee|dewalt|makita)\b/i;
   const ONE_OFF = /\b(vintage|antique|custom|handmade|personali[sz]ed|signed|autograph(?:ed)?|trading card|graded|psa|coin|stamp|oem|genuine|refurbished|for parts|untested|lot of|wholesale lot|gift card|digital|download|supplements?|vitamins?)\b/i;
+  const risky = title => NO_GO.test(title) || ONE_OFF.test(title);
   /**
    * { ok, score, why }: sells often, new, at a price that leaves room, and the kind of thing Amazon has.
    * It goes by what an eBay page of results shows. That it can be bought on Amazon is only known after looking.
@@ -58,8 +61,22 @@
     return 'https://www.ebay.com/sch/i.html?' + q;
   }
 
+  /**
+   * A title of your own, 80 characters at most: the words of the listing that sells, then what Amazon adds to them.
+   * No brand names of others are added, and nothing twice.
+   */
+  function titleFor(ebay, amazon) {
+    const seen = new Set(), out = [], brand = new Set(String(amazon?.brand || '').toLowerCase().split(/\s+/).filter(Boolean)), key = w => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '').replace(/(?<=\p{L}{3})s$/u, '');
+    for (const [from, title] of [[ebay, ebay?.title], [amazon, String(amazon?.title || '').split(/[,|(]/).slice(0, 3).join(' ')]]) for (const w of root.FLResearch.cleanPhrase(title || '').split(' ')) {
+      const k = key(w);
+      if (!k || seen.has(k) || (from === amazon && (brand.has(w.toLowerCase()) || NO_GO.test(w))) || [...out, w].join(' ').length > 80) continue;
+      seen.add(k); out.push(/^[a-z]/.test(w) && w.length > 3 ? w[0].toUpperCase() + w.slice(1) : w);
+    }
+    return out.join(' ');
+  }
+
   // ── Keeping them ───────────────────────────────────────────
-  const MOST = 600, KEY = 'find:', store = () => root.chrome.storage.local;
+  const MOST = 1000, KEY = 'find:', store = () => root.chrome.storage.local;
   const text = (v, most) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, most) : '');
   const dollars = v => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1e6 ? cents(v) : null);
   const photo = v => (/^https:\/\//.test(v) ? text(v, 500) : '');
@@ -89,5 +106,5 @@
   }
   const rules = async () => { const kept = (await store().get('rules')).rules || {}; return Object.fromEntries(Object.entries(RULES).map(([k, v]) => [k, dollars(kept[k]) ?? v])); };
 
-  root.FLFinds = { RULES, KEY, quote, mostToPay, priceOf, settle, soldCount, winner, winners, searchLink, fresh, all, put, remove, add, rules };
+  root.FLFinds = { RULES, KEY, quote, mostToPay, marked, priceOf, settle, soldCount, risky, titleFor, winner, winners, searchLink, fresh, all, put, remove, add, rules };
 })(globalThis);

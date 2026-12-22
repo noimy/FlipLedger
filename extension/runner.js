@@ -20,7 +20,7 @@
     const got = await site.listing(f.ebay);
     if (got.state !== 'found') return { ...f, state: got.state, site: 'ebay' };
     f = { ...f, ebay: { ...f.ebay, ...got.ebay } };
-    const mine = (f.ebay.photos || []).slice(0, PHOTOS), most = F.mostToPay(rules, F.priceOf(f)), pays = o => M.total(o.item) <= most;
+    const mine = (f.ebay.photos || []).slice(0, PHOTOS), most = F.mostToPay(rules, F.priceOf(f)), pays = o => M.total(o.item) <= most;   // by what it sells for on eBay: your own markup comes after
     if (!(most > 0)) return { ...f, state: 'none', why: F.priceOf(f) > 0 ? 'Too cheap on eBay to make your minimum.' : 'The listing shows no price.' };
 
     let found = [];

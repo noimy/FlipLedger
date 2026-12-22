@@ -578,7 +578,7 @@
         if (!problem) { putItem({ ...old, ...patch }); added++; }
       } else if (!old) {
         const { row, error } = R.itemRow({
-          id: f.uid, account_id: '', title: f.ebay.title, phrase: R.cleanPhrase(f.ebay.title), source: 'amazon', source_url: url, image_url: f.ebay.image, confidence: sure, cost: f.cost, target_price: f.price,
+          id: f.uid, account_id: '', title: f.name || f.ebay.title, phrase: R.cleanPhrase(f.ebay.title), source: 'amazon', source_url: url, image_url: f.ebay.image, confidence: sure, cost: f.cost, target_price: f.price,
           ebay_item_id: f.id, last_price: f.ebay.price, last_checked_at: new Date().toISOString(), data: { ebay_url: 'https://www.ebay.com/itm/' + f.id, ebay_shipping: f.ebay.shipping ?? null, sold: String(f.ebay.sold || '').slice(0, 20), auto: today() },
         });
         problem = error || await save('research_items', row);

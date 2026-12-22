@@ -6,14 +6,14 @@
 (async function () {
   'use strict';
   const M = FLMatch, F = FLFinds, { h, button, photo, money } = FLUi, el = id => document.getElementById(id);
-  const A_RUN = 40, EACH = 10, HOME = 'https://flipledger-seven.vercel.app/';
+  const A_RUN = 100, EACH = 10, HOME = 'https://flipledger-seven.vercel.app/';
   const windowId = (await chrome.windows.getCurrent()).id, words = el('words');
   let rules = await F.rules(), finds = [], tab = 'good', asked = '';
   const S = { on: false, halt: false, doing: '', now: '', trouble: '' };
   const site = { listing: e => FLFinder.listing(e, windowId), search: (e, urls) => FLFinder.search(e, urls, windowId), open: (e, i) => FLFinder.open(e, i, windowId) };
 
   // ── The list ───────────────────────────────────────────────
-  const save = async f => { const i = finds.findIndex(x => x.id === f.id); if (i < 0) finds.push(f); else finds[i] = f; await F.put(f); draw(); };
+  const save = async f => { if (f.state === 'good' && !f.name) f = { ...f, name: F.titleFor(f.ebay, f.item) }; const i = finds.findIndex(x => x.id === f.id); if (i < 0) finds.push(f); else finds[i] = f; await F.put(f); draw(); };
   const TABS = {
     good: ['Worth selling', f => f.state === 'good'], ask: ['Questions', f => f.state === 'ask'], new: ['Waiting', f => f.state === 'new' || f.state === 'error'],
     thin: ['Too little profit', f => f.state === 'thin'], none: ['No match', f => f.state === 'none'],
@@ -39,7 +39,7 @@
     S.trouble = '';
     // Two finder pages would open twice as many pages at once
     await navigator.locks.request('fl-finder', { ifAvailable: true }, async lock => {
-      if (!lock) { S.trouble = 'The finder is already running in another tab.'; return; }
+      if (!lock) { S.trouble = 'The hunter or the scanner is running in another tab. One at a time.'; return; }
       S.on = true; S.halt = false; draw();
       try { await searchEbay(); await lookUp(); }
       catch (err) { console.error(err); S.trouble = 'Something went wrong, so it stopped. Press Start to go on.'; }
@@ -90,12 +90,13 @@
   }
   const priceLine = i => h('div', { class: 'num' }, i.price === null || i.price === undefined ? 'No price' : money(i.price), ' ', h('span', { class: 'dim' }, [i.shipping === 0 ? 'free shipping' : i.shipping ? `+ ${money(i.shipping)} shipping` : '', i.sold && `${i.sold} ${i.site === 'ebay' ? 'sold' : 'bought'}`, i.rating && `rated ${i.rating}`].filter(Boolean).join(', ')));
   const side = i => h('div', { class: 'side' }, photo(i), h('div', {}, h('a', { class: 'name', href: i.url, target: '_blank', title: i.title }, i.title), priceLine(i)));
-  const sums = f => h('div', { class: 'num' }, h('div', { class: 'big ' + (f.state === 'thin' ? 'down' : 'up') }, money(f.profit)), h('div', { class: 'dim' }, `${f.margin.toFixed(1)}% margin`), h('div', { class: 'dim' }, `${money(f.cost)} cost with tax`), f.own > 0 && h('div', { class: 'dim' }, `at your price of ${money(f.own)}`));
+  const sums = f => h('div', { class: 'num' }, h('div', { class: 'big ' + (f.state === 'thin' ? 'down' : 'up') }, money(f.profit)), h('div', { class: 'dim' }, `${f.margin.toFixed(1)}% margin`), h('div', { class: 'dim' }, `${money(f.cost)} cost with tax`), f.price > 0 && f.price !== M.total(f.ebay) && h('div', { class: 'dim' }, `at your price of ${money(f.price)}`), f.price > M.total(f.ebay) && h('div', { class: 'down', style: 'font-size:13px' }, 'Above the eBay listing'));
   function row(f) {
     const busy = S.now === f.id;
     return h('div', { class: 'find', id: 'f-' + f.id }, side(f.ebay), f.item ? side(f.item) : h('div', { class: 'dim' }, busy ? S.doing + '…' : f.state === 'new' ? 'Not looked up yet' : f.state === 'error' ? 'A page could not be read. Start tries again.' : f.why || ''),
       f.item && f.profit !== undefined ? sums(f) : h('div', {}),
-      h('div', { class: 'row' }, f.state === 'good' && h('span', { class: 'dim' }, f.sent ? 'In FlipLedger' : 'Not sent yet'), f.state === 'none' && f.options?.length && button(`See the closest ${f.options.length}`, () => save({ ...f, state: 'ask' })), f.state === 'none' && button('Try again', () => save({ ...f, state: 'new' })), button('Drop', () => save({ ...f, state: 'dropped' }), 'quiet', { disabled: busy, title: 'Take it off the list. It is not looked up again.' })));
+      h('div', { class: 'row' }, f.state === 'good' && h('span', { class: 'dim' }, f.sent ? 'In FlipLedger' : 'Not sent yet'), f.state === 'none' && f.options?.length && button(`See the closest ${f.options.length}`, () => save({ ...f, state: 'ask' })), f.state === 'none' && button('Try again', () => save({ ...f, state: 'new' })), button('Drop', () => save({ ...f, state: 'dropped' }), 'quiet', { disabled: busy, title: 'Take it off the list. It is not looked up again.' })),
+      f.state === 'good' && !f.sent && h('div', { class: 'list-as' }, h('input', { type: 'text', maxLength: 80, value: f.name || F.titleFor(f.ebay, f.item), 'aria-label': 'Your title', title: 'Your title, 80 characters at most', onchange: e => save({ ...f, name: e.target.value.trim().slice(0, 80) }) }), h('input', { type: 'number', min: '0', step: 'any', value: f.price, 'aria-label': 'Your price', title: 'Your price', onchange: e => { const n = +e.target.value; e.target.blur(); save(F.settle({ ...f, own: n > 0 ? n : null }, rules)); } })));
   }
   /** The eBay product next to the closest ones on Amazon. One click on the right one, or none of them. */
   const PLACE = ['First on Amazon', 'Second on Amazon'];
@@ -123,6 +124,7 @@
 
   const EMPTY = { good: 'Nothing yet. Write what to look for and press Start.', ask: 'No questions.', new: 'Nothing is waiting. Write a search above, or add products from an eBay page or from FlipLedger.', thin: 'Nothing here.', none: 'Nothing here.' };
   function draw() {
+    if (el('list').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') { drawTop(); return drawQuestion(); }   // not while a title or price is being typed
     drawTop(); drawQuestion();
     el('tabs').replaceChildren(...Object.entries(TABS).filter(([id]) => id !== 'ask').map(([id, [name]]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === id), id: 't-' + id, onclick: () => { tab = id; draw(); } }, name, h('b', {}, String(inTab(id).length)))));
     const list = inTab(tab);
@@ -130,7 +132,7 @@
   }
 
   // ── The boxes ──────────────────────────────────────────────
-  const BOXES = { profit: 'Minimum profit $', margin: 'Minimum margin %', sold: 'Sold at least', low: 'eBay price from $', high: 'eBay price to $', ship: 'Shipping you pay $', buyTax: 'Sales tax you pay %', tax: "Buyer's sales tax %", ad: 'eBay ad rate %' };
+  const BOXES = { profit: 'Minimum profit $', margin: 'Minimum margin %', sold: 'Sold at least', markup: 'Your markup %', low: 'eBay price from $', high: 'eBay price to $', ship: 'Shipping you pay $', buyTax: 'Sales tax you pay %', tax: "Buyer's sales tax %", ad: 'eBay ad rate %' };
   el('rules').append(...Object.entries(BOXES).map(([k, label]) => h('label', {}, label, h('input', { type: 'number', min: '0', step: 'any', id: 'r-' + k, value: String(rules[k]), onchange: async e => {
     const n = e.target.value.trim() === '' ? NaN : +e.target.value;
     if (!(n >= 0)) { e.target.value = rules[k]; return; }

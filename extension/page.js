@@ -5,6 +5,7 @@
  * The value of this file is what it found:
  *   { site, kind: 'list', items: […], seller }   search results, a shop, a seller's items
  *   { site, kind: 'item', item }                 one product
+ *   { site, kind: 'history', sales }            when an eBay listing was bought, and how many. Not by whom
  *   { site, kind: 'check' }                      the site wants to know if a person is there: that is for you to answer
  *   { site, kind: 'other' }                      anything else
  * It goes by links, prices and labels rather than exact class names, because those change often.
@@ -136,6 +137,19 @@
     } };
   }
 
+  /** "Item Purchase History": one row for each time it was bought. */
+  function ebayHistory() {
+    const sales = [];
+    for (const tr of document.querySelectorAll('table tr')) {
+      const cells = [...tr.cells].map(shown), at = cells.findIndex(c => /^\d{1,2} [a-z]{3} \d{4}\b|^[a-z]{3}[- ]\d{1,2}[-, ]+\d{2,4}\b/i.test(c));
+      if (at < 1) continue;
+      const m = cells[at].match(/^(\d{1,2}) ([a-z]{3}) (\d{4})/i) || (cells[at].match(/^([a-z]{3})[- ](\d{1,2})[-, ]+(\d{2,4})/i) || []).map((x, i, a) => (i === 1 ? a[2] : i === 2 ? a[1] : x));
+      const month = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(String(m[2]).toLowerCase()), n = +cells[at - 1].replace(/,/g, '');
+      if (month >= 0 && month % 3 === 0) sales.push({ day: `${m[3].length === 2 ? '20' + m[3] : m[3]}-${String(month / 3 + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`, n: n > 0 && n < 1e4 ? n : 1 });
+    }
+    return { site, kind: 'history', sales };
+  }
+
   // ── Amazon ────────────────────────────────────────────────
   const asinOf = s => (String(s).match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?=[/?#]|$)/i) || [])[1]?.toUpperCase() || '';
 
@@ -160,6 +174,17 @@
       if (!title) continue;
       seen.add(id);
       items.push({ site, id, url: 'https://www.amazon.com/dp/' + id, title: title.slice(0, 300), image: picture(img), price: amazonPrice(box.querySelector('.a-price:not(.a-text-price)')) ?? priceIn(box), shipping: shippingIn(box), sold: soldIn(text), rating: (text.match(/\b([1-5](?:\.\d)?) out of 5/) || box.innerHTML.match(/\b([1-5](?:\.\d)?) out of 5/) || [])[1] || '' });
+    }
+    // Best sellers and the like: a grid of links with a photo in them
+    if (!items.length || /\/(?:zgbs|gp\/(?:bestsellers|new-releases|movers-and-shakers))\b|best-?sellers/i.test(location.pathname)) for (const a of document.querySelectorAll('a[href*="/dp/"], a[href*="/gp/product/"]')) {
+      const id = asinOf(a.href), img = a.querySelector('img');
+      if (!id || seen.has(id) || !img || items.length >= MAX) continue;
+      let box = a;
+      for (let up = a.parentElement; up && up !== document.body; up = up.parentElement) { if ([...up.querySelectorAll('a[href*="/dp/"], a[href*="/gp/product/"]')].some(x => { const other = asinOf(x.href); return other && other !== id; })) break; box = up; }
+      const names = [...box.querySelectorAll('a')].filter(x => asinOf(x.href) === id).map(shown).filter(t => t.length > 8 && !/^\$|out of 5/.test(t)), title = tidy(img.alt).length > 8 ? tidy(img.alt) : names[0] || '';
+      if (!title) continue;
+      seen.add(id);
+      items.push({ site, id, url: 'https://www.amazon.com/dp/' + id, title: title.slice(0, 300), image: picture(img), price: amazonPrice(box.querySelector('.a-price:not(.a-text-price)')) ?? priceIn(box), shipping: null, sold: '', rating: (shown(box).match(/\b([1-5](?:\.\d)?) out of 5/) || [])[1] || '' });
     }
     return { site, kind: 'list', items };
   }
@@ -189,6 +214,7 @@
   if (document.querySelector('form[action*="validateCaptcha"], form[action*="captcha" i], #captcha-box, #captchacharacters') || /^(pardon our interruption|robot check|security measure)/i.test(document.title)) return { site, kind: 'check' };
   if (site === 'ebay') {
     if (/^error page/i.test(document.title)) return { site, kind: 'other', seller: '' };
+    if (/^\/bin\/purchasehistory/i.test(location.pathname) || /^item purchase history/i.test(document.title)) return ebayHistory();
     const id = ebayId(location.href), list = id ? null : ebayList();
     return id ? ebayItem(id) : list.items.length ? list : { site, kind: 'other', seller: list.seller };
   }
