@@ -36,9 +36,10 @@
 
   /**
    * a and b: { title, brand, mpn, model, codes }. alike: how far apart the two pictures are (0 to 64), if that is known.
+   * photos: how many of a's photos b has too.
    * { level: 'exact' | 'likely' | 'unsure' | 'different', score: 0-100, reasons: [{ good, text }] }
    */
-  function compare(a, b, alike = null) {
+  function compare(a, b, alike = null, photos = 0) {
     const reasons = [], say = (good, text) => reasons.push({ good, text });
     const wa = words(a.title), wb = words(b.title), common = both(wa, wb);
     const share = Math.min(wa.size, wb.size) < 3 ? 0 : heft(common) / Math.min(heft(wa), heft(wb));
@@ -70,7 +71,9 @@
     const colorA = colors(a.title), colorB = colors(b.title);
     if (colorA.size && colorB.size && !both(colorA, colorB).length) { against += 0.5; say(false, `Different color: ${[...colorA][0]} and ${[...colorB][0]}`); }
 
-    if (alike !== null) {
+    if (photos > 1) { score += 45; say(true, `${photos} of the same photos`); }
+    else if (photos && !(alike <= 8)) { score += 25; say(true, 'One of the same photos'); }
+    else if (alike !== null) {
       if (alike <= 8) { score += 35; say(true, 'Same picture'); } else if (alike <= 14) { score += 15; say(true, 'The pictures look alike'); }
     }
     score = Math.max(0, Math.min(100, Math.round(score - against * 25)));

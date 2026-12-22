@@ -124,11 +124,12 @@
     const box = document.querySelector('#mainContent, main, [role="main"]') || document.body, text = shown(box);
     const ship = pairs.find(([l]) => /^(shipping|delivery|postage)\b/i.test(tidy(l)));
     // The big photo. Sale icons and the like can come before it, but those are not on eBay's photo server.
-    const photo = [...box.querySelectorAll('[class*="image-carousel"] img'), ...box.querySelectorAll('[class*="image"] img')].map(picture).find(u => u.startsWith('https://i.ebayimg.com/')) || document.querySelector('meta[property="og:image"]')?.content;
+    const onEbay = css => [...new Set([...box.querySelectorAll(css)].map(picture).filter(u => u.startsWith('https://i.ebayimg.com/')))], photos = onEbay('[class*="image-carousel"] img').slice(0, 12);
+    const photo = photos[0] || onEbay('[class*="image"] img')[0] || document.querySelector('meta[property="og:image"]')?.content;
     const price = first(box, '[class*="price-primary"]', '[itemprop="price"]', '[data-testid*="price"]');
     return { site, kind: 'item', item: {
       site, id, url: 'https://www.ebay.com/itm/' + id, title: ebayTitle(shown(first(box, 'h1')) || p.name || document.title.replace(/\s*\|\s*eBay.*$/, '')).slice(0, 300),
-      image: photo || [].concat(p.image || [])[0] || '',
+      image: photo || [].concat(p.image || [])[0] || '', photos,
       price: amount(shown(price)) ?? (Number(offer.price) > 0 ? Number(offer.price) : null),
       shipping: ship ? (/^free\b/i.test(ship[1]) ? 0 : amount(ship[1])) : null,
       sold: soldIn(text), seller: sellerFrom(...sellerLinks(box)), stock: (text.match(/\b(?:more than \d+|\d+|last one) available(?![a-z])/i) || [])[0] || '', ...facts(pairs),
@@ -168,7 +169,7 @@
     const big = document.querySelector('#landingImage, #imgBlkFront, #imgTagWrapperId img, #main-image');
     // "$12.99" is written twice in there, once for screen readers: amount() takes the first
     return { site, kind: 'item', item: {
-      site, id, url: 'https://www.amazon.com/dp/' + id, title: shown(document.querySelector('#productTitle, #title, h1')).slice(0, 300), image: picture(big),
+      site, id, url: 'https://www.amazon.com/dp/' + id, title: shown(document.querySelector('#productTitle, #title, h1')).slice(0, 300), image: picture(big), photos: [...new Set([picture(big), ...[...document.querySelectorAll('#altImages img')].map(picture)].filter(u => u.startsWith('https://m.media-amazon.com/images/I/')))].slice(0, 12),
       price: amount(price?.querySelector('.a-offscreen')?.textContent) ?? amount(shown(price)), shipping: shippingFrom(shown(document.querySelector('#mir-layout-DELIVERY_BLOCK, #deliveryBlockMessage'))),
       sold: soldIn(shown(document.querySelector('#social-proofing-faceout-title-tk_bought, #socialProofingAsinFaceout_feature_div'))),
       stock: shown(document.querySelector('#availability, #outOfStock')).slice(0, 80),
@@ -178,6 +179,7 @@
 
   if (document.querySelector('form[action*="validateCaptcha"], form[action*="captcha" i], #captcha-box, #captchacharacters') || /^(pardon our interruption|robot check|security measure)/i.test(document.title)) return { site, kind: 'check' };
   if (site === 'ebay') {
+    if (/^error page/i.test(document.title)) return { site, kind: 'other', seller: '' };
     const id = ebayId(location.href), list = id ? null : ebayList();
     return id ? ebayItem(id) : list.items.length ? list : { site, kind: 'other', seller: list.seller };
   }

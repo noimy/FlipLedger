@@ -11,7 +11,14 @@ other way round), with the profit after eBay fees. What you save shows up on the
 4. Click **Load unpacked** and choose the `extension` folder.
 5. Click the puzzle piece next to the address bar and pin **FlipLedger**.
 
-## Use
+## Use it from FlipLedger
+
+On the Research page, under **Saved products**, press **Find on Amazon**. This extension then reads the eBay listing, searches
+Amazon by name and barcode, opens up to three products to compare barcode, model, size and photos, and sends the best one
+back to that page. Its tabs open behind FlipLedger and close again. Nothing is saved until you press **Use this**. Only
+FlipLedger's own address can ask for this.
+
+## Use the panel
 
 1. Open eBay and click the FlipLedger button. The panel lists what is on the page: price, shipping, how many sold, and
    the most you could pay and still make your minimum.
