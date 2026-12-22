@@ -40,20 +40,20 @@
   const moneyInput = (id, attrs = '') => input(id, `type="number" inputmode="decimal" min="0" step="0.01" ${attrs}`);
 
   const CSS = `
-    #rs-root .rs-text{font-size:11px;line-height:1.55;color:var(--text2);}
+    #rs-root .rs-text{font-size:13px;line-height:1.55;color:var(--text2);}
     #rs-root .rs-text ul{margin:4px 0 0 16px;}
     #rs-root .rs-bad{color:var(--red-light);}
-    #rs-root .rs-warn{background:var(--yellow-dim);color:var(--yellow-light);border-radius:var(--r);padding:8px 11px;font-size:11px;line-height:1.5;margin-bottom:8px;}
+    #rs-root .rs-warn{background:var(--yellow-dim);color:var(--yellow-light);border-radius:var(--r);padding:8px 11px;font-size:13px;line-height:1.5;margin-bottom:8px;}
     #rs-root .rs-status:empty,#rs-root .rs-warn:empty,#rs-root .rs-off{display:none;}
     #rs-root .rs-status{margin-top:8px;}
     #rs-root .rs-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
     #rs-root .rs-wrap{overflow-x:auto;margin-bottom:10px;}
-    #rs-root .rs-go{display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;border:1px solid var(--border2);color:var(--text2);background:transparent;font-family:var(--font);font-size:10px;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;}
+    #rs-root .rs-go{display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;border:1px solid var(--border2);color:var(--text2);background:transparent;font-family:var(--font);font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;}
     #rs-root .rs-go:hover{color:var(--accent-light);border-color:var(--accent);}
     #rs-root .rs-thumb{width:44px;height:44px;object-fit:cover;border-radius:4px;background:var(--surface2);display:block;}
     #rs-root .rs-name{color:var(--text);font-weight:500;text-decoration:none;overflow-wrap:anywhere;}
     #rs-root a.rs-name:hover{color:var(--accent-light);}
-    #rs-root .rs-meta{font-size:10px;color:var(--text2);margin-top:2px;}
+    #rs-root .rs-meta{font-size:12px;color:var(--text2);margin-top:2px;}
     #rs-root .rs-phrase{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;}
     #rs-root .rs-phrase .search-inp{width:auto;flex:1 1 200px;min-width:0;background:var(--surface2);}
     #rs-root .rs-main{min-width:300px;}
@@ -64,7 +64,7 @@
     #rs-root .rs-reason{display:flex;gap:8px;}
     #rs-root .rs-reason b{color:var(--text);min-width:26px;text-align:right;}
     #rs-root .rs-rivals{max-height:230px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r);margin-top:8px;}
-    #rs-root .rs-rival{display:flex;gap:9px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2);cursor:pointer;}
+    #rs-root .rs-rival{display:flex;gap:9px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2);cursor:pointer;}
     #rs-root .rs-rival:last-child{border-bottom:none;}
     #rs-root .rs-rival span{flex:1;min-width:0;overflow-wrap:anywhere;}
     #rs-root .rs-rival input{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0;}
@@ -85,11 +85,11 @@
     #rs-editor .card-title{display:flex;justify-content:space-between;align-items:center;gap:8px;outline:none;}
     @media (max-width:768px){
       #rs-root .rs-go,#rs-root .btn,#rs-root .f-btn,#rs-root .modal-close{min-height:36px;}
-      #rs-root .rs-go{padding:0 11px;font-size:11px;}
+      #rs-root .rs-go{padding:0 11px;font-size:13px;}
       #rs-root .rs-two{grid-template-columns:1fr 1fr;align-items:end;}
       #rs-root .modal-close{min-width:36px;}
-      #rs-root .rs-text,#rs-root .rs-warn{font-size:12px;}
-      #rs-root .rs-meta{font-size:11px;}
+      #rs-root .rs-text,#rs-root .rs-warn{font-size:13.5px;}
+      #rs-root .rs-meta{font-size:13px;}
       #rs-root .rs-big{height:170px;}
       #rs-root .rs-more{grid-template-columns:1fr 1fr;}
       #rs-root .rs-more img{height:80px;}
@@ -99,7 +99,7 @@
       #rs-root .rs-list thead{display:none;}
       #rs-root .rs-list tr{display:block;position:relative;padding:10px 12px;border-bottom:1px solid var(--border);}
       #rs-root .rs-list tr:last-child{border-bottom:none;}
-      #rs-root .rs-list td{display:block;border:none;padding:2px 0;font-size:12px;}
+      #rs-root .rs-list td{display:block;border:none;padding:2px 0;font-size:13.5px;}
       #rs-root .rs-list .rs-pic{float:left;margin-right:10px;}
       #rs-root .rs-list .rs-main{min-width:0;}
       #rs-root .rs-list .rs-phrase{clear:left;padding-top:4px;}
@@ -407,7 +407,7 @@
     const accounts = app.accounts().map(a => option(a.id, a.name, v.account_id)).join('');
     const box = $('rs-editor');
     box.style.display = '';
-    box.innerHTML = `<div class="card-title" id="rs-e-top" tabindex="-1"><span>${esc(heading)}</span><button type="button" class="modal-close" data-do="close-edit" aria-label="Close without saving">✕</button></div>
+    box.innerHTML = `<div class="card-title" id="rs-e-top" tabindex="-1"><span>${esc(heading)}</span><button type="button" class="modal-close" data-do="close-edit" aria-label="Close without saving">${FLPages.icon('x')}</button></div>
       <div class="rs-warn" id="rs-e-amazon"></div>
       <div class="form-grid fg4">
         ${field('rs-e-title', 'Product', input('rs-e-title', `maxlength="300" ${val(v.title)}`), 'span2')}
@@ -533,7 +533,7 @@
 
   // ── Saved products ─────────────────────────────────────────
   const whose = id => (id ? app.accountTag(id) : '<span class="acct-tag">no account yet</span>');
-  const none = (icon, title, text) => `<div class="tbl-wrap"><div class="empty"><div class="empty-icon">${icon}</div><div class="empty-title">${title}</div><div>${text}</div></div></div>`;
+  const none = (icon, title, text) => `<div class="tbl-wrap"><div class="empty"><div class="empty-icon">${FLPages.icon(icon)}</div><div class="empty-title">${title}</div><div>${text}</div></div></div>`;
 
   // ── Finding it on Amazon ───────────────────────────────────
   // The Chrome extension opens the pages, in this browser. Here is the queue: each result on Amazon's first page gets a yes, a no,
@@ -754,7 +754,7 @@
   function paintSaved() {
     paintFinder(); paintAuto(); paintAsk(); keepAsks();
     const rows = inView(S.items), p = prefs();
-    if (!rows.length) { $('rs-saved').innerHTML = none('🔖', 'No saved products', 'Search a seller or read a CSV file, then press Match or Watch price.'); return; }
+    if (!rows.length) { $('rs-saved').innerHTML = none('bookmark', 'No saved products', 'Search a seller or read a CSV file, then press Match or Watch price.'); return; }
     $('rs-saved').innerHTML = `<div class="rs-text" style="margin-bottom:7px;">Profit uses your ad rate of ${p.ad}% and ${p.tax}% sales tax from this device. eBay prices are ${NOT_SOLD}, and only change when you press Check price.</div>
       <div class="tbl-wrap rs-wrap rs-list"><table><thead><tr><th></th><th>Product</th><th>Your cost</th><th>Last active price</th><th>Your price</th><th>Profit</th><th></th></tr></thead><tbody>${rows.map(r => {
       const d = r.data || {}, matched = has(r.cost) || (r.source_url && r.source !== 'ebay');
@@ -842,7 +842,7 @@
       return `<tr><td>${nameLink(s.seller, 'https://www.ebay.com/usr/' + encodeURIComponent(s.seller))} ${whose(s.account_id)}${words ? `<div class="rs-meta">Searched with ${esc(words)}</div>` : ''}${s.note ? `<div class="rs-meta">${esc(s.note)}</div>` : ''}</td>
         <td data-l="Last looked">${day(s.last_checked_at) || 'Not yet'}</td><td data-l="Listings found">${Number.isFinite(d.total) ? d.total.toLocaleString('en-US') : '—'}</td>
         <td class="rs-act"><div class="rs-row"><button type="button" class="btn btn-ghost" data-do="look" data-id="${s.id}">Look now</button><button type="button" class="btn btn-ghost" data-do="remove-seller" data-id="${s.id}">Remove</button></div></td></tr>`;
-    }).join('')}</tbody></table></div><div class="rs-text">Nothing is checked in the background. Press Look now to search a seller again.</div>` : none('👀', 'No sellers yet', 'Add a username above, or press Watch this seller next to a search.');
+    }).join('')}</tbody></table></div><div class="rs-text">Nothing is checked in the background. Press Look now to search a seller again.</div>` : none('eye', 'No sellers yet', 'Add a username above, or press Watch this seller next to a search.');
   }
 
   async function addSource() {
@@ -856,7 +856,7 @@
   function paintSources() {
     $('rs-sources').innerHTML = S.sources.length ? `<div class="tbl-wrap rs-wrap rs-list"><table><thead><tr><th>Supplier</th><th>Search link</th><th></th></tr></thead><tbody>${S.sources.map(s =>
       `<tr><td class="fw">${esc(s.name)}</td><td style="overflow-wrap:anywhere;">${esc(s.url_template)}</td><td class="rs-act"><div class="rs-row">${out(R.supplierLink(s.url_template, 'desk lamp') || '#', 'Try it')}<button type="button" class="btn btn-ghost" data-do="remove-source" data-id="${s.id}">Remove</button></div></td></tr>`).join('')}</tbody></table></div>`
-      : none('🏭', 'No suppliers yet', 'Amazon and eBay sold prices always have a button. Your own suppliers get one here.');
+      : none('store', 'No suppliers yet', 'Amazon and eBay sold prices always have a button. Your own suppliers get one here.');
   }
 
   // ── Clicks and typing ──────────────────────────────────────
@@ -963,7 +963,7 @@
     return opened;
   }
 
-  FLPages.register({ id: PAGE, title: 'Research', icon: '🔎', render });
+  FLPages.register({ id: PAGE, title: 'Research', icon: 'search', render });
   setInterval(autoTick, EVERY);
   globalThis.FLResearchPage = { prefill, autoTick };
 })();

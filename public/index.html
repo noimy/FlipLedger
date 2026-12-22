@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FlipLedger — eBay Reseller Accountant</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMzE2MWIiLz4KICA8cG9seWdvbiBwb2ludHM9IjMyLDEwIDU0LDIyIDU0LDQyIDMyLDU0IDEwLDQyIDEwLDIyIiBmaWxsPSIjMWQyMjI5IiBzdHJva2U9IiMzZDhjNmUiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwb2x5Z29uIHBvaW50cz0iMzIsMTAgNTQsMjIgMzIsMzQgMTAsMjIiIGZpbGw9IiMyNTJlMjgiIHN0cm9rZT0iIzRhOWY3ZSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8bGluZSB4MT0iMzIiIHkxPSIxMCIgeDI9IjMyIiB5Mj0iMzQiIHN0cm9rZT0iIzRhOWY3ZSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1kYXNoYXJyYXk9IjMsMiIgb3BhY2l0eT0iMC43Ii8+CiAgPGxpbmUgeDE9IjEwIiB5MT0iMjIiIHgyPSI1NCIgeTI9IjIyIiBzdHJva2U9IiM0YTlmN2UiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtZGFzaGFycmF5PSIzLDIiIG9wYWNpdHk9IjAuNyIvPgogIDxwb2x5Z29uIHBvaW50cz0iMTAsMjIgMzIsMzQgMzIsNTQgMTAsNDIiIGZpbGw9IiMxODFjMjIiIHN0cm9rZT0iIzNkOGM2ZSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8cG9seWdvbiBwb2ludHM9IjU0LDIyIDMyLDM0IDMyLDU0IDU0LDQyIiBmaWxsPSIjMWEyMzIwIiBzdHJva2U9IiMzZDhjNmUiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQ3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iIzRhOWY3ZSIgb3BhY2l0eT0iMC45NSI+JDwvdGV4dD4KPC9zdmc+Cg==">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgYXJpYS1oaWRkZW49InRydWUiPjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgcng9IjYiIGZpbGw9IiNlY2VlZjEiLz48cGF0aCBkPSJNNyAxOFY2aDEwTTcgMTJoNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTExMzE2IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxyZWN0IHg9IjE0LjUiIHk9IjE1LjUiIHdpZHRoPSIzIiBoZWlnaHQ9IjMiIGZpbGw9IiMyZjllNzAiLz48L3N2Zz4=">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/ledger-core.js"></script>
 <script src="/tax-core.js"></script>
@@ -32,36 +32,36 @@
     border-radius:12px;padding:32px 28px;width:360px;
     box-shadow:0 24px 80px rgba(0,0,0,0.6);
   }
-  .auth-logo{font-size:14px;font-weight:700;color:var(--accent-light);margin-bottom:6px;}
-  .auth-sub{font-size:11px;color:var(--text3);margin-bottom:24px;}
+  .auth-logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;letter-spacing:-.01em;color:var(--text);margin-bottom:8px;}
+  .auth-sub{font-size:13px;color:var(--text3);margin-bottom:24px;}
   .auth-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:20px;}
   .auth-tab{
-    flex:1;text-align:center;padding:8px;font-size:12px;font-weight:600;
+    flex:1;text-align:center;padding:8px;font-size:13.5px;font-weight:600;
     cursor:pointer;border-bottom:2px solid transparent;color:var(--text3);
     transition:all .22s cubic-bezier(.22,.61,.36,1);background:transparent;border-top:none;border-left:none;border-right:none;
     font-family:var(--font);
   }
   .auth-tab.active{color:var(--accent-light);border-bottom-color:var(--accent);}
   .auth-field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
-  .auth-field label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;}
+  .auth-field label{font-size:12px;color:var(--text3);}
   .auth-field input{
     background:var(--surface2);border:1px solid var(--border2);color:var(--text);
-    font-family:var(--font);font-size:13px;padding:8px 10px;border-radius:6px;outline:none;
+    font-family:var(--font);font-size:14px;padding:8px 10px;border-radius:6px;outline:none;
   }
   .auth-field input:focus{border-color:var(--accent);}
   .auth-btn{
     width:100%;padding:10px;border-radius:6px;border:none;cursor:pointer;
-    background:var(--accent);color:#c8e8dd;font-family:var(--font);
-    font-size:13px;font-weight:700;margin-top:8px;transition:all .24s cubic-bezier(.22,.61,.36,1);
+    background:var(--btn);color:var(--on);font-family:var(--font);
+    font-size:14px;font-weight:600;margin-top:8px;transition:all .24s cubic-bezier(.22,.61,.36,1);
   }
-  .auth-btn:hover{background:var(--accent-light);}
+  .auth-btn:hover{background:#fff;}
   .auth-btn:disabled{opacity:.5;cursor:default;}
-  .auth-error{font-size:11px;color:var(--red-light);margin-top:8px;min-height:16px;text-align:center;}
-  .auth-divider{text-align:center;font-size:10px;color:var(--text3);margin:14px 0 10px;}
+  .auth-error{font-size:13px;color:var(--red-light);margin-top:8px;min-height:16px;text-align:center;}
+  .auth-divider{text-align:center;font-size:12px;color:var(--text3);margin:14px 0 10px;}
   .auth-guest-btn{
     width:100%;padding:8px;border-radius:6px;cursor:pointer;
     background:transparent;border:1px solid var(--border2);color:var(--text3);
-    font-family:var(--font);font-size:12px;transition:all .22s cubic-bezier(.22,.61,.36,1);
+    font-family:var(--font);font-size:13.5px;transition:all .22s cubic-bezier(.22,.61,.36,1);
   }
   .auth-guest-btn:hover{border-color:var(--text3);color:var(--text2);}
   /* ── LOADING OVERLAY (full-screen data cover) ── */
@@ -80,7 +80,7 @@
     animation:spin .75s linear infinite;
   }
   @keyframes spin{to{transform:rotate(360deg);}}
-  .loading-text{font-size:12px;color:var(--text3);letter-spacing:0.3px;}
+  .loading-text{font-size:13.5px;color:var(--text3);}
   .loading-card{
     width:min(320px,88vw);background:var(--surface);border:1px solid var(--border2);
     border-radius:10px;padding:11px;
@@ -116,52 +116,42 @@
   /* ── SYNC STATUS CHIP (in topbar) ── */
   #syncChip{
     display:inline-flex;align-items:center;gap:5px;
-    padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;
+    padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;
     opacity:0;transform:translateY(-3px);
     transition:opacity 0.2s ease,transform 0.2s ease;
     pointer-events:none;white-space:nowrap;flex-shrink:0;
   }
   #syncChip.show{ opacity:1;transform:translateY(0); }
-  #syncChip.syncing{ background:rgba(61,140,110,0.12);border:1px solid rgba(61,140,110,0.25);color:var(--accent-light); }
-  #syncChip.ok    { background:rgba(61,140,110,0.12);border:1px solid rgba(61,140,110,0.25);color:var(--accent-light); }
-  #syncChip.err   { background:var(--red-dim);border:1px solid rgba(140,74,74,0.3);color:var(--red-light); }
+  #syncChip.syncing{ background:rgba(63,185,132,0.12);border:1px solid rgba(63,185,132,0.25);color:var(--accent-light); }
+  #syncChip.ok    { background:rgba(63,185,132,0.12);border:1px solid rgba(63,185,132,0.25);color:var(--accent-light); }
+  #syncChip.err   { background:var(--red-dim);border:1px solid rgba(229,104,107,0.3);color:var(--red-light); }
   .sc-dot{ width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0; }
   .sc-dot.pulse{ animation:sc-pulse 0.9s ease-in-out infinite; }
   @keyframes sc-pulse{ 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.35;transform:scale(0.65)} }
   /* User badge in topbar */
-  .user-badge{
-    display:flex;align-items:center;gap:6px;
-    padding:4px 10px;border-radius:5px;
-    background:var(--surface2);border:1px solid var(--border2);
-    font-size:11px;color:var(--text2);cursor:default;
-  }
+  .user-badge{display:flex;align-items:center;gap:9px;padding:9px 10px;font-size:13px;color:var(--text2);}
   .user-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;}
-  .sign-out-btn{
-    padding:4px 10px;border-radius:5px;border:1px solid var(--border2);
-    background:transparent;color:var(--text3);font-family:var(--font);
-    font-size:11px;cursor:pointer;transition:all .24s cubic-bezier(.22,.61,.36,1);
-  }
-  .sign-out-btn:hover{border-color:var(--red-light);color:var(--red-light);}
-  .sync-btn{
-    padding:4px 10px;border-radius:5px;border:1px solid var(--border2);
-    background:transparent;color:var(--text3);font-family:var(--font);
-    font-size:11px;cursor:pointer;transition:all .24s cubic-bezier(.22,.61,.36,1);
-  }
-  .sync-btn:hover{border-color:var(--accent);color:var(--accent-light);}
   :root {
-    --bg:#0d0f12;--surface:#13161b;--surface2:#181c22;--surface3:#1d2229;
-    --border:#222730;--border2:#282e3a;
-    --accent:#3d8c6e;--accent-light:#4a9f7e;--accent-dim:rgba(61,140,110,0.12);
-    --red:#8c4a4a;--red-light:#b05c5c;--red-dim:rgba(140,74,74,0.15);
-    --yellow:#8a7840;--yellow-light:#a89050;--yellow-dim:rgba(138,120,64,0.12);
-    --blue:#3a6090;--blue-light:#4a74a8;--blue-dim:rgba(58,96,144,0.12);
-    --purple:#6a4a8c;--purple-light:#8a6aac;--purple-dim:rgba(106,74,140,0.12);
-    --text:#b8bfc9;--text2:#727a88;--text3:#4a5162;
-    --font:'Inter',sans-serif;--r:7px;
+    color-scheme:dark;
+    --bg:#0b0c0e;--surface:#121417;--surface2:#181b1f;--surface3:#20242a;
+    --border:#212529;--border2:#2e333a;
+    --accent:#2f9e70;--accent-light:#4cc38f;--accent-dim:rgba(63,185,132,0.12);
+    --red:#b9484d;--red-light:#ef7f82;--red-dim:rgba(229,104,107,0.11);
+    --yellow:#8f7030;--yellow-light:#e0b45c;--yellow-dim:rgba(217,169,74,0.11);
+    --blue:#4274bd;--blue-light:#86aeee;--blue-dim:rgba(108,156,232,0.11);
+    --purple:#7a5fb5;--purple-light:#b49be8;--purple-dim:rgba(165,139,224,0.12);
+    --text:#eceef1;--text2:#a9b0ba;--text3:#828a96;
+    --btn:#eceef1;--on:#111316;
+    --font:'Geist','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--r:10px;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
-  body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:12px;min-height:100vh;overflow-x:hidden;}
-  *:focus-visible{outline:2px solid var(--accent-light);outline-offset:2px;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;}
+  .ic{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;}
+  input,select,textarea{color-scheme:dark;}
+  input[type=checkbox]{accent-color:var(--accent);}
+  .toast{position:fixed;bottom:20px;right:20px;z-index:999;max-width:min(420px,calc(100vw - 32px));background:var(--surface3);border:1px solid var(--border2);color:var(--text);font-weight:500;font-size:14px;padding:11px 16px;border-radius:var(--r);box-shadow:0 12px 40px rgba(0,0,0,.5);transform:translateY(10px);opacity:0;transition:transform .2s ease,opacity .2s ease;}
+  .toast.show{transform:none;opacity:1;}
+  *:focus-visible{outline:2px solid var(--blue-light);outline-offset:2px;}
 
   .is-pressed{animation:pressBounce .24s cubic-bezier(.2,.9,.25,1);}
   @keyframes pressBounce{
@@ -178,11 +168,11 @@
   }
   .flash-success{animation:rowFlash .7s ease;}
   .flash-danger{animation:rowDanger .7s ease;}
-  @keyframes rowFlash{0%{background:rgba(61,140,110,.18)}100%{background:transparent}}
-  @keyframes rowDanger{0%{background:rgba(140,74,74,.2)}100%{background:transparent}}
+  @keyframes rowFlash{0%{background:rgba(63,185,132,.18)}100%{background:transparent}}
+  @keyframes rowDanger{0%{background:rgba(229,104,107,.2)}100%{background:transparent}}
   .inline-chip{
     display:inline-flex;align-items:center;gap:5px;
-    font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+    font-size:11.5px;font-weight:700;
     color:var(--accent-light);opacity:0;transform:translateY(-2px);
     transition:opacity .14s ease,transform .14s ease;
   }
@@ -204,120 +194,138 @@
   @keyframes contentFade{from{opacity:.55}to{opacity:1}}
 
   /* ── SIDEBAR ── */
-  #sidebar{position:fixed;top:0;left:0;width:185px;height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;}
-  .logo{padding:14px 14px 12px;border-bottom:1px solid var(--border);}
-  .logo-name{font-size:13px;font-weight:700;color:var(--accent-light);}
-  .logo-sub{font-size:10px;color:var(--text3);margin-top:2px;}
-  .nav{padding:6px 0;flex:1;overflow-y:auto;}
-  .nav-section{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:8px 14px 3px;font-weight:600;}
-  .nav-item{display:flex;align-items:center;gap:8px;padding:7px 14px;cursor:pointer;border-left:2px solid transparent;color:var(--text3);font-size:12px;font-weight:500;transition:all .24s cubic-bezier(.22,.61,.36,1);user-select:none;}
-  .nav-item:hover{color:var(--text2);background:rgba(255,255,255,0.02);}
-  .nav-item:active{transform:translateX(1px);}
-  .nav-item.active{color:var(--accent-light);border-left-color:var(--accent);background:var(--accent-dim);}
-  .nav-icon{font-size:12px;width:14px;text-align:center;}
-  .sidebar-bottom{padding:12px 14px;border-top:1px solid var(--border);}
-  .tax-widget label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;display:block;margin-bottom:5px;}
+  #sidebar{position:fixed;top:0;left:0;width:224px;height:100vh;background:var(--bg);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;}
+  .logo{padding:18px 20px 14px;}
+  .logo-name{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--text);}
+  .logo-mark{width:24px;height:24px;flex-shrink:0;}
+  .logo-sub{display:none;}
+  .nav{padding:4px 12px;flex:1;overflow-y:auto;}
+  .nav-section{font-size:12px;color:var(--text3);padding:18px 10px 6px;font-weight:500;}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:8px 10px;margin-bottom:1px;border-radius:7px;cursor:pointer;color:var(--text2);font-size:14px;font-weight:500;transition:color .15s,background .15s;user-select:none;}
+  .nav-item:hover{color:var(--text);background:var(--surface);}
+  .nav-item:active{background:var(--surface2);}
+  .nav-item.active{color:var(--text);background:var(--surface3);}
+  .nav-icon{display:inline-flex;color:var(--text3);}
+  .nav-item.active .nav-icon{color:var(--text);}
+  .sidebar-bottom{padding:14px 20px 18px;border-top:1px solid var(--border);}
+  .tax-widget label{font-size:13px;color:var(--text2);display:block;margin-bottom:7px;}
   .tax-widget-row{display:flex;align-items:center;gap:6px;}
-  .tax-widget-row input{width:52px;background:var(--surface2);border:1px solid var(--border2);color:var(--accent-light);font-family:var(--font);font-size:14px;font-weight:700;padding:4px 6px;border-radius:5px;outline:none;text-align:center;}
+  .tax-widget-row input{width:68px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:15px;font-weight:700;padding:4px 6px;border-radius:5px;outline:none;text-align:center;}
   .tax-widget-row input:focus{border-color:var(--accent);}
-  .tax-widget-row span{color:var(--text3);font-size:12px;}
+  .tax-widget-row span{color:var(--text3);font-size:13.5px;}
 
   /* ── MAIN ── */
-  #main{margin-left:185px;min-height:100vh;}
-  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:9px 18px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
-  .topbar-left{display:flex;align-items:center;gap:10px;}
-  .topbar-title{font-size:13px;font-weight:600;color:var(--text);}
-  .topbar-date{font-size:10px;color:var(--text3);}
-  .topbar-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;}
+  #main{margin-left:224px;min-height:100vh;}
+  .topbar{background:rgba(11,12,14,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:12px 28px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;position:sticky;top:0;z-index:50;}
+  .topbar-left{display:flex;align-items:baseline;gap:12px;margin-right:auto;}
+  .topbar-title{font-size:20px;font-weight:600;letter-spacing:-.015em;color:var(--text);}
+  .topbar-date{font-size:12px;color:var(--text3);}
+  .topbar-actions{display:flex;align-items:center;gap:8px;}
+
+  .menu{position:relative;}
+  .menu > summary{list-style:none;width:36px;padding:0;}
+  .menu > summary::-webkit-details-marker{display:none;}
+  .menu[open] > summary{background:var(--surface3);color:var(--text);}
+  .menu-list{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:236px;padding:6px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);box-shadow:0 18px 50px rgba(0,0,0,.55);}
+  .menu-list button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border:0;border-radius:6px;background:none;color:var(--text);font:500 14px var(--font);text-align:left;cursor:pointer;}
+  .menu-list button:hover{background:var(--surface3);}
+  .menu-list button:disabled{opacity:.5;}
+  .menu-list .ic{color:var(--text3);}
+  .menu-list hr{border:0;border-top:1px solid var(--border2);margin:6px 0;}
 
   /* ── eBay ACCOUNTS ── */
-  .acct-toggle{display:flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;max-width:100%;}
+  .acct-toggle{display:flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--surface);border:1px solid var(--border);border-radius:9px;max-width:100%;}
   .acct-btn{
     --acct:var(--text3);
     display:inline-flex;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap;
-    padding:4px 10px;border:1px solid transparent;border-radius:5px;background:transparent;
-    color:var(--text2);font-family:var(--font);font-size:11px;font-weight:600;cursor:pointer;
+    padding:5px 12px;border:1px solid transparent;border-radius:6px;background:transparent;
+    color:var(--text2);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;
     transition:color .2s,border-color .2s,background .2s;
   }
   .acct-btn:hover{color:var(--text);}
-  .acct-btn.on{background:var(--surface);border-color:var(--acct);color:var(--text);}
+  .acct-btn.on{background:var(--surface3);color:var(--text);}
   .acct-dot{width:7px;height:7px;border-radius:50%;background:var(--acct);flex-shrink:0;}
-  .acct-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--text2);white-space:nowrap;margin-left:4px;}
+  .acct-tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text2);white-space:nowrap;margin-left:4px;}
   .acct-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;}
   .acct-pick .acct-btn{border-color:var(--border2);}
   .acct-pick .acct-btn.on{border-color:var(--acct);background:var(--surface2);}
-  .acct-pick-lbl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-right:4px;}
-  .acct-note{font-size:11px;line-height:1.5;color:var(--text2);background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:8px 12px;margin-bottom:12px;}
+  .acct-pick-lbl{font-size:12px;color:var(--text2);margin-right:4px;}
+  .acct-note{font-size:14px;line-height:1.5;color:var(--text2);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;}
   .acct-note:empty{display:none;}
   .acct-row{border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;}
   .acct-row-top{display:flex;align-items:center;gap:8px;}
-  .acct-row-top input{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:13px;padding:7px 9px;border-radius:5px;outline:none;}
+  .acct-row-top input{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:14px;padding:7px 9px;border-radius:5px;outline:none;}
   .acct-row-top input:focus{border-color:var(--accent);}
-  .acct-split{margin:-4px 0 12px;font-size:11px;color:var(--text2);}
+  .acct-split{margin:-4px 0 12px;font-size:13px;color:var(--text2);}
   .acct-split:empty{display:none;}
-  .check-line{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:11px;color:var(--text2);}
+  .check-line{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;color:var(--text2);}
   .split-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px;}
   .split-row label{display:inline-flex;align-items:center;gap:6px;}
-  .split-row input{width:62px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:12px;padding:6px 7px;border-radius:5px;outline:none;text-align:right;}
+  .split-row input{width:62px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:13.5px;padding:6px 7px;border-radius:5px;outline:none;text-align:right;}
   .split-row input:focus{border-color:var(--accent);}
   .tax-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;}
-  .tax-bar select{background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:12px;padding:6px 8px;border-radius:5px;outline:none;}
+  .tax-bar select{background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:13.5px;padding:6px 8px;border-radius:5px;outline:none;}
   #taxSummaryNote{margin-top:8px;}
   .sum-table td,.sum-table th{text-align:right;white-space:nowrap;}
   .sum-table td:first-child,.sum-table th:first-child{text-align:left;white-space:normal;color:var(--text2);}
   .sum-table td.all{font-weight:700;color:var(--text);}
   .sum-table tr.net td{border-top:1px solid var(--border2);font-weight:700;}
   .k-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:12px;}
-  .k-grid input{width:100%;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:13px;padding:7px 9px;border-radius:5px;outline:none;}
+  .k-grid input{width:100%;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:14px;padding:7px 9px;border-radius:5px;outline:none;}
   .k-grid input:focus{border-color:var(--accent);}
-  .k-msg{font-size:11px;line-height:1.5;margin-top:8px;}
-  .small-note{font-size:11px;color:var(--text2);line-height:1.6;margin:0 0 12px;}
+  .k-msg{font-size:13px;line-height:1.5;margin-top:8px;}
+  .small-note{font-size:13px;color:var(--text2);line-height:1.6;margin:0 0 12px;}
   .acct-swatches{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
   .acct-swatch{width:22px;height:22px;border-radius:50%;border:2px solid transparent;background:var(--acct);cursor:pointer;padding:0;background-clip:content-box;}
   .acct-swatch.on{border-color:var(--text);padding:2px;}
-  .acct-row-status{font-size:10px;color:var(--text2);margin-top:8px;}
-  .test-banner{background:var(--yellow-dim);border-bottom:1px solid var(--yellow);color:var(--yellow-light);font-size:11px;line-height:1.5;padding:7px 18px;}
-  .btn{padding:5px 11px;border-radius:5px;font-family:var(--font);font-size:11px;font-weight:600;cursor:pointer;border:none;transition:all .24s cubic-bezier(.22,.61,.36,1);}
-  .btn-ghost{background:transparent;color:var(--text3);border:1px solid var(--border2);}
-  .btn-ghost:hover{color:var(--text2);border-color:var(--text3);}
-  .btn-primary{background:var(--accent);color:#c8e8dd;box-shadow:0 0 0 0 rgba(61,140,110,0);}
-  .btn-primary:hover{background:var(--accent-light);}
-  .btn:active{transform:translateY(1px) scale(.985);}
+  .acct-row-status{font-size:12px;color:var(--text2);margin-top:8px;}
+  .test-banner{background:var(--yellow-dim);border-bottom:1px solid var(--yellow);color:var(--yellow-light);font-size:13px;line-height:1.5;padding:7px 18px;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:7px 14px;border-radius:7px;font-family:var(--font);font-size:14px;font-weight:500;line-height:1.2;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s,color .15s;}
+  .btn-ghost{background:var(--surface);color:var(--text);border-color:var(--border2);}
+  .btn-ghost:hover{background:var(--surface3);}
+  .btn-primary{background:var(--btn);color:var(--on);}
+  .btn-primary:hover{background:#fff;}
+  .btn:disabled{opacity:.5;cursor:default;}
+  .btn:active{opacity:.85;}
 
   /* ── PAGES ── */
-  .page{display:none;padding:16px 18px;}
+  .page{display:none;padding:26px 28px 56px;max-width:1480px;}
   .page.active{display:block;}
   @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
   .page.active{animation:fadein .24s cubic-bezier(.22,.61,.36,1);}
 
   /* ── STATS ── */
-  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
-  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;}
-  .stat-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px;}
-  .stat-value{font-size:19px;font-weight:700;line-height:1;}
-  .stat-sub{font-size:10px;color:var(--text3);margin-top:3px;}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-bottom:28px;background:var(--border);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+  .stat-card{background:var(--surface);padding:18px 20px;}
+  .stat-label{font-size:13.5px;color:var(--text2);margin-bottom:10px;}
+  .stat-value{font-size:28px;font-weight:600;line-height:1.1;letter-spacing:-.025em;}
+  .stat-sub{font-size:13px;color:var(--text3);margin-top:8px;}
 
   /* ── LAYOUT ── */
-  .sec{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.9px;margin-bottom:7px;margin-top:14px;}
+  .sec{font-size:15px;font-weight:600;color:var(--text);margin-bottom:12px;margin-top:28px;}
   .sec:first-child{margin-top:0;}
-  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:10px;}
-  .card-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:10px;}
-  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-  .an-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
-  .an-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;}
-  .q-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-  .div{height:1px;background:var(--border);margin:8px 0;}
-  .form-footer{display:flex;justify-content:flex-end;gap:7px;margin-top:8px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px;}
+  .card-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:14px;}
+  .two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:8px;}
+  .an-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:8px;}
+  .an-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-bottom:8px;}
+  .an-grid-2 .sec,.an-grid-3 .sec,.dash-two .sec{margin-top:0;}
+  .dash-two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;margin-bottom:28px;}
+  .dash-two > div{display:flex;flex-direction:column;} .dash-two .card,.dash-two .tbl-wrap{flex:1;margin-bottom:0;}
+  .q-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .div{height:1px;background:var(--border);margin:16px 0;}
+  .form-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:18px;}
 
   /* ── FORMS ── */
-  .form-grid{display:grid;gap:8px;margin-bottom:8px;}
+  .form-grid{display:grid;gap:14px;margin-bottom:14px;}
   .fg2{grid-template-columns:repeat(2,1fr);}
   .fg3{grid-template-columns:repeat(3,1fr);}
   .fg4{grid-template-columns:repeat(4,1fr);}
-  .fgrp{display:flex;flex-direction:column;gap:3px;}
-  .fgrp label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.7px;}
-  .fgrp input,.fgrp select{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:12px;padding:5px 8px;border-radius:5px;outline:none;transition:border-color 0.12s;width:100%;}
-  .fgrp input:focus,.fgrp select:focus{border-color:var(--accent);}
+  .fgrp{display:flex;flex-direction:column;gap:6px;min-width:0;}
+  .fgrp label{font-size:13px;color:var(--text2);}
+  .fgrp input,.fgrp select{background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:14px;min-height:38px;padding:7px 11px;border-radius:7px;outline:none;transition:border-color .12s;width:100%;}
+  .fgrp input:focus,.fgrp select:focus{border-color:var(--text3);}
+  .fgrp input[type=checkbox]{width:15px;height:15px;min-height:0;padding:0;}
   .fgrp input::placeholder{color:var(--text3);}
   .fgrp select option{background:var(--surface2);}
   .span2{grid-column:span 2;}.span3{grid-column:span 3;}.span4{grid-column:span 4;}
@@ -328,62 +336,61 @@
     padding:10px 12px;cursor:pointer;transition:border-color 0.15s;
     display:flex;align-items:center;gap:10px;
   }
-  .photo-upload-zone:hover{border-color:var(--accent);}
+  .photo-upload-zone:hover{border-color:var(--text3);}
   .photo-upload-zone input[type=file]{display:none;}
-  .photo-upload-zone .puz-icon{font-size:16px;opacity:0.5;flex-shrink:0;}
-  .photo-upload-zone .puz-text{font-size:11px;color:var(--text3);}
-  .photo-upload-zone .puz-count{font-size:10px;color:var(--accent-light);font-weight:600;margin-left:auto;flex-shrink:0;}
+  .photo-upload-zone .puz-icon{display:inline-flex;color:var(--text3);flex-shrink:0;}
+  .photo-upload-zone .puz-text{font-size:13px;color:var(--text3);}
+  .photo-upload-zone .puz-count{font-size:12px;color:var(--accent-light);font-weight:600;margin-left:auto;flex-shrink:0;}
   .photo-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;}
   .photo-thumb{width:40px;height:40px;border-radius:4px;object-fit:cover;border:1px solid var(--border2);cursor:pointer;transition:border-color 0.12s;}
   .photo-thumb:hover{border-color:var(--accent);}
   .thumb-wrap{position:relative;display:inline-block;}
-  .thumb-del{position:absolute;top:-4px;right:-4px;width:14px;height:14px;background:var(--red-light);color:#fff;border:none;border-radius:50%;font-size:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
+  .thumb-del{position:absolute;top:-4px;right:-4px;width:14px;height:14px;background:var(--red-light);color:#fff;border:none;border-radius:50%;font-size:11.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
 
   /* ── CALC BAR ── */
-  .calc-bar{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:8px 12px;display:flex;margin-top:8px;}
+  .calc-bar{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px 12px;display:flex;margin-top:16px;}
   .calc-item{flex:1;text-align:center;border-right:1px solid var(--border);}
   .calc-item:last-child{border-right:none;}
-  .calc-item-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:2px;}
-  .calc-item-val{font-size:13px;font-weight:700;}
+  .calc-item-lbl{font-size:11.5px;color:var(--text3);margin-bottom:2px;}
+  .calc-item-val{font-size:18px;font-weight:600;}
 
   /* ── TABLES ── */
-  .tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+  .tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow-x:auto;}
   table{width:100%;border-collapse:collapse;}
-  thead tr{background:var(--surface2);}
-  th{padding:6px 11px;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.7px;font-weight:500;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;}
-  td{padding:6px 11px;font-size:11px;color:var(--text2);border-bottom:1px solid var(--border);vertical-align:middle;}
+  th{padding:11px 14px;font-size:13px;color:var(--text3);font-weight:500;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;}
+  td{padding:11px 14px;font-size:14px;color:var(--text2);border-bottom:1px solid var(--border);vertical-align:middle;}
+  #histBody td:first-child,#expBody td:first-child,#depBody td:first-child,#invLogBody td:first-child{white-space:nowrap;}
   tbody tr:last-child td{border-bottom:none;}
-  tbody tr:hover td{background:rgba(255,255,255,0.012);}
-  .td-title{color:var(--text);font-weight:500;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  tbody tr:hover td{background:rgba(255,255,255,0.02);}
+  .td-title{color:var(--text);font-weight:500;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
   .g{color:var(--accent-light);} .r{color:var(--red-light);} .y{color:var(--yellow-light);} .b{color:var(--blue-light);} .p{color:var(--purple-light);}
   .fw{font-weight:600;}
 
-  .badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:20px;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;}
+  .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:500;white-space:nowrap;}
   .bg{background:var(--accent-dim);color:var(--accent-light);}
   .by{background:var(--yellow-dim);color:var(--yellow-light);}
   .bp{background:var(--purple-dim);color:var(--purple-light);}
 
-  .icon-btn{width:22px;height:22px;border-radius:4px;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:10px;transition:all 0.12s;}
-  .del-btn{background:var(--red-dim);color:var(--red-light);}
-  .del-btn:hover{background:rgba(140,74,74,0.28);}
-  .edit-btn{background:var(--yellow-dim);color:var(--yellow-light);}
-  .edit-btn:hover{background:rgba(138,120,64,0.22);}
+  .icon-btn{width:30px;height:30px;border-radius:6px;border:0;background:transparent;color:var(--text3);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .12s,color .12s;}
+  .icon-btn:hover{background:var(--surface3);color:var(--text);}
+  .del-btn{color:var(--text3);}
+  .del-btn:hover{background:var(--red-dim);color:var(--red-light);}
 
   /* ── VIEW PHOTOS BUTTON ── */
   .photos-btn{
     display:inline-flex;align-items:center;gap:4px;
     padding:3px 8px;border-radius:4px;border:none;cursor:pointer;
-    background:var(--blue-dim);color:var(--blue-light);
-    font-family:var(--font);font-size:10px;font-weight:600;
+    background:var(--surface3);color:var(--text2);
+    font-family:var(--font);font-size:12px;font-weight:600;
     transition:all 0.12s;white-space:nowrap;
   }
-  .photos-btn:hover{background:rgba(58,96,144,0.22);}
+  .photos-btn:hover{background:rgba(108,156,232,0.22);}
   .no-photos-btn{
     display:inline-flex;align-items:center;gap:4px;
     padding:3px 8px;border-radius:4px;border:1px dashed var(--border2);cursor:pointer;
     background:transparent;color:var(--text3);
-    font-family:var(--font);font-size:10px;font-weight:500;
+    font-family:var(--font);font-size:12px;font-weight:500;
     transition:all 0.12s;white-space:nowrap;
   }
   .no-photos-btn:hover{border-color:var(--accent);color:var(--accent-light);}
@@ -403,111 +410,118 @@
     animation:fadein 0.15s ease;
   }
   .modal-header{
-    padding:14px 16px;border-bottom:1px solid var(--border);
+    padding:16px 20px;border-bottom:1px solid var(--border);
     display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
   }
-  .modal-title{font-size:13px;font-weight:700;color:var(--text);}
-  .modal-close{background:transparent;border:none;color:var(--text3);font-size:16px;cursor:pointer;padding:2px 6px;border-radius:4px;transition:color 0.12s;}
-  .modal-close:hover{color:var(--text);}
-  .modal-body{padding:16px;overflow-y:auto;flex:1;}
-  .modal-footer{padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;}
-  .edit-btn{background:var(--yellow-dim);color:var(--yellow-light);border:1px solid rgba(138,120,64,0.25);}
-  .edit-btn:hover{background:rgba(138,120,64,0.2);}
+  .modal-title{font-size:17px;font-weight:600;color:var(--text);}
+  .modal-close{display:inline-flex;background:transparent;border:none;color:var(--text3);font-size:20px;line-height:1;cursor:pointer;padding:6px;border-radius:6px;transition:color .12s,background .12s;}
+  .modal-close:hover{color:var(--text);background:var(--surface3);}
+  .modal-body{padding:20px;overflow-y:auto;flex:1;}
+  .modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;}
 
   /* ── EMPTY ── */
-  .empty{text-align:center;padding:36px 20px;color:var(--text3);}
-  .empty-icon{font-size:24px;margin-bottom:7px;opacity:0.3;}
-  .empty-title{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:3px;}
+  .empty{text-align:center;padding:48px 20px;color:var(--text3);}
+  .empty-icon{color:var(--text3);margin-bottom:12px;}
+  .empty-icon .ic{width:26px;height:26px;stroke-width:1.3;}
+  .empty-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px;}
 
   /* ── FILTERS ── */
-  .filters{display:flex;gap:5px;margin-bottom:10px;align-items:center;flex-wrap:wrap;}
-  .f-btn{padding:4px 9px;border-radius:20px;font-family:var(--font);font-size:11px;cursor:pointer;border:1px solid var(--border2);background:var(--surface);color:var(--text3);transition:all 0.12s;}
-  .f-btn:hover,.f-btn.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent-light);}
-  .search-inp{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:11px;padding:4px 9px;border-radius:5px;outline:none;width:160px;}
-  .search-inp:focus{border-color:var(--accent);}
+  .filters{display:flex;gap:6px;margin-bottom:14px;align-items:center;flex-wrap:wrap;}
+  .f-btn{padding:7px 13px;border-radius:7px;font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--text2);transition:background .12s,color .12s;}
+  .f-btn:hover,.f-btn.active{background:var(--surface3);color:var(--text);}
+  .search-inp{background:var(--surface);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:14px;min-height:36px;padding:6px 12px;border-radius:7px;outline:none;width:230px;}
+  .search-inp:focus{border-color:var(--text3);}
   .search-inp::placeholder{color:var(--text3);}
 
   /* ── TAX ROWS ── */
-  .tax-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px;}
+  .page > div:not(:first-child) > .sec:first-child,.ls > div:not(:first-child) > .sec:first-child{margin-top:28px;}
+  .tax-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px;}
   .tax-row:last-child{border-bottom:none;}
   .tax-row .lbl{color:var(--text2);}
   .tax-row .val{font-weight:600;}
-  .tax-total{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:5px;margin-top:7px;}
+  .tax-total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:7px;margin-top:12px;}
   .tax-total.g{background:var(--accent-dim);}
   .tax-total.r{background:var(--red-dim);}
-  .tax-total .lbl{font-size:11px;font-weight:600;}
-  .tax-total .val{font-size:15px;font-weight:700;}
-  .owed-banner{background:var(--red-dim);border:1px solid rgba(140,74,74,0.28);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-  .owed-lbl{font-size:9px;color:var(--red-light);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:3px;}
-  .owed-val{font-size:24px;font-weight:700;color:var(--red-light);line-height:1;}
-  .owed-sub{font-size:10px;color:var(--text3);margin-top:2px;}
+  .tax-total .lbl{font-size:13px;font-weight:600;}
+  .tax-total .val{font-size:16px;font-weight:700;}
+  .owed-banner{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .owed-lbl{font-size:14px;color:var(--text2);margin-bottom:8px;}
+  .owed-val{font-size:32px;font-weight:600;letter-spacing:-.025em;color:var(--red-light);line-height:1;}
+  .owed-sub{font-size:12px;color:var(--text3);margin-top:2px;}
   .owed-right{text-align:right;}
-  .owed-right .lbl{font-size:10px;color:var(--text3);margin-bottom:2px;}
-  .owed-right .val{font-size:15px;font-weight:700;color:var(--text);}
+  .owed-right .lbl{font-size:12px;color:var(--text3);margin-bottom:2px;}
+  .owed-right .val{font-size:16px;font-weight:700;color:var(--text);}
 
   /* ── CATEGORIES ── */
-  .cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
-  .cat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:9px 11px;display:flex;align-items:center;gap:8px;}
-  .cat-icon{font-size:16px;opacity:0.55;flex-shrink:0;}
-  .cat-name{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:1px;}
-  .cat-total{font-size:13px;font-weight:700;color:var(--red-light);}
+  .cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;margin-bottom:14px;background:var(--border);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+  .cat-card{background:var(--surface);padding:15px 18px;display:flex;align-items:center;gap:13px;min-width:0;}
+  .cat-icon{display:inline-flex;color:var(--text3);flex-shrink:0;}
+  .cat-name{font-size:13px;color:var(--text2);margin-bottom:2px;}
+  .cat-card.zero .cat-total{color:var(--text3);font-weight:500;}
+  .cat-total{font-size:16px;font-weight:600;color:var(--text);}
 
   /* ── CHARTS / BARS ── */
-  .bar-row{display:flex;align-items:center;gap:7px;margin-bottom:4px;}
-  .bar-lbl{width:46px;font-size:9px;color:var(--text3);text-align:right;flex-shrink:0;}
-  .bar-lbl-wide{width:90px;font-size:9px;color:var(--text3);text-align:right;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .bar-track{flex:1;background:var(--surface2);border-radius:3px;height:16px;overflow:hidden;}
-  .bar-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:6px;font-size:9px;font-weight:600;transition:width 0.4s;min-width:28px;}
+  .bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:13px 14px;align-items:center;font-size:14px;}
+  .bars > span{color:var(--text2);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bars > b{font-weight:500;color:var(--text);text-align:right;}
+  .bars > i{height:8px;border-radius:0 4px 4px 0;background:var(--c);min-width:2px;}
+  .bars > div{border-left:1px solid var(--border2);padding:3px 0;}
+  .bars > div i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--c);min-width:2px;} .bars > div i + i{margin-top:2px;}
+  .key{display:flex;gap:18px;font-size:13px;color:var(--text2);margin-bottom:16px;} .key span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);margin-right:7px;}
+  .cols{display:flex;gap:10px;height:252px;}
+  .cols > div{flex:1;min-width:0;display:flex;flex-direction:column;text-align:center;font-size:13px;color:var(--text3);}
+  .cols .up{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--border2);}
+  .cols .down{display:flex;flex-direction:column;align-items:center;}
+  .cols b{font-weight:500;color:var(--text);padding:5px 0;}
+  .cols i{display:block;width:min(44px,64%);border-radius:4px 4px 0 0;background:var(--accent);min-height:2px;}
+  .cols .down i{border-radius:0 0 4px 4px;background:var(--red);}
+  .cols small{font-size:13px;padding-top:9px;}
 
   /* ── ANALYTICS ── */
-  .insight-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px;}
+  .insight-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px;}
   .insight-row:last-child{border-bottom:none;}
+  .insight-row:first-child{padding-top:0;} .insight-row .insight-lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .insight-lbl{color:var(--text2);}
   .insight-val{font-weight:600;}
-  .platform-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
-  .platform-name{width:120px;font-size:11px;color:var(--text2);flex-shrink:0;}
-  .platform-track{flex:1;background:var(--surface2);border-radius:3px;height:14px;overflow:hidden;}
-  .platform-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:5px;font-size:9px;font-weight:600;transition:width 0.4s;min-width:22px;}
-  .platform-val{width:55px;font-size:10px;color:var(--text3);text-align:right;flex-shrink:0;}
-  .kpi-row{display:flex;gap:8px;margin-bottom:10px;}
-  .kpi-card{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:5px;padding:8px 10px;text-align:center;}
-  .kpi-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:3px;}
-  .kpi-val{font-size:15px;font-weight:700;}
-  .score-ring{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:3px solid;}
-  .score-ring-val{font-size:16px;font-weight:700;line-height:1;}
+  .kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;margin-bottom:28px;background:var(--border);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+  .kpi-card{background:var(--surface);padding:16px 18px;}
+  .kpi-lbl{font-size:13px;color:var(--text2);margin-bottom:7px;}
+  .kpi-val{font-size:19px;font-weight:600;letter-spacing:-.01em;}
+  .score-ring{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:3px solid;}
+  .score-ring-val{font-size:22px;font-weight:600;line-height:1;}
 
   /* ── TAX FORMS ── */
-  .tf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;}
+  .tf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;}
   .tf-form .card-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
-  .tf-form .card-title small{font-size:9px;color:var(--text3);font-weight:500;text-transform:none;letter-spacing:0;}
-  .tf-part{font-size:9px;color:var(--accent-light);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin:10px 0 3px;}
-  .tf-line{display:grid;grid-template-columns:34px 1fr auto;gap:6px;padding:4px 0;border-bottom:1px solid var(--border);font-size:11px;align-items:baseline;}
+  .tf-form .card-title small{font-size:11.5px;color:var(--text3);font-weight:500;text-transform:none;letter-spacing:0;}
+  .tf-part{font-size:11.5px;color:var(--accent-light);font-weight:700;margin:10px 0 3px;}
+  .tf-line{display:grid;grid-template-columns:34px 1fr auto;gap:6px;padding:4px 0;border-bottom:1px solid var(--border);font-size:13px;align-items:baseline;}
   .tf-line .no{color:var(--text3);font-weight:700;}
   .tf-line .lbl{color:var(--text2);}
-  .tf-line .lbl small{display:block;color:var(--text3);font-size:9.5px;margin-top:1px;}
+  .tf-line .lbl small{display:block;color:var(--text3);font-size:11.5px;margin-top:1px;}
   .tf-line .val{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;}
   .tf-line.zero .val{color:var(--text3);font-weight:400;}
   .tf-line.key{background:var(--accent-dim);border-radius:4px;padding:5px 4px;border-bottom:none;margin:3px 0;}
   .tf-line.key .val{color:var(--accent-light);}
-  .tf-amt{width:96px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:11px;font-weight:600;padding:3px 6px;border-radius:4px;text-align:right;font-variant-numeric:tabular-nums;outline:none;}
+  .tf-amt{width:96px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:13px;font-weight:600;padding:3px 6px;border-radius:4px;text-align:right;font-variant-numeric:tabular-nums;outline:none;}
   .tf-amt:focus,.tf-txt:focus{border-color:var(--accent);}
   .tf-line.zero .tf-amt{color:var(--text3);font-weight:400;}
   .tf-line.key .tf-amt{color:var(--accent-light);font-weight:700;}
-  .tf-line.edited .tf-amt{border-color:#b38a3d;color:#e0b45c;}
-  .tf-txt{width:170px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:11px;padding:3px 6px;border-radius:4px;outline:none;}
+  .tf-line.edited .tf-amt{border-color:var(--yellow);color:var(--yellow-light);}
+  .tf-txt{width:170px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:13px;padding:3px 6px;border-radius:4px;outline:none;}
   .tf-line .lbl .tf-txt{width:100%;}
   .tf-sel{width:96px;}
-  .tf-auto{color:#c9a25a !important;}
-  .tf-reset{background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px;padding:0 3px;}
+  .tf-auto{color:var(--yellow-light) !important;}
+  .tf-reset{background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:0 3px;}
   .tf-reset:hover{color:var(--text);}
   .tf-amt-wrap{display:flex;align-items:center;gap:2px;}
   .tf-export{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
-  .tf-export-lbl{font-size:10.5px;color:var(--text3);margin-right:4px;}
-  @media (max-width: 768px){ .tf-amt{width:88px;font-size:14px;} .tf-txt{width:130px;font-size:14px;} }
+  .tf-export-lbl{font-size:12px;color:var(--text3);margin-right:4px;}
+  @media (max-width: 768px){ .tf-amt{width:88px;font-size:15px;} .tf-txt{width:130px;font-size:15px;} }
   .tf-note a{color:var(--accent-light);}
-  .tf-note{font-size:10.5px;color:var(--text3);margin-top:8px;line-height:1.5;}
-  .tf-warn{background:var(--red-dim);color:var(--red-light);border-radius:var(--r);padding:8px 11px;font-size:11px;margin-bottom:8px;line-height:1.45;}
-  .tf-boundary-date{background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:11px;padding:3px 5px;border-radius:4px;}
+  .tf-note{font-size:12px;color:var(--text3);margin-top:8px;line-height:1.5;}
+  .tf-warn{background:var(--red-dim);color:var(--red-light);border-radius:var(--r);padding:8px 11px;font-size:13px;margin-bottom:8px;line-height:1.45;}
+  .tf-boundary-date{background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:13px;padding:3px 5px;border-radius:4px;}
   @media (max-width: 1024px){ .tf-grid{grid-template-columns:1fr;} }
   @media print{
     #sidebar,.topbar,.nav,#tf_boundaryWrap,.tf-boundary-sec{display:none !important;}
@@ -520,13 +534,13 @@
   .tf-ed.open{display:flex;}
   .tf-ed-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);}
   .tf-ed-tabs{display:flex;gap:4px;flex-wrap:wrap;}
-  .tf-ed-tab{background:transparent;border:1px solid var(--border2);color:var(--text3);font-family:var(--font);font-size:11px;font-weight:600;padding:5px 10px;border-radius:5px;cursor:pointer;}
+  .tf-ed-tab{background:transparent;border:1px solid var(--border2);color:var(--text3);font-family:var(--font);font-size:13px;font-weight:600;padding:5px 10px;border-radius:5px;cursor:pointer;}
   .tf-ed-tab.active{background:var(--accent-dim);color:var(--accent-light);border-color:var(--accent);}
   .tf-ed-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
-  .tf-ed-status{font-size:10.5px;color:var(--text3);margin-right:4px;}
-  .tf-ed-hint{font-size:10.5px;color:var(--text3);padding:6px 12px;}
+  .tf-ed-status{font-size:12px;color:var(--text3);margin-right:4px;}
+  .tf-ed-hint{font-size:12px;color:var(--text3);padding:6px 12px;}
   .tf-ed-pages{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;align-items:safe center;gap:12px;}
-  .tf-ed-loading{color:var(--text3);font-size:12px;padding:40px;}
+  .tf-ed-loading{color:var(--text3);font-size:13.5px;padding:40px;}
   .tf-ed-page{position:relative;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.5);flex-shrink:0;}
   .tf-ed-page canvas{display:block;}
   .tf-ed-layer{position:absolute;inset:0;}
@@ -537,13 +551,13 @@
   .tf-ed-check{position:absolute;margin:0;cursor:pointer;accent-color:#1d4fb8;}
   @media print{ .tf-ed{display:none !important;} }
   /* ── TAX SAVINGS ── */
-  .savings-hero{background:var(--blue-dim);border:1px solid rgba(58,96,144,0.28);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-  .savings-hero-left .lbl{font-size:9px;color:var(--blue-light);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:3px;}
-  .savings-hero-left .val{font-size:28px;font-weight:700;color:var(--blue-light);line-height:1;}
-  .savings-hero-left .sub{font-size:10px;color:var(--text3);margin-top:2px;}
+  .savings-hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .savings-hero-left .lbl{font-size:14px;color:var(--text2);margin-bottom:8px;}
+  .savings-hero-left .val{font-size:32px;font-weight:600;letter-spacing:-.025em;color:var(--text);line-height:1;}
+  .savings-hero-left .sub{font-size:12px;color:var(--text3);margin-top:2px;}
   .savings-hero-right{text-align:right;}
-  .savings-hero-right .lbl{font-size:10px;color:var(--text3);margin-bottom:2px;}
-  .savings-hero-right .val{font-size:14px;font-weight:700;}
+  .savings-hero-right .lbl{font-size:12px;color:var(--text3);margin-bottom:2px;}
+  .savings-hero-right .val{font-size:15px;font-weight:700;}
   .progress-wrap{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin:8px 0 4px;}
   .progress-fill{height:100%;border-radius:4px;transition:width 0.5s;}
 
@@ -563,15 +577,15 @@
     background:linear-gradient(to bottom,rgba(0,0,0,0.7),transparent);
     z-index:10;
   }
-  .lb-title{font-size:12px;font-weight:600;color:#e0e0e0;}
-  .lb-counter{font-size:11px;color:#888;}
+  .lb-title{font-size:13.5px;font-weight:600;color:#e0e0e0;}
+  .lb-counter{font-size:13px;color:#888;}
   .lb-header-right{display:flex;gap:8px;align-items:center;}
   .lb-close-btn,.lb-dl-btn{
     padding:5px 12px;border-radius:5px;border:none;cursor:pointer;
-    font-family:var(--font);font-size:11px;font-weight:600;transition:all 0.12s;
+    font-family:var(--font);font-size:13px;font-weight:600;transition:all 0.12s;
   }
-  .lb-dl-btn{background:var(--accent);color:#c8e8dd;}
-  .lb-dl-btn:hover{background:var(--accent-light);}
+  .lb-dl-btn{background:var(--btn);color:var(--on);}
+  .lb-dl-btn:hover{background:#fff;}
   .lb-close-btn{background:rgba(255,255,255,0.1);color:#ccc;}
   .lb-close-btn:hover{background:rgba(255,255,255,0.18);}
   .lb-img-wrap{
@@ -586,7 +600,7 @@
   .lb-arrow{
     position:absolute;top:50%;transform:translateY(-50%);
     width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;
-    background:rgba(255,255,255,0.1);color:#ccc;font-size:18px;
+    background:rgba(255,255,255,0.1);color:#ccc;font-size:20px;
     display:flex;align-items:center;justify-content:center;
     transition:all 0.12s;z-index:10;
   }
@@ -608,20 +622,20 @@
   .lb-strip-thumb:hover{opacity:0.9;}
 
   /* ── SCROLLBAR ── */
-  ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--surface);}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+  ::-webkit-scrollbar{width:10px;height:10px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:5px;border:2px solid var(--bg);}
 
   /* ── INVENTORY ── */
-  .inv-stock-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:12px;font-size:10px;font-weight:700;}
+  .inv-stock-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:5px;font-size:12.5px;font-weight:500;}
   .inv-stock-ok{background:var(--accent-dim);color:var(--accent-light);}
   .inv-stock-low{background:var(--yellow-dim);color:var(--yellow-light);}
   .inv-stock-zero{background:var(--red-dim);color:var(--red-light);}
-  .inv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
-  .inv-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:4px;}
-  .inv-card-name{font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .inv-card-sku{font-size:9px;color:var(--text3);}
+  .inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:14px;}
+  .inv-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:5px;}
+  .inv-card-name{font-size:13.5px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .inv-card-sku{font-size:11.5px;color:var(--text3);}
   .inv-card-row{display:flex;align-items:center;justify-content:space-between;margin-top:4px;}
-  .inv-card-stock{font-size:18px;font-weight:700;}
-  .inv-card-cost{font-size:10px;color:var(--text3);}
+  .inv-card-stock{font-size:26px;font-weight:600;letter-spacing:-.02em;}
+  .inv-card-cost{font-size:12px;color:var(--text3);}
   .inv-card-actions{display:flex;gap:4px;margin-top:6px;}
 
   /* ═══════════════════════════════════════════
@@ -629,19 +643,20 @@
   ═══════════════════════════════════════════ */
   @media (max-width: 1024px){
     .stats-grid{grid-template-columns:repeat(2,1fr);}
+    .kpi-row{grid-template-columns:repeat(3,1fr);}
     .an-grid-3{grid-template-columns:1fr 1fr;}
+    .dash-two{grid-template-columns:minmax(0,1fr);}
     .q-grid{grid-template-columns:repeat(2,1fr);}
   }
   @media (max-width: 768px){
-    body{font-size:13px;padding-bottom:calc(58px + env(safe-area-inset-bottom));}
+    body{padding-bottom:calc(58px + env(safe-area-inset-bottom));}
 
     /* Sidebar becomes a compact header (logo + tax rate) with a bottom tab bar */
     #sidebar{
       position:static;width:auto;height:auto;border-right:none;border-bottom:1px solid var(--border);
       flex-direction:row;align-items:center;justify-content:space-between;
     }
-    .logo{border-bottom:none;padding:10px 14px;}
-    .logo-sub{display:none;}
+    .logo{padding:12px 16px;}
     .sidebar-bottom{border-top:none;padding:8px 14px;}
     .tax-widget{display:flex;align-items:center;gap:8px;}
     .tax-widget label{margin-bottom:0;}
@@ -657,44 +672,36 @@
     .nav::-webkit-scrollbar{display:none;}
     .nav-section{display:none;}
     .nav-item{
-      flex:1 0 auto;flex-direction:column;justify-content:center;gap:3px;
-      min-width:72px;min-height:56px;padding:6px 8px;font-size:10px;white-space:nowrap;
-      border-left:none;border-top:2px solid transparent;
+      flex:1 0 auto;flex-direction:column;justify-content:center;gap:5px;margin:0;border-radius:0;
+      min-width:72px;min-height:56px;padding:6px 8px;font-size:12px;white-space:nowrap;
     }
-    .nav-item.active{border-left-color:transparent;border-top-color:var(--accent);}
-    .nav-item:active{transform:none;}
-    .nav-icon{font-size:15px;width:auto;}
+    .nav-item.active{background:none;}
+    .nav-icon .ic{width:20px;height:20px;}
 
     /* Main + topbar */
     #main{margin-left:0;}
-    .topbar{flex-wrap:wrap;gap:8px;padding:8px 12px;}
-    .topbar-left{width:100%;justify-content:space-between;}
-    .acct-toggle{width:100%;}
+    .topbar{gap:10px;padding:10px 16px;}
+    .topbar-date{display:none;} .topbar-actions .btn-primary{display:none;}
+    .acct-toggle{width:100%;order:3;}
     .acct-toggle .acct-btn{flex:1 0 auto;justify-content:center;}
-    .acct-btn{padding:8px 12px;font-size:12px;}
+    .acct-btn{padding:8px 12px;font-size:13.5px;}
     .acct-toggle .acct-gear{flex:0 0 auto;}
     .acct-swatch{width:30px;height:30px;}
     .acct-row-top input,.split-row input,.k-grid input,.tax-bar select{font-size:16px;}
     .check-line{min-height:36px;}
     .check-line input{width:18px;height:18px;}
     .sum-table td,.sum-table th{padding-left:7px;padding-right:7px;}
-    .topbar-actions{flex-wrap:nowrap;justify-content:flex-start;
-      width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;
-      -webkit-overflow-scrolling:touch;scrollbar-width:none;
-    }
-    .topbar-actions::-webkit-scrollbar{display:none;}
-    .topbar-actions > *{flex-shrink:0;}
-    .topbar-actions .btn,.sync-btn,.sign-out-btn{padding:8px 12px;font-size:12px;}
     #syncChip{align-self:center;}
     #syncChip:not(.show){display:none;}
 
     /* Pages + grids stack */
-    .page{padding:12px;}
+    .page{padding:18px 16px 28px;}
+    .card{padding:16px;}
+    .stat-card{padding:14px 16px;}
+    .toast{left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));}
     .two-col,.an-grid-2,.an-grid-3{grid-template-columns:1fr;}
-    #page-dashboard > div[style*="grid-template-columns"]{grid-template-columns:1fr !important;}
-    .cat-grid,.inv-grid{grid-template-columns:1fr 1fr;}
-    .kpi-row{flex-wrap:wrap;}
-    .kpi-card{flex:1 1 calc(50% - 8px);}
+    .cat-grid,.kpi-row{grid-template-columns:1fr 1fr;}
+    .cat-card{padding:13px 14px;}
     .owed-banner,.savings-hero{flex-direction:column;align-items:flex-start;gap:10px;}
     .owed-right,.savings-hero-right{text-align:left;}
     #healthScore{flex-wrap:wrap;}
@@ -702,13 +709,12 @@
     /* Forms: 2 columns max, bigger touch targets, 16px inputs stop iOS zoom */
     .fg3,.fg4{grid-template-columns:repeat(2,1fr);}
     .span3,.span4{grid-column:span 2;}
-    .fgrp label{font-size:10px;}
+    .fgrp label{font-size:12px;}
     .fgrp label > label{white-space:nowrap;}
     .fgrp input,.fgrp select,.search-inp,.auth-field input{font-size:16px;padding:8px 10px;}
-    .btn{padding:8px 13px;font-size:12px;}
+    .btn{min-height:40px;}
     .form-footer{flex-wrap:wrap;}
     .filters{gap:6px;}
-    .f-btn{padding:6px 11px;}
     .search-inp{width:100%;}
     .calc-bar{flex-wrap:wrap;row-gap:8px;}
     .calc-item{flex:1 1 33%;}
@@ -716,7 +722,7 @@
 
     /* Tables scroll sideways instead of squashing */
     .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    .icon-btn{width:30px;height:30px;font-size:12px;}
+    .icon-btn{width:38px;height:38px;}
     .photos-btn,.no-photos-btn{padding:6px 9px;}
 
     /* Modals fill the screen width */
@@ -734,8 +740,8 @@
   @media (max-width: 420px){
     .fg2,.fg3,.fg4{grid-template-columns:1fr;}
     .span2,.span3,.span4{grid-column:span 1;}
-    .cat-grid,.inv-grid{grid-template-columns:1fr;}
-    .stat-value{font-size:17px;}
+    .inv-grid{grid-template-columns:1fr;}
+    .stat-value{font-size:22px;}
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -744,6 +750,46 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.500L19 21V3zM9 8h6M9 12h6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3l8.5 4.500v9L12 21l-8.5-4.500v-9zM3.5 7.500L12 12l8.5-4.500M12 12v9"/></symbol>
+  <symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12v4M4 7v10a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2zM16 14h.01"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.500L16 16"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.5 3H4v8.500l9 9 8-8zM8 8h.01"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.500l2-2.500M20 20v-5h-5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l5-5 3.5 3.500L16 13l5 5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 10a8 8 0 1 1-.5 4"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.6 3.5-5.5 7-5.500s6.3 1.9 7 5.5"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 6.500a4 4 0 0 1 5-3.800L17 5.5 18.5 7l2.8-2.500a4 4 0 0 1-5.3 5L7 18.500a2 2 0 0 1-3-3L13 7z" transform="translate(0 1)"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-horn" viewBox="0 0 24 24"><path d="M4 10v4h3l9 5V5l-9 5zM19.5 10v4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9.500a13 13 0 0 1 18 0M6.5 13a8 8 0 0 1 11 0M10 16.500a3 3 0 0 1 4 0M12 19.500h.01"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 17v-5l2-6h12l2 6v5zM4 12h16M7 17v2M17 17v2M7.5 14.500h.01M16.5 14.500h.01"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.500S22 12 22 12s-3.5 6.5-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4.500L6 21z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .500l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6-.500l-3 3a4 4 0 0 0 6 6l1-1"/></symbol>
+</svg>
 
 <!-- ═══ SYNC PROGRESS BAR ═══ -->
 <div id="syncProgressBar"><div class="spb-fill" id="spbFill"></div></div>
@@ -762,7 +808,7 @@
 <!-- ═══ AUTH SCREEN ═══ -->
 <div id="authScreen" class="hidden">
   <div class="auth-box">
-    <div class="auth-logo">📦 FlipLedger</div>
+    <div class="auth-logo"><svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#eceef1"/><path d="M7 18V6h10M7 12h7" fill="none" stroke="#111316" stroke-width="2.6"/><rect x="14.5" y="15.5" width="3" height="3" fill="#2f9e70"/></svg>FlipLedger</div>
     <div class="auth-sub">eBay Reseller Accountant — your data, everywhere</div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</button>
@@ -793,8 +839,8 @@
       <div class="lb-counter" id="lbCounter"></div>
     </div>
     <div class="lb-header-right">
-      <button class="lb-dl-btn" onclick="lbDownload()">↓ Download</button>
-      <button class="lb-close-btn" onclick="closeLightbox()">✕ Close</button>
+      <button class="lb-dl-btn" onclick="lbDownload()"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Download</button>
+      <button class="lb-close-btn" onclick="closeLightbox()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Close</button>
     </div>
   </div>
   <button class="lb-arrow" id="lbPrev" onclick="lbNav(-1)">‹</button>
@@ -805,22 +851,22 @@
 
 <div id="sidebar">
   <div class="logo">
-    <div class="logo-name">📦 FlipLedger</div>
+    <div class="logo-name"><svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#eceef1"/><path d="M7 18V6h10M7 12h7" fill="none" stroke="#111316" stroke-width="2.6"/><rect x="14.5" y="15.5" width="3" height="3" fill="#2f9e70"/></svg>FlipLedger</div>
     <div class="logo-sub">eBay Reseller Accountant</div>
   </div>
   <nav class="nav">
     <div class="nav-section">Main</div>
-    <div class="nav-item active" onclick="goTo('dashboard')"><span class="nav-icon">▦</span> Dashboard</div>
-    <div class="nav-item" onclick="goTo('analytics')"><span class="nav-icon">◉</span> Analytics</div>
+    <div class="nav-item active" onclick="goTo('dashboard')"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></span> Dashboard</div>
+    <div class="nav-item" onclick="goTo('analytics')"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span> Analytics</div>
     <div class="nav-section">Sales</div>
-    <div class="nav-item" onclick="goTo('sales')"><span class="nav-icon">+</span> Add Sale</div>
-    <div class="nav-item" onclick="goTo('history')"><span class="nav-icon">≡</span> Sale History</div>
-    <div class="nav-item" onclick="goTo('expenses')"><span class="nav-icon">◫</span> Expenses</div>
-    <div class="nav-item" onclick="goTo('inventory')"><span class="nav-icon">📦</span> Inventory</div>
+    <div class="nav-item" onclick="goTo('sales')"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span> Add Sale</div>
+    <div class="nav-item" onclick="goTo('history')"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span> Sale History</div>
+    <div class="nav-item" onclick="goTo('expenses')"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></span> Expenses</div>
+    <div class="nav-item" onclick="goTo('inventory')"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></span> Inventory</div>
     <div class="nav-section">Taxes</div>
-    <div class="nav-item" onclick="goTo('taxes')"><span class="nav-icon">◈</span> Tax Center</div>
-    <div class="nav-item" onclick="goTo('savings')"><span class="nav-icon">🏦</span> Tax Savings</div>
-    <div class="nav-item" onclick="goTo('taxforms')"><span class="nav-icon">📄</span> Tax Forms</div>
+    <div class="nav-item" onclick="goTo('taxes')"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-percent"/></svg></span> Tax Center</div>
+    <div class="nav-item" onclick="goTo('savings')"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></span> Tax Savings</div>
+    <div class="nav-item" onclick="goTo('taxforms')"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span> Tax Forms</div>
   </nav>
   <div class="sidebar-bottom">
     <div class="tax-widget">
@@ -829,7 +875,7 @@
         <input type="number" id="globalTaxRate" value="25" min="0" max="100" step="0.5" onchange="refreshAll();onTaxRateChange()">
         <span>%</span>
       </div>
-      <div style="font-size:10px;color:var(--text3);margin-top:4px;">Applied to net profit</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:4px;">Applied to net profit</div>
     </div>
   </div>
 </div>
@@ -843,30 +889,35 @@
     <div class="acct-toggle" id="acctToggle" role="group" aria-label="eBay account" style="display:none;"></div>
     <div class="topbar-actions">
       <div id="syncChip"><div class="sc-dot pulse" id="scDot"></div><span id="scText">Syncing…</span></div>
-      <div class="user-badge" id="userBadge" style="display:none;"><div class="dot"></div><span id="userEmail" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span></div>
-      <button class="sync-btn" id="syncBtn" style="display:none;" onclick="syncToSupabase(true)" title="Sync data to cloud">⟳ Sync</button>
-      <button class="sign-out-btn" id="signOutBtn" style="display:none;" onclick="doSignOut()">Sign Out</button>
-      <button class="btn btn-ghost" onclick="exportCSV()" title="Sales in the account you are viewing">↓ CSV</button>
-      <button class="btn btn-ghost" onclick="openImportModal()">↑ Import</button>
-      <button class="btn btn-ghost" onclick="exportBackup()" title="Everything, in every account">↓ Backup</button>
-      <button class="btn btn-ghost" onclick="openEbayModal()" style="color:var(--accent-light);border-color:var(--accent);">⟳ eBay</button>
-      <button class="btn btn-primary" onclick="goTo('sales')">+ Add Sale</button>
+      <button class="btn btn-ghost" onclick="openEbayModal()"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg>eBay</button>
+      <button class="btn btn-primary" onclick="goTo('sales')"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add sale</button>
+      <details class="menu" id="moreMenu">
+        <summary class="btn btn-ghost" aria-label="More" title="More"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></summary>
+        <div class="menu-list">
+          <div class="user-badge" id="userBadge" style="display:none;"><span id="userEmail" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span></div>
+          <button id="syncBtn" style="display:none;" onclick="syncToSupabase(true)" title="Sync data to cloud"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg><span id="syncBtnText">Sync now</span></button>
+          <button onclick="exportCSV()" title="Sales in the account you are viewing"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Export sales CSV</button>
+          <button onclick="exportBackup()" title="Everything, in every account"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Download backup</button>
+          <button onclick="openImportModal()"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Import backup</button>
+          <button id="signOutBtn" style="display:none;" onclick="doSignOut()"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg>Sign out</button>
+        </div>
+      </details>
     </div>
   </div>
 
-  <div class="test-banner" id="testBanner" style="display:none;">🧪 Test version. This is a copy of your real data. Try anything: nothing you change here is saved, and reloading puts it all back.</div>
+  <div class="test-banner" id="testBanner" style="display:none;">Test version. This is a copy of your real data. Try anything: nothing you change here is saved, and reloading puts it all back.</div>
 
   <!-- ═══ DASHBOARD ═══ -->
   <div id="page-dashboard" class="page active">
     <div class="stats-grid" id="statsGrid"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+    <div class="dash-two">
       <div>
-        <div class="sec">Top Sales by Profit</div>
-        <div class="tbl-wrap" id="topSalesWrap"></div>
+        <div class="sec">Monthly profit</div>
+        <div class="card" id="monthlyChart"></div>
       </div>
       <div>
-        <div class="sec">Monthly Profit</div>
-        <div class="card" id="monthlyChart" style="padding:10px;"></div>
+        <div class="sec">Top sales by profit</div>
+        <div class="tbl-wrap" id="topSalesWrap"></div>
       </div>
     </div>
     <div><div class="sec">Expense Breakdown</div><div class="cat-grid" id="dashCats"></div></div>
@@ -879,21 +930,21 @@
     <div class="sec">Key Performance Indicators</div>
     <div class="kpi-row" id="kpiRow"></div>
     <div class="an-grid-2">
-      <div><div class="sec">Revenue by Platform</div><div class="card" id="platformChart" style="padding:12px;"></div></div>
-      <div><div class="sec">Profit by Platform</div><div class="card" id="platformProfit" style="padding:12px;"></div></div>
+      <div><div class="sec">Revenue by Platform</div><div class="card" id="platformChart"></div></div>
+      <div><div class="sec">Profit by Platform</div><div class="card" id="platformProfit"></div></div>
     </div>
     <div class="an-grid-3">
-      <div><div class="sec">Margin Distribution</div><div class="card" id="marginDist" style="padding:12px;"></div></div>
-      <div><div class="sec">Best Performing Items</div><div class="card" id="bestItems" style="padding:12px;"></div></div>
-      <div><div class="sec">Worst Performing Items</div><div class="card" id="worstItems" style="padding:12px;"></div></div>
+      <div><div class="sec">Margin Distribution</div><div class="card" id="marginDist"></div></div>
+      <div><div class="sec">Best Performing Items</div><div class="card" id="bestItems"></div></div>
+      <div><div class="sec">Worst Performing Items</div><div class="card" id="worstItems"></div></div>
     </div>
     <div class="an-grid-2">
-      <div><div class="sec">Monthly Revenue vs Costs</div><div class="card" id="revCostTrend" style="padding:12px;"></div></div>
-      <div><div class="sec">Fee Breakdown</div><div class="card" id="feeSplit" style="padding:12px;"></div></div>
+      <div><div class="sec">Monthly Revenue vs Costs</div><div class="card" id="revCostTrend"></div></div>
+      <div><div class="sec">Fee Breakdown</div><div class="card" id="feeSplit"></div></div>
     </div>
     <div class="an-grid-2">
-      <div><div class="sec">Sales Velocity</div><div class="card" id="salesVelocity" style="padding:12px;"></div></div>
-      <div><div class="sec">Profit Consistency</div><div class="card" id="profitConsistency" style="padding:12px;"></div></div>
+      <div><div class="sec">Sales Velocity</div><div class="card" id="salesVelocity"></div></div>
+      <div><div class="sec">Profit Consistency</div><div class="card" id="profitConsistency"></div></div>
     </div>
   </div>
 
@@ -907,7 +958,7 @@
         <div class="fgrp span2">
           <label style="display:flex;align-items:center;justify-content:space-between;">
             <span>Item Title <span id="f_title_required" style="color:var(--text3);">*</span></span>
-            <label style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text3);text-transform:none;letter-spacing:0;cursor:pointer;font-weight:400;">
+            <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text3);text-transform:none;letter-spacing:0;cursor:pointer;font-weight:400;">
               <input type="checkbox" id="f_use_inv_name" onchange="toggleUseInvName()" style="accent-color:var(--accent);cursor:pointer;">
               use inventory item name
             </label>
@@ -922,8 +973,8 @@
         </div>
       </div>
       <!-- REFUND SECTION -->
-      <div style="background:var(--red-dim);border:1px solid rgba(140,74,74,0.2);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;">
-        <div style="font-size:10px;font-weight:600;color:var(--red-light);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;">↩ Refund Issued? (fill in only if buyer returned the item)</div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;">
+        <div style="font-size:13.5px;font-weight:500;color:var(--text);margin-bottom:8px;">Refund Issued? (fill in only if buyer returned the item)</div>
         <div class="form-grid fg2" style="margin-bottom:0;">
           <div class="fgrp"><label>Refund Amount $</label><input type="number" id="f_refund" placeholder="0.00" step="0.01" min="0" oninput="calcLive()"></div>
           <div class="fgrp"><label>Refund Reason</label><input type="text" id="f_refund_reason" placeholder="e.g. Item not as described"></div>
@@ -931,11 +982,11 @@
       </div>
       <div class="div"></div>
       <div class="form-grid fg4">
-        <div class="fgrp span2"><label>Link to Inventory Item <span style="color:var(--text3);font-size:9px;">(optional — auto-decrements stock)</span></label>
+        <div class="fgrp span2"><label>Link to Inventory Item <span style="color:var(--text3);font-size:11.5px;">(optional — auto-decrements stock)</span></label>
           <select id="f_inv_item" onchange="onInvItemSelect('f')"><option value="">— No inventory link —</option></select>
         </div>
         <div class="fgrp"><label>Quantity Sold</label><input type="number" id="f_inv_qty" placeholder="1" min="1" max="9999" step="1" value="1" oninput="calcLive()"></div>
-        <div class="fgrp" id="f_inv_stock_wrap" style="display:none;"><label>Stock After Sale</label><div id="f_inv_stock_preview" style="font-size:13px;font-weight:700;padding-top:6px;color:var(--text3);">—</div></div>
+        <div class="fgrp" id="f_inv_stock_wrap" style="display:none;"><label>Stock After Sale</label><div id="f_inv_stock_preview" style="font-size:14px;font-weight:700;padding-top:6px;color:var(--text3);">—</div></div>
       </div>
       <div class="form-grid fg4">
         <div class="fgrp"><label>Sold For $</label><input type="number" id="f_sold" placeholder="0.00" step="0.01" min="0" oninput="calcLive()"></div>
@@ -950,9 +1001,9 @@
 
       <!-- PHOTO UPLOAD -->
       <div class="div"></div>
-      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;">Photos (screenshots, listing pics, etc.)</div>
+      <div style="font-size:11.5px;color:var(--text3);margin-bottom:6px;">Photos (screenshots, listing pics, etc.)</div>
       <div class="photo-upload-zone" onclick="ge('f_photos_input').click()">
-        <span class="puz-icon">🖼</span>
+        <span class="puz-icon"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></span>
         <span class="puz-text">Click to add photos — JPG, PNG, screenshots</span>
         <span class="puz-count" id="f_photo_count"></span>
         <input type="file" id="f_photos_input" accept="image/*" multiple onchange="handlePhotoAdd('sale',this)">
@@ -969,7 +1020,7 @@
       <div class="form-footer">
         <span class="inline-chip" id="saleActionChip"><span class="dot"></span><span>saved</span></span>
         <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
-        <button class="btn btn-primary" onclick="submitSale()">✓ Save Sale</button>
+        <button class="btn btn-primary" onclick="submitSale()">Save Sale</button>
       </div>
     </div>
   </div>
@@ -982,13 +1033,13 @@
       <button class="f-btn" onclick="setFilter('thisMonth',this)">This Month</button>
       <button class="f-btn" onclick="setFilter('lastMonth',this)">Last Month</button>
       <button class="f-btn" onclick="setFilter('thisYear',this)">This Year</button>
-      <span style="margin-left:auto;color:var(--text3);font-size:10px;" id="histCount"></span>
+      <span style="margin-left:auto;color:var(--text3);font-size:12px;" id="histCount"></span>
     </div>
     <div class="tbl-wrap" id="histWrap">
       <table><thead><tr>
         <th>Date</th><th>Item</th><th>Platform</th><th>Sold For</th><th>Refund</th><th>COGS</th><th>All Fees</th><th>Net Profit</th><th>Net ex-COGS</th><th>Margin</th><th>Tax Set-Aside</th><th>Photos</th><th></th>
       </tr></thead><tbody id="histBody"></tbody></table>
-      <div id="histEmpty" style="display:none"><div class="empty"><div class="empty-icon">📋</div><div class="empty-title">No sales yet</div><div>Add your first sale to get started</div></div></div>
+      <div id="histEmpty" style="display:none"><div class="empty"><div class="empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></div><div class="empty-title">No sales yet</div><div>Add your first sale to get started</div></div></div>
     </div>
   </div>
 
@@ -1010,16 +1061,16 @@
 
       <!-- EXPENSE PHOTO UPLOAD -->
       <div class="div"></div>
-      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;">Photos (receipts, invoices, screenshots)</div>
+      <div style="font-size:11.5px;color:var(--text3);margin-bottom:6px;">Photos (receipts, invoices, screenshots)</div>
       <div class="photo-upload-zone" onclick="ge('e_photos_input').click()">
-        <span class="puz-icon">🧾</span>
+        <span class="puz-icon"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></span>
         <span class="puz-text">Click to add receipts or expense photos</span>
         <span class="puz-count" id="e_photo_count"></span>
         <input type="file" id="e_photos_input" accept="image/*" multiple onchange="handlePhotoAdd('expense',this)">
       </div>
       <div class="photo-thumbs" id="e_photo_thumbs"></div>
 
-      <div class="form-footer"><span class="inline-chip" id="expActionChip"><span class="dot"></span><span>saved</span></span><button class="btn btn-primary" onclick="addExpense()">+ Add Expense</button></div>
+      <div class="form-footer"><span class="inline-chip" id="expActionChip"><span class="dot"></span><span>saved</span></span><button class="btn btn-primary" onclick="addExpense()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add Expense</button></div>
     </div>
     <div class="sec">By Category</div>
     <div class="cat-grid" id="expCats"></div>
@@ -1027,7 +1078,7 @@
     <div class="tbl-wrap" id="expWrap">
       <table><thead><tr><th>Date</th><th>Name</th><th>Category</th><th>Amount</th><th>Notes</th><th>Photos</th><th></th></tr></thead>
       <tbody id="expBody"></tbody></table>
-      <div id="expEmpty"><div class="empty"><div class="empty-icon">💸</div><div class="empty-title">No expenses logged</div><div>Track business expenses for accurate tax figures</div></div></div>
+      <div id="expEmpty"><div class="empty"><div class="empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></div><div class="empty-title">No expenses logged</div><div>Track business expenses for accurate tax figures</div></div></div>
     </div>
   </div>
 
@@ -1037,7 +1088,7 @@
     <div class="tax-bar">
       <select id="tx_year" aria-label="Year" onchange="renderTaxes()"></select>
       <select id="tx_scope" aria-label="Accounts in the CSV"></select>
-      <button class="btn btn-ghost" onclick="exportTaxSummary()">↓ Summary CSV</button>
+      <button class="btn btn-ghost" onclick="exportTaxSummary()"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Summary CSV</button>
     </div>
     <div class="tbl-wrap"><table class="sum-table" id="taxSummary"></table></div>
     <div class="small-note" id="taxSummaryNote"></div>
@@ -1066,13 +1117,13 @@
     <div id="savingsHero"></div>
     <div class="two-col" style="margin-bottom:12px;">
       <div class="card">
-        <div class="card-title">💰 Log a Deposit</div>
+        <div class="card-title">Log a Deposit</div>
         <div class="form-grid fg2">
           <div class="fgrp"><label>Amount Deposited $</label><input type="number" id="dep_amount" placeholder="0.00" step="0.01" min="0"></div>
           <div class="fgrp"><label>Date</label><input type="date" id="dep_date"></div>
           <div class="fgrp span2"><label>Note</label><input type="text" id="dep_note" placeholder="e.g. Q1 set-aside, after Jan sales..."></div>
         </div>
-        <div class="form-footer"><span class="inline-chip" id="depActionChip"><span class="dot"></span><span>saved</span></span><button class="btn btn-primary" onclick="addDeposit()">+ Record Deposit</button></div>
+        <div class="form-footer"><span class="inline-chip" id="depActionChip"><span class="dot"></span><span>saved</span></span><button class="btn btn-primary" onclick="addDeposit()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Record Deposit</button></div>
       </div>
       <div class="card" id="savingsStatus"></div>
     </div>
@@ -1080,7 +1131,7 @@
     <div class="tbl-wrap" id="depWrap">
       <table><thead><tr><th>Date</th><th>Note</th><th>Amount</th><th>Running Total</th><th></th></tr></thead>
       <tbody id="depBody"></tbody></table>
-      <div id="depEmpty"><div class="empty"><div class="empty-icon">🏦</div><div class="empty-title">No deposits yet</div><div>Record money you've set aside for taxes</div></div></div>
+      <div id="depEmpty"><div class="empty"><div class="empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></div><div class="empty-title">No deposits yet</div><div>Record money you've set aside for taxes</div></div></div>
     </div>
   </div>
 
@@ -1096,24 +1147,24 @@
         <div class="fgrp"><label>Home Office Sq Ft (simplified)</label><input type="number" id="tf_sqft" min="0" max="300" step="1" placeholder="0 if none" onchange="saveTaxFormSettings()"></div>
         <div class="fgrp"><label>Inventory at Start of Year $</label><input type="number" id="tf_begInv" min="0" step="0.01" placeholder="0 if you started this year" onchange="saveTaxFormSettings()"></div>
         <div class="fgrp"><label>Inventory at End of Year $</label><input type="number" id="tf_endInv" min="0" step="0.01" placeholder="auto: stock × cost" onchange="saveTaxFormSettings()"></div>
-        <div class="fgrp span2" style="justify-content:flex-end;"><button class="btn btn-ghost" onclick="window.print()">🖨 Print this page</button></div>
+        <div class="fgrp span2" style="justify-content:flex-end;"><button class="btn btn-ghost" onclick="window.print()"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Print this page</button></div>
       </div>
       <div class="tf-export">
-        <span class="tf-export-lbl">✏️ Open in PDF editor:</span>
-        <button class="btn btn-primary" onclick="openTfEditor('sc')">Schedule C</button>
-        <button class="btn btn-primary" onclick="openTfEditor('sse')">Schedule SE</button>
-        <button class="btn btn-primary" onclick="openTfEditor('s1')">Schedule 1</button>
-        <button class="btn btn-primary" onclick="openTfEditor('s2')">Schedule 2</button>
-        <button class="btn btn-primary" onclick="openTfEditor('f1040')">Form 1040</button>
+        <span class="tf-export-lbl">Open in PDF editor:</span>
+        <button class="btn btn-ghost" onclick="openTfEditor('sc')">Schedule C</button>
+        <button class="btn btn-ghost" onclick="openTfEditor('sse')">Schedule SE</button>
+        <button class="btn btn-ghost" onclick="openTfEditor('s1')">Schedule 1</button>
+        <button class="btn btn-ghost" onclick="openTfEditor('s2')">Schedule 2</button>
+        <button class="btn btn-ghost" onclick="openTfEditor('f1040')">Form 1040</button>
       </div>
       <div class="tf-export">
         <span class="tf-export-lbl">Download filled 2026 IRS forms (still editable PDFs):</span>
-        <button class="btn btn-ghost" onclick="exportAllTaxPdfs()">⬇ All 5 forms</button>
-        <button class="btn btn-ghost" id="tfpdf_sc" onclick="exportTaxPdf('sc')">📄 Schedule C</button>
-        <button class="btn btn-ghost" id="tfpdf_sse" onclick="exportTaxPdf('sse')">📄 Schedule SE</button>
-        <button class="btn btn-ghost" id="tfpdf_s1" onclick="exportTaxPdf('s1')">📄 Schedule 1</button>
-        <button class="btn btn-ghost" id="tfpdf_s2" onclick="exportTaxPdf('s2')">📄 Schedule 2</button>
-        <button class="btn btn-ghost" id="tfpdf_f1040" onclick="exportTaxPdf('f1040')">📄 Form 1040</button>
+        <button class="btn btn-ghost" onclick="exportAllTaxPdfs()"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>All 5 forms</button>
+        <button class="btn btn-ghost" id="tfpdf_sc" onclick="exportTaxPdf('sc')">Schedule C</button>
+        <button class="btn btn-ghost" id="tfpdf_sse" onclick="exportTaxPdf('sse')">Schedule SE</button>
+        <button class="btn btn-ghost" id="tfpdf_s1" onclick="exportTaxPdf('s1')">Schedule 1</button>
+        <button class="btn btn-ghost" id="tfpdf_s2" onclick="exportTaxPdf('s2')">Schedule 2</button>
+        <button class="btn btn-ghost" id="tfpdf_f1040" onclick="exportTaxPdf('f1040')">Form 1040</button>
       </div>
       <div class="tf-note" id="tf_method"></div>
     </div>
@@ -1131,7 +1182,7 @@
     <div class="tbl-wrap" id="tf_boundaryWrap">
       <table><thead><tr><th>Sale Date</th><th>Item</th><th>Order</th><th>Gross</th><th>Payout Date</th><th>Counts In</th></tr></thead>
       <tbody id="tf_boundaryBody"></tbody></table>
-      <div id="tf_boundaryEmpty"><div class="empty"><div class="empty-icon">📅</div><div class="empty-title">No sales near the year boundary</div><div>Sales made after Dec 20 show up here so you can set the real payout date</div></div></div>
+      <div id="tf_boundaryEmpty"><div class="empty"><div class="empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></div><div class="empty-title">No sales near the year boundary</div><div>Sales made after Dec 20 show up here so you can set the real payout date</div></div></div>
     </div>
   </div>
 
@@ -1145,9 +1196,9 @@
         <button class="btn btn-ghost" title="Zoom out" onclick="zoomTfEditor(1/1.25)">−</button>
         <button class="btn btn-ghost" title="Fit width" onclick="zoomTfEditor(0)">Fit</button>
         <button class="btn btn-ghost" title="Zoom in" onclick="zoomTfEditor(1.25)">+</button>
-        <button class="btn btn-ghost" onclick="resetTfPdfEdits()">↺ Reset form</button>
-        <button class="btn btn-primary" onclick="downloadFromTfEditor()">⬇ Download PDF</button>
-        <button class="btn btn-ghost" onclick="closeTfEditor()">✕ Close</button>
+        <button class="btn btn-ghost" onclick="resetTfPdfEdits()"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Reset form</button>
+        <button class="btn btn-primary" onclick="downloadFromTfEditor()"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Download PDF</button>
+        <button class="btn btn-ghost" onclick="closeTfEditor()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Close</button>
       </div>
     </div>
     <div class="tf-ed-hint">IRS form <span id="tfEdYear">2026</span> · Boxes start with your FlipLedger numbers. Type anywhere to change or add things; edits save automatically on this device. Your SSN is only put in the downloaded PDF, never saved.</div>
@@ -1166,16 +1217,16 @@
       <div class="fgrp"><label>Unit Cost (COGS) $</label><input type="number" id="inv_cost" placeholder="0.00" step="0.01" min="0" max="999999"></div>
       <div class="fgrp span3"><label>Notes</label><input type="text" id="inv_notes" placeholder="Optional" maxlength="300"></div>
     </div>
-    <div class="form-footer"><span class="inline-chip" id="invActionChip"><span class="dot"></span><span>saved</span></span><button class="btn btn-primary" onclick="addInventoryItem()">+ Add Item</button></div>
+    <div class="form-footer"><span class="inline-chip" id="invActionChip"><span class="dot"></span><span>saved</span></span><button class="btn btn-primary" onclick="addInventoryItem()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add Item</button></div>
   </div>
   <div class="sec">Inventory Items</div>
   <div id="invGrid" class="inv-grid"></div>
-  <div id="invEmpty" style="display:none;"><div class="empty"><div class="empty-icon">📦</div><div class="empty-title">No inventory items yet</div><div>Add items above to track stock</div></div></div>
+  <div id="invEmpty" style="display:none;"><div class="empty"><div class="empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></div><div class="empty-title">No inventory items yet</div><div>Add items above to track stock</div></div></div>
   <div class="sec">Stock Movement Log</div>
   <div class="tbl-wrap" id="invLogWrap">
     <table><thead><tr><th>Date</th><th>Item</th><th>Change</th><th>Reason</th><th>Stock After</th></tr></thead>
     <tbody id="invLogBody"></tbody></table>
-    <div id="invLogEmpty"><div class="empty"><div class="empty-icon">📋</div><div class="empty-title">No movements yet</div><div>Stock changes appear here when sales are added or deleted</div></div></div>
+    <div id="invLogEmpty"><div class="empty"><div class="empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></div><div class="empty-title">No movements yet</div><div>Stock changes appear here when sales are added or deleted</div></div></div>
   </div>
   </div><!-- end page-inventory -->
 
@@ -1186,17 +1237,17 @@
   <div class="modal" style="width:480px;">
     <div class="modal-header">
       <div class="modal-title">eBay accounts</div>
-      <button class="modal-close" onclick="closeAccountsModal()">✕</button>
+      <button class="modal-close" onclick="closeAccountsModal()" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div id="acctRows"></div>
-      <button class="btn btn-ghost" type="button" onclick="addAccountRow()">+ Add account</button>
-      <div id="acctError" role="alert" style="color:var(--red-light);font-size:11px;margin-top:10px;"></div>
-      <div style="font-size:11px;color:var(--text2);line-height:1.5;margin-top:10px;">To link one to its eBay login, save, then open ⟳ eBay → API Sync.</div>
+      <button class="btn btn-ghost" type="button" onclick="addAccountRow()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add account</button>
+      <div id="acctError" role="alert" style="color:var(--red-light);font-size:13px;margin-top:10px;"></div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.5;margin-top:10px;">To link one to its eBay login, save, then open eBay → API Sync.</div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeAccountsModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveAccounts()">✓ Save Accounts</button>
+      <button class="btn btn-primary" onclick="saveAccounts()">Save Accounts</button>
     </div>
   </div>
 </div>
@@ -1205,8 +1256,8 @@
 <div class="modal-overlay" id="editInvModal">
   <div class="modal" style="width:460px;">
     <div class="modal-header">
-      <div class="modal-title">✏️ Edit Inventory Item</div>
-      <button class="modal-close" onclick="closeEditInv()">✕</button>
+      <div class="modal-title">Edit Inventory Item</div>
+      <button class="modal-close" onclick="closeEditInv()" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div class="form-grid fg2">
@@ -1218,20 +1269,20 @@
         <div class="fgrp span2"><label>Notes</label><input type="text" id="ei_notes" maxlength="300"></div>
       </div>
       <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
-        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;">Batches (oldest sells first)</div>
-        <div style="font-size:11px;color:var(--text3);margin-bottom:8px;line-height:1.5;">Each sale takes its cost from the oldest batch that still has units, so every sale keeps the real cost of the unit it used.</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:6px;">Batches (oldest sells first)</div>
+        <div style="font-size:13px;color:var(--text3);margin-bottom:8px;line-height:1.5;">Each sale takes its cost from the oldest batch that still has units, so every sale keeps the real cost of the unit it used.</div>
         <div id="ei_lots"></div>
         <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr auto;gap:6px;margin-top:8px;align-items:end;">
           <div class="fgrp"><label>Units bought</label><input type="number" id="ei_lot_qty" step="1" min="1" placeholder="10"></div>
           <div class="fgrp"><label>Cost per unit $</label><input type="number" id="ei_lot_cost" step="0.01" min="0" placeholder="8.50"></div>
           <div class="fgrp"><label>Bought on</label><input type="date" id="ei_lot_date"></div>
-          <button class="btn btn-ghost" type="button" onclick="addLotFromEditor()">+ Add batch</button>
+          <button class="btn btn-ghost" type="button" onclick="addLotFromEditor()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add batch</button>
         </div>
       </div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeEditInv()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveEditInv()">✓ Save Changes</button>
+      <button class="btn btn-primary" onclick="saveEditInv()">Save Changes</button>
     </div>
   </div>
 </div>
@@ -1240,8 +1291,8 @@
 <div class="modal-overlay" id="ebayModal">
   <div class="modal" style="width:580px;">
     <div class="modal-header">
-      <div class="modal-title">⟳ Import from eBay</div>
-      <button class="modal-close" onclick="closeEbayModal()">✕</button>
+      <div class="modal-title">Import from eBay</div>
+      <button class="modal-close" onclick="closeEbayModal()" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
 
@@ -1249,48 +1300,48 @@
 
       <!-- TAB BAR -->
       <div style="display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:14px;">
-        <button class="ebay-tab active" id="tab-csv" onclick="switchEbayTab('csv')" style="padding:7px 16px;background:transparent;border:none;border-bottom:2px solid var(--accent);color:var(--accent-light);font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;margin-bottom:-1px;">📄 CSV Import</button>
-        <button class="ebay-tab" id="tab-api" onclick="switchEbayTab('api')" style="padding:7px 16px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text3);font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;margin-bottom:-1px;">🔗 API Sync</button>
+        <button class="ebay-tab active" id="tab-csv" onclick="switchEbayTab('csv')" style="padding:7px 16px;background:transparent;border:none;border-bottom:2px solid var(--accent);color:var(--accent-light);font-family:var(--font);font-size:13.5px;font-weight:600;cursor:pointer;margin-bottom:-1px;">CSV Import</button>
+        <button class="ebay-tab" id="tab-api" onclick="switchEbayTab('api')" style="padding:7px 16px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text3);font-family:var(--font);font-size:13.5px;font-weight:600;cursor:pointer;margin-bottom:-1px;">API Sync</button>
       </div>
 
       <!-- CSV TAB -->
       <div id="ebay-csv-tab">
-        <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:11px;color:var(--text2);line-height:1.6;">
+        <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:13px;color:var(--text2);line-height:1.6;">
           <strong style="color:var(--text);">How to get your eBay CSV:</strong><br>
           1. Go to <strong style="color:var(--accent-light);">eBay Seller Hub → Orders</strong><br>
           2. Click <strong style="color:var(--accent-light);">Download report</strong> (top right) → select <strong style="color:var(--accent-light);">"Orders"</strong><br>
           3. Download the file and select it below
         </div>
         <div class="photo-upload-zone" onclick="ge('ebayCsvInput').click()" style="margin-bottom:10px;">
-          <span class="puz-icon">📂</span>
+          <span class="puz-icon"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span>
           <span class="puz-text">Click to select your eBay orders CSV</span>
           <input type="file" id="ebayCsvInput" accept=".csv,.txt" onchange="readEbayCsv(this)">
         </div>
         <div id="ebayPreviewWrap" style="display:none;">
-          <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;" id="ebayPreviewLabel"></div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:6px;" id="ebayPreviewLabel"></div>
           <div style="max-height:200px;overflow-y:auto;">
             <table style="width:100%;border-collapse:collapse;" id="ebayPreviewTable"></table>
           </div>
-          <div style="margin-top:10px;padding:8px 10px;background:var(--surface2);border-radius:5px;font-size:11px;color:var(--text3);">
-            ⚠ COGS will be blank — fill those in after import. All other fields auto-filled from eBay.
+          <div style="margin-top:10px;padding:8px 10px;background:var(--surface2);border-radius:5px;font-size:13px;color:var(--text3);">
+            COGS will be blank — fill those in after import. All other fields auto-filled from eBay.
           </div>
         </div>
       </div>
 
       <!-- API TAB -->
       <div id="ebay-api-tab" style="display:none;">
-        <div id="ebaySyncNoAccount" style="display:none;font-size:12px;color:var(--text2);padding:6px 0 12px;">Choose an account above first.</div>
+        <div id="ebaySyncNoAccount" style="display:none;font-size:13.5px;color:var(--text2);padding:6px 0 12px;">Choose an account above first.</div>
         <div id="ebaySyncNotConnected">
-          <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:11px;color:var(--text2);line-height:1.6;">
+          <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:13px;color:var(--text2);line-height:1.6;">
             <strong style="color:var(--text);">Automatic eBay sync</strong><br>
             Each account connects to its own eBay login, once. FlipLedger then pulls new orders, labels, ad fees and refunds straight from eBay every 30 minutes while it's open, and each new sale takes its cost from that account's oldest inventory batch.
           </div>
-          <button class="btn btn-primary" id="ebayConnectBtn" onclick="connectEbay()" style="width:100%;">🔗 Connect eBay</button>
+          <button class="btn btn-primary" id="ebayConnectBtn" onclick="connectEbay()" style="width:100%;">Connect eBay</button>
         </div>
         <div id="ebaySyncConnected" style="display:none;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:11px;color:var(--text2);">
-            <span id="ebayConnInfo">✓ eBay connected</span>
-            <button class="btn btn-ghost" onclick="disconnectEbay()" style="font-size:11px;padding:4px 8px;">Disconnect</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:13px;color:var(--text2);">
+            <span id="ebayConnInfo">eBay connected</span>
+            <button class="btn btn-ghost" onclick="disconnectEbay()" style="font-size:13px;padding:4px 8px;">Disconnect</button>
           </div>
           <div class="form-grid fg2" style="margin-bottom:10px;">
             <div class="fgrp">
@@ -1302,19 +1353,19 @@
               <select id="ebaySyncInv" onchange="saveEbaySyncSettings()"></select>
             </div>
           </div>
-          <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);margin-bottom:10px;cursor:pointer;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);margin-bottom:10px;cursor:pointer;">
             <input type="checkbox" id="ebaySyncAuto" onchange="saveEbaySyncSettings()"> Sync automatically every 30 minutes while FlipLedger is open
           </label>
-          <button class="btn btn-primary" id="ebaySyncBtn" onclick="syncEbayNow(true, pickedAccount('ebay_account'))" style="width:100%;">⟳ Sync now</button>
-          <div id="ebayLastSync" style="margin-top:6px;font-size:10px;color:var(--text3);"></div>
+          <button class="btn btn-primary" id="ebaySyncBtn" onclick="syncEbayNow(true, pickedAccount('ebay_account'))" style="width:100%;">Sync now</button>
+          <div id="ebayLastSync" style="margin-top:6px;font-size:12px;color:var(--text3);"></div>
         </div>
-        <div id="ebayApiStatus" style="display:none;padding:8px 10px;border-radius:5px;font-size:11px;margin-top:8px;white-space:pre-line;"></div>
+        <div id="ebayApiStatus" style="display:none;padding:8px 10px;border-radius:5px;font-size:13px;margin-top:8px;white-space:pre-line;"></div>
         <div id="ebayReviewWrap" style="display:none;margin-top:10px;">
-          <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;">Logged sales that differ from eBay</div>
-          <div style="font-size:11px;color:var(--text3);margin-bottom:6px;">These were logged by hand and don't match eBay's figures yet (often a label, ad fee or refund that came later). Cost and stock are never changed here.</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:6px;">Logged sales that differ from eBay</div>
+          <div style="font-size:13px;color:var(--text3);margin-bottom:6px;">These were logged by hand and don't match eBay's figures yet (often a label, ad fee or refund that came later). Cost and stock are never changed here.</div>
           <div style="max-height:220px;overflow-y:auto;"><table style="width:100%;border-collapse:collapse;" id="ebayReviewTable"></table></div>
         </div>
-        <div style="margin-top:10px;padding:8px 10px;background:var(--surface2);border-radius:5px;font-size:11px;color:var(--text3);line-height:1.5;">
+        <div style="margin-top:10px;padding:8px 10px;background:var(--surface2);border-radius:5px;font-size:13px;color:var(--text3);line-height:1.5;">
           Sold For = order total, plus Sales Tax, Transaction fees, Ad Fee General, Shipping = label, Notes = order number, all as eBay reports them. Orders already in Sale History are matched by order number and never added twice. Net ex-COGS is checked against eBay's Order earnings.
         </div>
       </div>
@@ -1322,7 +1373,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeEbayModal()">Cancel</button>
-      <button class="btn btn-primary" id="ebayImportBtn" style="display:none;" onclick="confirmEbayImport()">✓ Import Orders</button>
+      <button class="btn btn-primary" id="ebayImportBtn" style="display:none;" onclick="confirmEbayImport()">Import Orders</button>
     </div>
   </div>
 </div>
@@ -1331,8 +1382,8 @@
 <div class="modal-overlay" id="editDepositModal">
   <div class="modal" style="width:400px;">
     <div class="modal-header">
-      <div class="modal-title">✏️ Edit Deposit</div>
-      <button class="modal-close" onclick="closeEditDeposit()">✕</button>
+      <div class="modal-title">Edit Deposit</div>
+      <button class="modal-close" onclick="closeEditDeposit()" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div class="form-grid fg2">
@@ -1343,7 +1394,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeEditDeposit()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveEditDeposit()">✓ Save Changes</button>
+      <button class="btn btn-primary" onclick="saveEditDeposit()">Save Changes</button>
     </div>
   </div>
 </div>
@@ -1352,39 +1403,39 @@
 <div class="modal-overlay" id="importModal">
   <div class="modal" style="width:460px;">
     <div class="modal-header">
-      <div class="modal-title">↑ Import Backup</div>
-      <button class="modal-close" onclick="closeImportModal()">✕</button>
+      <div class="modal-title">Import Backup</div>
+      <button class="modal-close" onclick="closeImportModal()" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div id="importStep1">
-        <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6;">
+        <div style="font-size:13.5px;color:var(--text2);margin-bottom:14px;line-height:1.6;">
           Select a <strong style="color:var(--text);">.flbackup</strong> file you previously exported from FlipLedger.
           This restores everything — sales, expenses, deposits, photos, and your tax rate.
         </div>
         <div class="photo-upload-zone" onclick="ge('importFileInput').click()" style="margin-bottom:12px;">
-          <span class="puz-icon">📂</span>
+          <span class="puz-icon"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span>
           <span class="puz-text">Click to select a .flbackup file</span>
           <input type="file" id="importFileInput" accept=".flbackup,.json" onchange="readImportFile(this)">
         </div>
         <div id="importFileInfo" style="display:none;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;">
-          <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:6px;" id="importFileName"></div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;" id="importFileName"></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;" id="importFileMeta"></div>
         </div>
         <div id="importModeSection" style="display:none;">
-          <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">Import Mode</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:8px;">Import Mode</div>
           <div style="display:flex;flex-direction:column;gap:6px;">
             <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:9px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;transition:border-color .12s;" id="modeReplaceWrap">
               <input type="radio" name="importMode" value="replace" checked onchange="updateImportMode()" style="margin-top:2px;accent-color:var(--accent-light);">
               <div>
-                <div style="font-size:12px;font-weight:600;color:var(--text);">Replace everything</div>
-                <div style="font-size:10px;color:var(--text3);margin-top:2px;">Wipes your current data and loads the backup fresh. Best for restoring to a new device.</div>
+                <div style="font-size:13.5px;font-weight:600;color:var(--text);">Replace everything</div>
+                <div style="font-size:12px;color:var(--text3);margin-top:2px;">Wipes your current data and loads the backup fresh. Best for restoring to a new device.</div>
               </div>
             </label>
             <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:9px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;transition:border-color .12s;" id="modeMergeWrap">
               <input type="radio" name="importMode" value="merge" onchange="updateImportMode()" style="margin-top:2px;accent-color:var(--accent-light);">
               <div>
-                <div style="font-size:12px;font-weight:600;color:var(--text);">Merge with existing</div>
-                <div style="font-size:10px;color:var(--text3);margin-top:2px;">Adds records from the backup that don't already exist. Skips duplicates by ID.</div>
+                <div style="font-size:13.5px;font-weight:600;color:var(--text);">Merge with existing</div>
+                <div style="font-size:12px;color:var(--text3);margin-top:2px;">Adds records from the backup that don't already exist. Skips duplicates by ID.</div>
               </div>
             </label>
           </div>
@@ -1393,7 +1444,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeImportModal()">Cancel</button>
-      <button class="btn btn-primary" id="importConfirmBtn" style="display:none;" onclick="confirmImport()">✓ Import Now</button>
+      <button class="btn btn-primary" id="importConfirmBtn" style="display:none;" onclick="confirmImport()">Import Now</button>
     </div>
   </div>
 </div>
@@ -1402,8 +1453,8 @@
 <div class="modal-overlay" id="editSaleModal">
   <div class="modal">
     <div class="modal-header">
-      <div class="modal-title">✏️ Edit Sale</div>
-      <button class="modal-close" onclick="closeEditSale()">✕</button>
+      <div class="modal-title">Edit Sale</div>
+      <button class="modal-close" onclick="closeEditSale()" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div class="acct-pick" id="es_account" data-label="Sold on"></div>
@@ -1418,8 +1469,8 @@
         </div>
       </div>
       <!-- REFUND SECTION -->
-      <div style="background:var(--red-dim);border:1px solid rgba(140,74,74,0.2);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;">
-        <div style="font-size:10px;font-weight:600;color:var(--red-light);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;">↩ Refund Issued</div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;">
+        <div style="font-size:13.5px;font-weight:500;color:var(--text);margin-bottom:8px;">Refund Issued</div>
         <div class="form-grid fg2" style="margin-bottom:0;">
           <div class="fgrp"><label>Refund Amount $</label><input type="number" id="es_refund" placeholder="0.00" step="0.01" min="0" oninput="calcEditLive()"></div>
           <div class="fgrp"><label>Refund Reason</label><input type="text" id="es_refund_reason" placeholder="e.g. Item not as described"></div>
@@ -1427,7 +1478,7 @@
       </div>
       <div class="div"></div>
       <div class="form-grid fg4" style="margin-bottom:8px;">
-        <div class="fgrp span2"><label>Inventory Item <span style="color:var(--text3);font-size:9px;">(optional)</span></label>
+        <div class="fgrp span2"><label>Inventory Item <span style="color:var(--text3);font-size:11.5px;">(optional)</span></label>
           <select id="es_inv_item" onchange="onInvItemSelect('es')"><option value="">— No inventory link —</option></select>
         </div>
         <div class="fgrp"><label>Quantity Sold</label><input type="number" id="es_inv_qty" placeholder="1" min="1" max="9999" step="1" value="1"></div>
@@ -1452,9 +1503,9 @@
         <div class="calc-item"><div class="calc-item-lbl">Est. Tax Owed</div><div class="calc-item-val r" id="es_cp_tax">$0.00</div></div>
       </div>
       <div class="div"></div>
-      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;">Photos</div>
+      <div style="font-size:11.5px;color:var(--text3);margin-bottom:6px;">Photos</div>
       <div class="photo-upload-zone" onclick="ge('es_photos_input').click()">
-        <span class="puz-icon">🖼</span>
+        <span class="puz-icon"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></span>
         <span class="puz-text">Click to add more photos</span>
         <span class="puz-count" id="es_photo_count"></span>
         <input type="file" id="es_photos_input" accept="image/*" multiple onchange="handleEditPhotoAdd('sale',this)">
@@ -1463,7 +1514,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeEditSale()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveEditSale()">✓ Save Changes</button>
+      <button class="btn btn-primary" onclick="saveEditSale()">Save Changes</button>
     </div>
   </div>
 </div>
@@ -1472,8 +1523,8 @@
 <div class="modal-overlay" id="editExpenseModal">
   <div class="modal" style="width:520px;">
     <div class="modal-header">
-      <div class="modal-title">✏️ Edit Expense</div>
-      <button class="modal-close" onclick="closeEditExpense()">✕</button>
+      <div class="modal-title">Edit Expense</div>
+      <button class="modal-close" onclick="closeEditExpense()" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div class="acct-pick" id="ee_account" data-label="For account"></div>
@@ -1488,9 +1539,9 @@
         <div class="fgrp span3"><label>Notes</label><input type="text" id="ee_notes"></div>
       </div>
       <div class="div"></div>
-      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;">Photos</div>
+      <div style="font-size:11.5px;color:var(--text3);margin-bottom:6px;">Photos</div>
       <div class="photo-upload-zone" onclick="ge('ee_photos_input').click()">
-        <span class="puz-icon">🧾</span>
+        <span class="puz-icon"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></span>
         <span class="puz-text">Click to add more photos</span>
         <span class="puz-count" id="ee_photo_count"></span>
         <input type="file" id="ee_photos_input" accept="image/*" multiple onchange="handleEditPhotoAdd('expense',this)">
@@ -1499,7 +1550,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeEditExpense()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveEditExpense()">✓ Save Changes</button>
+      <button class="btn btn-primary" onclick="saveEditExpense()">Save Changes</button>
     </div>
   </div>
 </div>
@@ -1701,7 +1752,7 @@ function armStartupGuard() {
     console.warn('Startup guard triggered; forcing loading overlay dismissal.');
     if(currentUser && !guestMode) {
       ensureAppBooted(currentUser);
-      syncChip('err', '⚠ Slow network — using cached data', 3500);
+      syncChip('err', 'Slow network — using cached data', 3500);
     } else {
       ge('authScreen').classList.remove('hidden');
       setAuthError('Startup took too long. Please sign in again.');
@@ -1869,7 +1920,7 @@ function writeDevice() {
     deviceUid = uid;
   } catch(err) {
     console.warn('Could not write the device copy:', err);
-    if(guestMode) toast('⚠ This browser is out of space. Use ↓ Backup now so nothing is lost.');
+    if(guestMode) toast('This browser is out of space. Use Backup now so nothing is lost.');
     else localStorage.removeItem(DEVICE_KEY);   // the cloud has the data; an out-of-date copy here would only mislead
   }
 }
@@ -1949,7 +2000,7 @@ function renderStagingThumbs(type) {
   thumbsEl.innerHTML  = photos.map((p,i)=>`
     <div class="thumb-wrap">
       <img class="photo-thumb" src="${p}" title="Click to preview" onclick="openLightbox(stagingPhotos['${type}'],${i},'New ${type}')">
-      <button class="thumb-del" onclick="removeStaging('${type}',${i})" title="Remove">✕</button>
+      <button class="thumb-del" onclick="removeStaging('${type}',${i})" title="Remove" aria-label="Remove">×</button>
     </div>`).join('');
 }
 
@@ -2048,7 +2099,7 @@ function renderEditSalePhotos() {
     <div class="thumb-wrap">
       <img class="photo-thumb" src="${p}" title="Click to preview"
            onclick='openLightbox(editSalePhotos,${i},"Edit Sale")'>
-      <button class="thumb-del" onclick="removeEditSalePhoto(${i})" title="Remove">✕</button>
+      <button class="thumb-del" onclick="removeEditSalePhoto(${i})" title="Remove" aria-label="Remove">×</button>
     </div>`).join('');
 }
 
@@ -2123,7 +2174,7 @@ function saveEditSale() {
   closeEditSale();
   renderHistory();
   flashEl(ge('histWrap'));
-  toast('✓ Sale updated!');
+  toast('Sale updated!');
 }
 
 // ═══════════════════════════════════════════
@@ -2169,7 +2220,7 @@ function renderEditExpensePhotos() {
     <div class="thumb-wrap">
       <img class="photo-thumb" src="${p}" title="Click to preview"
            onclick='openLightbox(editExpensePhotos,${i},"Edit Expense")'>
-      <button class="thumb-del" onclick="removeEditExpensePhoto(${i})" title="Remove">✕</button>
+      <button class="thumb-del" onclick="removeEditExpensePhoto(${i})" title="Remove" aria-label="Remove">×</button>
     </div>`).join('');
 }
 
@@ -2204,7 +2255,7 @@ function saveEditExpense() {
   closeEditExpense();
   renderExpenses();
   flashEl(ge('expWrap'));
-  toast('✓ Expense updated!');
+  toast('Expense updated!');
 }
 
 // ═══════════════════════════════════════════
@@ -2244,6 +2295,10 @@ document.addEventListener('keydown', ev => {
   if(ge('editExpenseModal').classList.contains('open')) { closeEditExpense();    return; }
 });
 
+// The "More" menu closes after a choice, a click elsewhere, or Esc.
+document.addEventListener('click', e => { const m = ge('moreMenu'); if(m?.open && !e.target.closest('#moreMenu > summary')) m.open = false; });
+document.addEventListener('keydown', e => { if(e.key==='Escape' && ge('moreMenu')?.open) ge('moreMenu').open = false; });
+
 function enhanceNavAccessibility() {
   document.querySelectorAll('.nav-item').forEach((el) => {
     el.setAttribute('tabindex', '0');
@@ -2260,7 +2315,7 @@ function enhanceNavAccessibility() {
 }
 
 document.addEventListener('pointerdown', (e) => {
-  const el = e.target.closest('button,.nav-item,.f-btn,.icon-btn,.photo-upload-zone,.modal-close,.auth-tab,.auth-btn,.auth-guest-btn,.sync-btn,.sign-out-btn');
+  const el = e.target.closest('button,.nav-item,.f-btn,.icon-btn,.photo-upload-zone,.modal-close,.auth-tab,.auth-btn,.auth-guest-btn');
   if(!el) return;
   el.classList.remove('is-pressed');
   void el.offsetWidth;
@@ -2273,10 +2328,10 @@ document.addEventListener('pointerdown', (e) => {
 // ═══════════════════════════════════════════
 function photosBtn(photos, label) {
   if(!photos || photos.length === 0) {
-    return `<span style="color:var(--text3);font-size:10px;">—</span>`;
+    return `<span style="color:var(--text3);font-size:12px;">—</span>`;
   }
   return `<button class="photos-btn" onclick='openLightbox(${JSON.stringify(photos)},0,${JSON.stringify(label)})'>
-    🖼 ${photos.length} photo${photos.length>1?'s':''}
+    ${icon('image')} ${photos.length} photo${photos.length>1?'s':''}
   </button>`;
 }
 
@@ -2320,7 +2375,7 @@ const FLApp = {
 FLPages.all().forEach((p,i)=>{
   const nav = document.querySelector('#sidebar .nav');
   if(i===0) nav.insertAdjacentHTML('beforeend', '<div class="nav-section">Selling</div>');
-  nav.insertAdjacentHTML('beforeend', `<div class="nav-item" onclick="goTo('${p.id}')"><span class="nav-icon">${p.icon}</span> ${p.title}</div>`);
+  nav.insertAdjacentHTML('beforeend', `<div class="nav-item" onclick="goTo('${p.id}')"><span class="nav-icon">${icon(p.icon)}</span> ${p.title}</div>`);
   ge('page-inventory').insertAdjacentHTML('afterend', `<div id="page-${p.id}" class="page"></div>`);
   titles[p.id] = p.title;
   navPages.push(p.id);
@@ -2375,7 +2430,7 @@ function renderAccountToggle() {
   el.style.display = accounts.length ? '' : 'none';
   el.innerHTML = accounts.map(a=>`<button type="button" class="acct-btn${a.id===v?' on':''}" style="--acct:${a.color}" aria-pressed="${a.id===v}" onclick="setActiveAccount('${a.id}')"><span class="acct-dot"></span>${escHtmlEbay(a.name)}</button>`).join('')
     + `<button type="button" class="acct-btn${v===FL.ALL?' on':''}" aria-pressed="${v===FL.ALL}" onclick="setActiveAccount('${FL.ALL}')">All</button>`
-    + `<button type="button" class="acct-btn acct-gear" aria-label="Manage eBay accounts" title="Add, rename or recolor accounts" onclick="openAccountsModal()">⚙</button>`;
+    + `<button type="button" class="acct-btn acct-gear" aria-label="Manage eBay accounts" title="Add, rename or recolor accounts" onclick="openAccountsModal()"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></button>`;
 }
 
 function setActiveAccount(id) {
@@ -2493,7 +2548,7 @@ function renderAccountRows() {
     return `<div class="acct-row">
       <div class="acct-row-top">
         <input type="text" id="acct_name_${i}" value="${escHtmlEbay(a.name)}" maxlength="40" placeholder="Account name" aria-label="Account name">
-        ${a.isDefault||accountInUse(a.id) ? '' : `<button class="icon-btn del-btn" type="button" onclick="removeAccountRow(${i})" title="Remove" aria-label="Remove this account">✕</button>`}
+        ${a.isDefault||accountInUse(a.id) ? '' : `<button class="icon-btn del-btn" type="button" onclick="removeAccountRow(${i})" title="Remove" aria-label="Remove this account" aria-label="Delete"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>`}
       </div>
       <div class="acct-swatches">${FL.COLORS.map(c=>`<button type="button" class="acct-swatch${c===a.color?' on':''}" style="--acct:${c}" aria-label="Color ${c}" aria-pressed="${c===a.color}" onclick="colorAccountRow(${i},'${c}')"></button>`).join('')}</div>
       <div class="acct-row-status">${n} sale${n!==1?'s':''} · eBay ${conn ? 'connected'+(conn.username?` as <b>${escHtmlEbay(conn.username)}</b>`:'') : 'not connected'}</div>
@@ -2531,7 +2586,7 @@ async function saveAccounts() {
   closeAccountsModal();
   accountsChanged();
   refreshAll();
-  toast('✓ Accounts saved');
+  toast('Accounts saved');
 }
 ge('accountsModal').addEventListener('click', function(e){ if(e.target===this) closeAccountsModal(); });
 
@@ -2539,6 +2594,7 @@ ge('accountsModal').addEventListener('click', function(e){ if(e.target===this) c
 // HELPERS
 // ═══════════════════════════════════════════
 function today() { return ebayLocalDate(new Date().toISOString()); }   // your day, not London's: in the evening those differ
+function icon(name) { return FLPages.icon(name); }   // see pages.js
 function ge(id)  { return document.getElementById(id); }
 function gv(id)  { return ge(id)?.value||''; }
 // Names are stored HTML-escaped; this is for plain-text places like confirm().
@@ -2593,7 +2649,22 @@ function platformBadge(p) {
   return 'by';
 }
 function tr2(lbl,val,cls){return`<div class="tax-row"><span class="lbl">${lbl}</span><span class="val ${cls||''}">${val}</span></div>`;}
-function noData(){return`<div style="text-align:center;color:var(--text3);padding:16px 0;font-size:11px;">Add more sales to see data</div>`;}
+// Charts. Bars: [name, value, text, color?]; columns: [name, value], losses go below the line.
+const monthName = k => new Date(k+'-15').toLocaleDateString('en-US',{month:'short',year:'2-digit'});
+const signed = (v,d=2) => `${v>=0?'+':'-'}$${Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}`;
+function bars(rows) {
+  const max=Math.max(...rows.map(r=>Math.abs(r[1])),1);
+  return `<div class="bars">${rows.map(([name,v,text,color])=>`<span title="${name}">${name}</span><div><i style="width:${v?Math.abs(v)/max*100:0}%;--c:${v?color||'var(--blue)':'transparent'};"></i></div><b>${text}</b>`).join('')}</div>`;
+}
+function columns(rows) {
+  const up=Math.max(...rows.map(r=>r[1]),0), down=Math.max(...rows.map(r=>-r[1]),0), all=up+down||1, room=down?216:222;
+  return `<div class="cols">${rows.map(([name,v])=>{
+    const px=Math.round(Math.abs(v)/all*(room-(down?56:28))), bar=`<i style="height:${px}px"></i>`, n=`<b>${signed(v,0)}</b>`;
+    const top=Math.round(up/all*(room-(down?56:28)))+(up||!down?28:0);
+    return `<div title="${name}: ${signed(v)}"><div class="up" style="height:${top}px">${v>=0?n+bar:''}</div>${down?`<div class="down" style="height:${room-top}px">${v<0?bar+n:''}</div>`:''}<small>${name}</small></div>`;
+  }).join('')}</div>`;
+}
+function noData(){return`<div style="text-align:center;color:var(--text3);padding:16px 0;font-size:13px;">Add more sales to see data</div>`;}
 
 // ═══════════════════════════════════════════
 // LIVE CALC
@@ -2636,7 +2707,7 @@ function submitSale() {
   if(invItemId) {
     const inv = inventory.find(i=>i.id===invItemId);
     if(inv && inv.stock < invQty) {
-      if(!confirm(`⚠ Stock warning: only ${inv.stock} unit(s) available but you're recording ${invQty} sold. Save anyway?`)) return;
+      if(!confirm(`Stock warning: only ${inv.stock} unit(s) available but you're recording ${invQty} sold. Save anyway?`)) return;
     }
   }
 
@@ -2661,7 +2732,7 @@ function submitSale() {
   flagHighlight('history', newSale.id);
   showInlineChip('saleActionChip');
   clearForm();
-  toast('✓ Sale saved!');
+  toast('Sale saved!');
   goTo('history');
 }
 
@@ -2687,7 +2758,7 @@ function deleteSale(id){
   sales=sales.filter(s=>s.id!==id);
   save();renderHistory();
   flashEl(ge('histWrap'), 'flash-danger');
-  toast('✕ Sale deleted');
+  toast('Sale deleted');
   if(ge('page-dashboard').classList.contains('active'))renderDashboard();
 }
 
@@ -2707,14 +2778,14 @@ function renderDashboard() {
 
   ge('statsGrid').innerHTML=`
     <div class="stat-card content-fade"><div class="stat-label">Net Profit</div><div class="stat-value ${profit>=0?'g':'r'} anim-num" data-key="dash-net-profit" data-value="${profit}" data-sign="1">${profit>=0?'+':'-'}$${Math.abs(profit).toFixed(2)}</div><div class="stat-sub">${sales.length} sale${sales.length!==1?'s':''} · avg ${avgM.toFixed(1)}% margin</div></div>
-    <div class="stat-card content-fade"><div class="stat-label">Gross Revenue</div><div class="stat-value b anim-num" data-key="dash-gross-revenue" data-value="${rev}">$${rev.toFixed(2)}</div><div class="stat-sub">Total sold price across all sales</div></div>
+    <div class="stat-card content-fade"><div class="stat-label">Gross Revenue</div><div class="stat-value anim-num" data-key="dash-gross-revenue" data-value="${rev}">$${rev.toFixed(2)}</div><div class="stat-sub">Total sold price across all sales</div></div>
     <div class="stat-card content-fade"><div class="stat-label">Est. Tax Set-Aside</div><div class="stat-value r anim-num" data-key="dash-tax-set-aside" data-value="${tax}">$${tax.toFixed(2)}</div><div class="stat-sub">At ${tr}% rate</div></div>
     <div class="stat-card content-fade"><div class="stat-label">Net After Expenses</div><div class="stat-value ${net>=0?'g':'r'} anim-num" data-key="dash-net-after-expenses" data-value="${net}" data-sign="1">${net>=0?'+':'-'}$${Math.abs(net).toFixed(2)}</div><div class="stat-sub">Biz expenses: $${expTotal.toFixed(2)}</div></div>`;
   animateAllNumbers(ge('statsGrid'));
 
   const sorted=[...sales].map(s=>({...s,...calcSale(s)})).sort((a,b)=>b.profit-a.profit).slice(0,6);
   ge('topSalesWrap').innerHTML=sorted.length===0
-    ?`<div class="empty"><div class="empty-icon">📊</div><div class="empty-title">No sales yet</div></div>`
+    ?`<div class="empty"><div class="empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></div><div class="empty-title">No sales yet</div></div>`
     :`<table><thead><tr><th>Item</th><th>Profit</th><th>Margin</th></tr></thead><tbody>${sorted.map(s=>`<tr>
         <td class="td-title" title="${s.title}">${s.title}${accountTag(s.accountId)}</td>
         <td class="fw ${s.profit>=0?'g':'r'}">${s.profit>=0?'+':'-'}$${Math.abs(s.profit).toFixed(2)}</td>
@@ -2724,14 +2795,7 @@ function renderDashboard() {
   const monthly={};
   sales.forEach(s=>{const k=s.date.slice(0,7);monthly[k]=(monthly[k]||0)+calcSale(s).profit;});
   const months=Object.keys(monthly).sort().slice(-6);
-  ge('monthlyChart').innerHTML=months.length===0
-    ?`<div style="text-align:center;color:var(--text3);padding:18px 0;font-size:11px;">Add sales to see chart</div>`
-    :months.map(m=>{
-        const v=monthly[m],mx=Math.max(...months.map(k=>Math.abs(monthly[k])),1);
-        const w=Math.abs(v)/mx*100,color=v>=0?'var(--accent)':'var(--red)';
-        const lbl=new Date(m+'-15').toLocaleDateString('en-US',{month:'short',year:'2-digit'});
-        return`<div class="bar-row"><div class="bar-lbl">${lbl}</div><div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${color};color:#0d0f12;">${v>=0?'+':'-'}$${Math.abs(v).toFixed(0)}</div></div></div>`;
-      }).join('');
+  ge('monthlyChart').innerHTML=monthly && months.length ? columns(months.map(m=>[monthName(m),monthly[m]])) : noData();
   renderCatCards('dashCats');
 }
 
@@ -2741,7 +2805,7 @@ function renderDashboard() {
 function renderAnalytics() {
   const {sales,expenses}=viewData();
   if(!sales.length){
-    ['healthScore','kpiRow','platformChart','platformProfit','marginDist','bestItems','worstItems','revCostTrend','feeSplit','salesVelocity','profitConsistency'].forEach(id=>{ge(id).innerHTML=`<div class="empty" style="padding:20px;"><div class="empty-icon">📊</div><div class="empty-title">No data yet</div></div>`;});
+    ['healthScore','kpiRow','platformChart','platformProfit','marginDist','bestItems','worstItems','revCostTrend','feeSplit','salesVelocity','profitConsistency'].forEach(id=>{ge(id).innerHTML=`<div class="empty" style="padding:20px;"><div class="empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></div><div class="empty-title">No data yet</div></div>`;});
     return;
   }
   const ac=sales.map(s=>({...s,...calcSale(s)}));
@@ -2772,12 +2836,12 @@ function renderAnalytics() {
     <div class="score-ring" style="border-color:${scoreColor};"><div class="score-ring-val" style="color:${scoreColor};">${score}</div></div>
     <div style="flex:1;">
       <div style="font-size:16px;font-weight:700;color:${scoreColor};margin-bottom:4px;">${scoreLabel}</div>
-      <div style="font-size:11px;color:var(--text2);margin-bottom:6px;">${scoreTips[0]}</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:6px;">${scoreTips[0]}</div>
       <div style="display:flex;gap:16px;flex-wrap:wrap;">
         ${[['Avg Margin',avgMargin.toFixed(1)+'%',avgMargin>=20?'g':avgMargin>=10?'y':'r'],
            ['Win Rate',winRate.toFixed(0)+'%',winRate>=70?'g':winRate>=50?'y':'r'],
            ['Avg Profit/Sale','$'+avgProfitPerSale.toFixed(2),avgProfitPerSale>=15?'g':avgProfitPerSale>=5?'y':'r'],
-           ['Total Sales',sales.length,'b']].map(([l,v,c])=>`<div><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;">${l}</div><div style="font-size:13px;font-weight:700;" class="${c}">${v}</div></div>`).join('')}
+           ['Total Sales',sales.length,'b']].map(([l,v,c])=>`<div><div style="font-size:11.5px;color:var(--text3);">${l}</div><div style="font-size:14px;font-weight:700;" class="${c}">${v}</div></div>`).join('')}
       </div>
     </div>`;
 
@@ -2798,56 +2862,33 @@ function renderAnalytics() {
 
   const platRev={},platProfit={},platCount={};
   ac.forEach(s=>{platRev[s.platform]=(platRev[s.platform]||0)+s.revenue;platProfit[s.platform]=(platProfit[s.platform]||0)+s.profit;platCount[s.platform]=(platCount[s.platform]||0)+1;});
-  const platColors={'eBay':'var(--accent)','eBay + Promoted':'var(--accent-light)','Facebook Marketplace':'var(--purple-light)','Other':'var(--yellow-light)'};
-  const maxRev=Math.max(...Object.values(platRev),1);
-  ge('platformChart').innerHTML=Object.entries(platRev).sort((a,b)=>b[1]-a[1]).map(([p,v])=>{
-    const w=v/maxRev*100,col=platColors[p]||'var(--blue-light)';
-    return`<div class="platform-row"><div class="platform-name">${p}<span style="color:var(--text3);font-size:9px;margin-left:4px;">(${platCount[p]})</span></div><div class="platform-track"><div class="platform-fill" style="width:${w}%;background:${col};color:#0d0f12;">$${v.toFixed(0)}</div></div><div class="platform-val">$${v.toFixed(2)}</div></div>`;
-  }).join('')||noData();
-  const maxPr=Math.max(...Object.values(platProfit).map(Math.abs),1);
-  ge('platformProfit').innerHTML=Object.entries(platProfit).sort((a,b)=>b[1]-a[1]).map(([p,v])=>{
-    const w=Math.abs(v)/maxPr*100,col=v>=0?(platColors[p]||'var(--accent)'):'var(--red)';
-    return`<div class="platform-row"><div class="platform-name">${p}</div><div class="platform-track"><div class="platform-fill" style="width:${w}%;background:${col};color:#0d0f12;">${v>=0?'+':'-'}$${Math.abs(v).toFixed(0)}</div></div><div class="platform-val ${v>=0?'g':'r'}">${v>=0?'+':'-'}$${Math.abs(v).toFixed(2)}</div></div>`;
-  }).join('')||noData();
+  ge('platformChart').innerHTML=bars(Object.entries(platRev).sort((a,b)=>b[1]-a[1]).map(([p,v])=>[`${p} (${platCount[p]})`,v,'$'+v.toFixed(2)]));
+  ge('platformProfit').innerHTML=bars(Object.entries(platProfit).sort((a,b)=>b[1]-a[1]).map(([p,v])=>[p,v,signed(v),v>=0?'var(--accent)':'var(--red)']));
 
   const buckets={'<0%':0,'0–10%':0,'10–20%':0,'20–30%':0,'30–50%':0,'50%+':0};
   ac.forEach(s=>{if(s.margin<0)buckets['<0%']++;else if(s.margin<10)buckets['0–10%']++;else if(s.margin<20)buckets['10–20%']++;else if(s.margin<30)buckets['20–30%']++;else if(s.margin<50)buckets['30–50%']++;else buckets['50%+']++;});
-  const maxB=Math.max(...Object.values(buckets),1);
-  const bucketColors={'<0%':'var(--red)','0–10%':'var(--red-light)','10–20%':'var(--yellow-light)','20–30%':'var(--accent)','30–50%':'var(--accent-light)','50%+':'var(--blue-light)'};
-  ge('marginDist').innerHTML=Object.entries(buckets).map(([k,v])=>{const w=v/maxB*100,col=bucketColors[k];return`<div class="bar-row"><div class="bar-lbl" style="width:40px;">${k}</div><div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${col};color:#0d0f12;">${v>0?v:''}</div></div><div style="width:20px;font-size:9px;color:var(--text3);text-align:right;">${v}</div></div>`;}).join('');
+  ge('marginDist').innerHTML=bars(Object.entries(buckets).map(([k,v])=>[k.replace('<','&lt;'),v,v,k==='<0%'?'var(--red)':'var(--blue)']));
 
   const topItems=[...ac].sort((a,b)=>b.profit-a.profit).slice(0,5);
   const botItems=[...ac].sort((a,b)=>a.profit-b.profit).slice(0,5);
-  ge('bestItems').innerHTML=topItems.map(s=>`<div class="insight-row"><span class="insight-lbl" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${s.title}">${s.title}</span><span class="insight-val g">+$${s.profit.toFixed(2)}</span></div>`).join('')||noData();
-  ge('worstItems').innerHTML=botItems.map(s=>`<div class="insight-row"><span class="insight-lbl" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${s.title}">${s.title}</span><span class="insight-val ${s.profit>=0?'y':'r'}">${s.profit>=0?'+':'-'}$${Math.abs(s.profit).toFixed(2)}</span></div>`).join('')||noData();
+  ge('bestItems').innerHTML=topItems.map(s=>`<div class="insight-row"><span class="insight-lbl" title="${s.title}">${s.title}</span><span class="insight-val g">+$${s.profit.toFixed(2)}</span></div>`).join('')||noData();
+  ge('worstItems').innerHTML=botItems.map(s=>`<div class="insight-row"><span class="insight-lbl" title="${s.title}">${s.title}</span><span class="insight-val ${s.profit>=0?'y':'r'}">${s.profit>=0?'+':'-'}$${Math.abs(s.profit).toFixed(2)}</span></div>`).join('')||noData();
 
   const mRev={},mCost={};
   ac.forEach(s=>{const k=s.date.slice(0,7);mRev[k]=(mRev[k]||0)+s.revenue;mCost[k]=(mCost[k]||0)+s.totalCosts;});
   const mKeys=Object.keys(mRev).sort().slice(-6);
   const mMax=Math.max(...mKeys.map(k=>Math.max(mRev[k]||0,mCost[k]||0)),1);
-  ge('revCostTrend').innerHTML=mKeys.length===0?noData():mKeys.map(k=>{
-    const rv=mRev[k]||0,co=mCost[k]||0,rw=rv/mMax*100,cw=co/mMax*100;
-    const lbl=new Date(k+'-15').toLocaleDateString('en-US',{month:'short',year:'2-digit'});
-    return`<div style="margin-bottom:6px;"><div style="font-size:9px;color:var(--text3);margin-bottom:2px;">${lbl}</div>
-      <div class="bar-row" style="margin-bottom:2px;"><div style="width:36px;font-size:9px;color:var(--text3);">Rev</div><div class="bar-track" style="height:12px;"><div class="bar-fill" style="width:${rw}%;background:var(--blue);color:#0d0f12;font-size:8px;">$${rv.toFixed(0)}</div></div></div>
-      <div class="bar-row"><div style="width:36px;font-size:9px;color:var(--text3);">Cost</div><div class="bar-track" style="height:12px;"><div class="bar-fill" style="width:${cw}%;background:var(--red);color:#0d0f12;font-size:8px;">$${co.toFixed(0)}</div></div></div></div>`;
-  }).join('');
+  ge('revCostTrend').innerHTML=mKeys.length===0?noData():`<div class="key"><span style="--c:var(--blue)">Revenue</span><span style="--c:var(--text3)">Costs</span></div><div class="bars">${mKeys.map(k=>`<span>${monthName(k)}</span><div title="${monthName(k)}: $${mRev[k].toFixed(2)} in, $${mCost[k].toFixed(2)} out"><i style="width:${mRev[k]/mMax*100}%;--c:var(--blue)"></i><i style="width:${mCost[k]/mMax*100}%;--c:var(--text3)"></i></div><b>$${mRev[k].toFixed(0)} <span style="color:var(--text3)">/ $${mCost[k].toFixed(0)}</span></b>`).join('')}</div>`;
 
   const feeCogs=sales.reduce((a,s)=>a+(+s.cogs||0),0),feeShip=sales.reduce((a,s)=>a+(+s.shipping||0),0);
   const feeTx=sales.reduce((a,s)=>a+(+s.txfee||0),0),feeAd=sales.reduce((a,s)=>a+(+s.adfee||0),0),feeOth=sales.reduce((a,s)=>a+(+s.otherfee||0),0);
-  const feeTotal=feeCogs+feeShip+feeTx+feeAd+feeOth;
-  ge('feeSplit').innerHTML=[['COGS',feeCogs,'var(--red)'],['Shipping',feeShip,'var(--yellow-light)'],['eBay Fees',feeTx,'var(--blue-light)'],['Ad Fees',feeAd,'var(--purple-light)'],['Other',feeOth,'var(--text2)']].map(([n,v,col])=>{
-    const w=feeTotal>0?v/feeTotal*100:0;
-    return`<div class="bar-row"><div class="bar-lbl-wide">${n}</div><div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${col};color:#0d0f12;">$${v.toFixed(0)}</div></div><div style="width:60px;font-size:9px;color:var(--text3);text-align:right;">$${v.toFixed(2)}</div></div>`;
-  }).join('');
+  ge('feeSplit').innerHTML=bars([['Item cost',feeCogs],['Shipping',feeShip],['eBay fees',feeTx],['Ad fees',feeAd],['Other',feeOth]].map(([n,v])=>[n,v,'$'+v.toFixed(2)]));
 
   const mCount={};sales.forEach(s=>{const k=s.date.slice(0,7);mCount[k]=(mCount[k]||0)+1;});
-  const mCKeys=Object.keys(mCount).sort().slice(-6),mCMax=Math.max(...Object.values(mCount),1);
-  ge('salesVelocity').innerHTML=mCKeys.length===0?noData():mCKeys.map(k=>{const v=mCount[k],w=v/mCMax*100,lbl=new Date(k+'-15').toLocaleDateString('en-US',{month:'short',year:'2-digit'});return`<div class="bar-row"><div class="bar-lbl">${lbl}</div><div class="bar-track"><div class="bar-fill" style="width:${w}%;background:var(--blue-light);color:#0d0f12;">${v} sale${v!==1?'s':''}</div></div></div>`;}).join('');
+  ge('salesVelocity').innerHTML=bars(Object.keys(mCount).sort().slice(-6).map(k=>[monthName(k),mCount[k],`${mCount[k]} sale${mCount[k]!==1?'s':''}`]));
 
   const mProfit={};ac.forEach(s=>{const k=s.date.slice(0,7);mProfit[k]=(mProfit[k]||0)+s.profit;});
-  const mpKeys=Object.keys(mProfit).sort().slice(-6),mpMax=Math.max(...mpKeys.map(k=>Math.abs(mProfit[k])),1);
-  ge('profitConsistency').innerHTML=mpKeys.length===0?noData():`<div style="margin-bottom:6px;font-size:10px;color:var(--text3);">Month-by-month profit — consistent green is the goal</div>`+mpKeys.map(k=>{const v=mProfit[k],w=Math.abs(v)/mpMax*100,col=v>=0?'var(--accent)':'var(--red)',lbl=new Date(k+'-15').toLocaleDateString('en-US',{month:'short',year:'2-digit'});return`<div class="bar-row"><div class="bar-lbl">${lbl}</div><div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${col};color:#0d0f12;">${v>=0?'+':'-'}$${Math.abs(v).toFixed(0)}</div></div></div>`;}).join('');
+  ge('profitConsistency').innerHTML=bars(Object.keys(mProfit).sort().slice(-6).map(k=>[monthName(k),mProfit[k],signed(mProfit[k]),mProfit[k]>=0?'var(--accent)':'var(--red)']));
 }
 
 // ═══════════════════════════════════════════
@@ -2863,12 +2904,12 @@ function renderHistory(){
   ge('histBody').innerHTML=filtered.map(s=>{
     const c=calcSale(s),fees=c.feesOnly; // shipping + txfee + adfee + otherfee (no COGS — COGS has its own column)
     const refundCell = c.refund>0
-      ? `<td><span class="r fw">-$${c.refund.toFixed(2)}</span>${s.refundReason?`<div style="font-size:9px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px;" title="${s.refundReason}">${s.refundReason}</div>`:''}</td>`
+      ? `<td><span class="r fw">-$${c.refund.toFixed(2)}</span>${s.refundReason?`<div style="font-size:11.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px;" title="${s.refundReason}">${s.refundReason}</div>`:''}</td>`
       : `<td style="color:var(--text3);">—</td>`;
     const exCogsClass = c.netExCogs>=0?'g':'r';
     return`<tr class="${consumeHighlightClass('history', s.id)}">
       <td>${s.date}</td>
-      <td class="td-title" title="${s.title}">${s.title}${c.hasRefund?` <span style="font-size:9px;background:var(--red-dim);color:var(--red-light);padding:1px 5px;border-radius:3px;margin-left:3px;">↩</span>`:''}</td>
+      <td class="td-title" title="${s.title}">${s.title}${c.hasRefund?` <span style="font-size:11.5px;background:var(--red-dim);color:var(--red-light);padding:1px 5px;border-radius:3px;margin-left:3px;">refund</span>`:''}</td>
       <td><span class="badge ${platformBadge(s.platform)}">${s.platform}</span>${s.transfer?' <span class="badge by" title="Between your own accounts. Not counted in any total.">Transfer, not counted</span>':''}${accountTag(s.accountId)}</td>
       <td>$${(+s.sold).toFixed(2)}</td>
       ${refundCell}
@@ -2881,8 +2922,8 @@ function renderHistory(){
       <td>${photosBtn(s.photos||[], s.title)}</td>
       <td>
         <div style="display:flex;gap:4px;">
-          <button class="icon-btn edit-btn" onclick="openEditSale(${s.id})" title="Edit">✎</button>
-          <button class="icon-btn del-btn"  onclick="deleteSale(${s.id})"   title="Delete">✕</button>
+          <button class="icon-btn edit-btn" onclick="openEditSale(${s.id})" title="Edit" aria-label="Edit"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button>
+          <button class="icon-btn del-btn"  onclick="deleteSale(${s.id})"   title="Delete" aria-label="Delete"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
         </div>
       </td>
     </tr>`;
@@ -2892,11 +2933,11 @@ function renderHistory(){
 // ═══════════════════════════════════════════
 // EXPENSES
 // ═══════════════════════════════════════════
-const CAT={Supplies:'📦',Storage:'🏭',Tools:'🔧',Software:'💻',Office:'🗂',Advertising:'📣',Postage:'✉️','Phone/Internet':'📶',Sourcing:'🚗',Other:'📋'};
+const CAT={Supplies:'box',Storage:'store',Tools:'tool',Software:'screen',Office:'folder',Advertising:'horn',Postage:'mail','Phone/Internet':'wifi',Sourcing:'car',Other:'more'};
 function renderCatCards(id){
   const {expenses}=viewData();
   const cats={};expenses.forEach(e=>{cats[e.category]=(cats[e.category]||0)+(+e.amount||0);});
-  ge(id).innerHTML=Object.keys(CAT).map(c=>`<div class="cat-card"><div class="cat-icon">${CAT[c]}</div><div><div class="cat-name">${c}</div><div class="cat-total">$${(cats[c]||0).toFixed(2)}</div></div></div>`).join('');
+  ge(id).innerHTML=Object.keys(CAT).map(c=>`<div class="cat-card${cats[c]?'':' zero'}"><div class="cat-icon">${icon(CAT[c])}</div><div><div class="cat-name">${c}</div><div class="cat-total">$${(cats[c]||0).toFixed(2)}</div></div></div>`).join('');
 }
 
 function addExpense(){
@@ -2920,11 +2961,11 @@ function addExpense(){
   clearStagingPhotos('expense');
   resetAcctPick('e_account');
   setSplit('e', null);
-  renderExpenses();toast('✓ Expense added!');
+  renderExpenses();toast('Expense added!');
   ge('e_name')?.focus();
 }
 
-function deleteExpense(id){if(!confirm('Delete?'))return;expenses=expenses.filter(e=>e.id!==id);save();renderExpenses();flashEl(ge('expWrap'),'flash-danger');toast('✕ Expense deleted');}
+function deleteExpense(id){if(!confirm('Delete?'))return;expenses=expenses.filter(e=>e.id!==id);save();renderExpenses();flashEl(ge('expWrap'),'flash-danger');toast('Expense deleted');}
 
 function renderExpenses(){
   const {expenses}=viewData();
@@ -2934,14 +2975,14 @@ function renderExpenses(){
   ge('expBody').innerHTML=expenses.map(e=>`<tr class="${consumeHighlightClass('expenses', e.id)}">
     <td>${e.date}</td>
     <td style="color:var(--text);font-weight:500;">${e.name}</td>
-    <td><span class="badge by">${e.category}</span>${e.split?`<div style="font-size:10px;color:var(--text2);margin-top:3px;">${splitText(e)}</div>`:accountTag(e.accountId)}</td>
-    <td class="fw r">-$${(+e.amount).toFixed(2)}${e.fullAmount?`<div style="font-size:10px;font-weight:400;color:var(--text3);">of $${e.fullAmount.toFixed(2)}</div>`:''}</td>
+    <td><span class="badge by">${e.category}</span>${e.split?`<div style="font-size:12px;color:var(--text2);margin-top:3px;">${splitText(e)}</div>`:accountTag(e.accountId)}</td>
+    <td class="fw r">-$${(+e.amount).toFixed(2)}${e.fullAmount?`<div style="font-size:12px;font-weight:400;color:var(--text3);">of $${e.fullAmount.toFixed(2)}</div>`:''}</td>
     <td style="color:var(--text3);">${e.notes||'—'}</td>
     <td>${photosBtn(e.photos||[], e.name)}</td>
     <td>
       <div style="display:flex;gap:4px;">
-        <button class="icon-btn edit-btn" onclick="openEditExpense(${e.id})" title="Edit">✎</button>
-        <button class="icon-btn del-btn"  onclick="deleteExpense(${e.id})"   title="Delete">✕</button>
+        <button class="icon-btn edit-btn" onclick="openEditExpense(${e.id})" title="Edit" aria-label="Edit"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button>
+        <button class="icon-btn del-btn"  onclick="deleteExpense(${e.id})"   title="Delete" aria-label="Delete"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
       </div>
     </td>
   </tr>`).join('');
@@ -2998,7 +3039,7 @@ async function save1099(accountId, year, raw) {
   if(gross!==null) forms1099.push({ accountId, year, gross });
   show1099Check(accountId, year);
   const error = await store1099(gross===null ? [] : [{ accountId, year, gross }], gross===null ? { accountId, year } : null);
-  toast(error ? '✕ ' + error : '✓ 1099-K amount saved');
+  toast(error ? error : '1099-K amount saved');
 }
 // Resolves to a message if it could not be saved, else null.
 async function store1099(rows, remove) {
@@ -3034,7 +3075,7 @@ function exportTaxSummary() {
   a.href = URL.createObjectURL(new Blob([FLTax.csv({ summary, accounts, year, forms, only })], { type:'text/csv' }));
   a.download = `flipledger_summary_${year==='all'?'all-years':year}_${name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'account'}.csv`;
   a.click();
-  toast(`📊 Summary exported: ${name}`);
+  toast(`Summary exported: ${name}`);
 }
 
 function renderTaxes(){
@@ -3052,10 +3093,10 @@ function renderTaxes(){
   const cogs=sales.reduce((a,s)=>a+(+s.cogs||0),0),ship=sales.reduce((a,s)=>a+(+s.shipping||0),0);
   const txf=sales.reduce((a,s)=>a+(+s.txfee||0),0),adf=sales.reduce((a,s)=>a+(+s.adfee||0),0),oth=sales.reduce((a,s)=>a+(+s.otherfee||0),0);
   ge('owedBanner').innerHTML=`<div class="owed-banner">
-    <div><div class="owed-lbl">⚠ Estimated Tax Owed · ${(rate*100).toFixed(1)}% rate</div><div class="owed-val">$${owed.toFixed(2)}</div><div class="owed-sub">Based on net profit after all deductions</div></div>
-    <div class="owed-right"><div class="lbl">Net Taxable Profit</div><div class="val">$${net.toFixed(2)}</div><div style="font-size:10px;color:var(--text3);margin-top:2px;">Set aside $${owed.toFixed(2)}</div></div>
+    <div><div class="owed-lbl">Estimated Tax Owed · ${(rate*100).toFixed(1)}% rate</div><div class="owed-val">$${owed.toFixed(2)}</div><div class="owed-sub">Based on net profit after all deductions</div></div>
+    <div class="owed-right"><div class="lbl">Net Taxable Profit</div><div class="val">$${net.toFixed(2)}</div><div style="font-size:12px;color:var(--text3);margin-top:2px;">Set aside $${owed.toFixed(2)}</div></div>
   </div>`;
-  ge('taxIncome').innerHTML=`<div class="card-title">📈 Income Breakdown</div>
+  ge('taxIncome').innerHTML=`<div class="card-title">Income Breakdown</div>
     ${tr2('Gross Revenue (sold − refunds)','$'+rev.toFixed(2))}
     ${tr2('Sales Tax Collected (pass-through)','-$'+totalSalesTax.toFixed(2),'r')}
     ${tr2('COGS','-$'+cogs.toFixed(2),'r')}
@@ -3064,7 +3105,7 @@ function renderTaxes(){
     ${tr2('Ad / Promoted Fees','-$'+adf.toFixed(2),'r')}
     ${tr2('Other Fees','-$'+oth.toFixed(2),'r')}
     <div class="tax-total g"><span class="lbl g">Gross Sale Profit</span><span class="val g">$${profit.toFixed(2)}</span></div>`;
-  ge('taxDeduct').innerHTML=`<div class="card-title">🧾 Deductions & Net</div>
+  ge('taxDeduct').innerHTML=`<div class="card-title">Deductions & Net</div>
     ${tr2('Gross Sale Profit','$'+profit.toFixed(2),'g')}${tr2('Business Expenses','-$'+expTotal.toFixed(2),'r')}
     <div class="div"></div>
     ${tr2('Net Taxable Profit','$'+net.toFixed(2),net>=0?'g':'r')}${tr2('Tax Rate',(rate*100).toFixed(1)+'%')}
@@ -3079,10 +3120,10 @@ function renderTaxes(){
     const qExp=totalPositiveProfit>0&&p>0?(p/totalPositiveProfit)*expTotal:0;
     const qNet=p-qExp;
     const t=qNet>0?qNet*rate:0;
-    return`<div class="card"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;">${name} · ${salesCount} sale${salesCount!==1?'s':''}</div>
-      <div style="font-size:17px;font-weight:700;" class="${p>=0?'g':'r'}">${p>=0?'+':'-'}$${Math.abs(p).toFixed(2)}</div>
-      <div style="font-size:10px;color:var(--text3);margin-top:3px;">After exp: <span class="${qNet>=0?'g':'r'} fw">${qNet>=0?'+':'-'}$${Math.abs(qNet).toFixed(2)}</span></div>
-      <div style="font-size:10px;color:var(--text3);">Est. Tax: <span class="r fw">$${t.toFixed(2)}</span></div></div>`;
+    return`<div class="card"><div style="font-size:11.5px;color:var(--text3);margin-bottom:4px;">${name} · ${salesCount} sale${salesCount!==1?'s':''}</div>
+      <div style="font-size:20px;font-weight:700;" class="${p>=0?'g':'r'}">${p>=0?'+':'-'}$${Math.abs(p).toFixed(2)}</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:3px;">After exp: <span class="${qNet>=0?'g':'r'} fw">${qNet>=0?'+':'-'}$${Math.abs(qNet).toFixed(2)}</span></div>
+      <div style="font-size:12px;color:var(--text3);">Est. Tax: <span class="r fw">$${t.toFixed(2)}</span></div></div>`;
   }).join('');
 }
 
@@ -3157,7 +3198,7 @@ function resetAllTfOverrides(){
   const yr=ge('tf_year').value;
   if(!confirm(`Put every edited line for ${yr} back to the numbers worked out from your FlipLedger data? Your extra Part V rows stay.`)) return;
   const st=loadTaxFormSettings(); delete st.ov[yr]; writeTaxFormSettings(st); renderTaxForms();
-  toast('↺ All lines back to auto');
+  toast('All lines back to auto');
 }
 function setTfInfo(key, val){
   const st=loadTaxFormSettings();
@@ -3193,7 +3234,7 @@ function setSalePayoutDate(id, val){
   if(val && /^\d{4}-\d{2}-\d{2}$/.test(val)) s.payoutDate=val; else delete s.payoutDate;
   save();
   renderTaxForms();
-  toast('✓ Payout date saved');
+  toast('Payout date saved');
 }
 
 // Works out every line. ov = this year's edits; each line uses the edit if
@@ -3302,7 +3343,7 @@ function renderTaxForms(){
     const n=val[key], edited=ov[key]!==undefined;
     const isZero=Math.abs(n)<0.005;
     const sub=opts.sub?`<small>${opts.sub}</small>`:'';
-    const autoNote=edited?`<small class="tf-auto">Edited · auto was ${money(auto[key])} <button class="tf-reset" title="Back to auto" onclick="resetTfOverride('${key}')">↺</button></small>`:'';
+    const autoNote=edited?`<small class="tf-auto">Edited · auto was ${money(auto[key])} <button class="tf-reset" title="Back to auto" onclick="resetTfOverride('${key}')"></button></small>`:'';
     return `<div class="tf-line${isZero&&!opts.key&&!edited?' zero':''}${opts.key?' key':''}${edited?' edited':''}"><span class="no">${no}</span><span class="lbl">${lbl}${sub}${autoNote}</span>
       <input class="tf-amt" inputmode="decimal" value="${fmt(n)}" onchange="setTfOverride('${key}',this.value)" onfocus="this.select()"></div>`;
   };
@@ -3326,12 +3367,12 @@ function renderTaxForms(){
   if(noCogs) warns.push(`${noCogs} sale${noCogs!==1?'s':''} in ${year} ha${noCogs!==1?'ve':'s'} no COGS. Without the item cost you'd pay tax on the full sale price.`);
   if(!SS_WAGE_BASE[year]) warns.push(`The ${year} Social Security wage base isn't published yet, so Schedule SE uses the 2026 figure ($184,500).`);
   if(year!==2026) warns.push(`The PDF export fills the 2026 IRS forms. For ${year}, use the numbers here with that year's forms.`);
-  ge('tf_warnings').innerHTML=warns.map(w=>`<div class="tf-warn">⚠ ${w}</div>`).join('');
+  ge('tf_warnings').innerHTML=warns.map(w=>`<div class="tf-warn">${w}</div>`).join('');
 
   const partVRows=partV.map(r=>r.extra===undefined
     ? line('',escA(r.d),r.key)
     : `<div class="tf-line edited"><span class="no"></span><span class="lbl"><input class="tf-txt" value="${escA(r.d)}" placeholder="Description (e.g. Bank fees)" onchange="setTfExtra(${r.extra},'d',this.value)"></span>
-        <span class="tf-amt-wrap"><input class="tf-amt" inputmode="decimal" value="${fmt(r.a)}" onchange="setTfExtra(${r.extra},'a',this.value)" onfocus="this.select()"><button class="tf-reset" title="Remove row" onclick="deleteTfExtra(${r.extra})">✕</button></span></div>`
+        <span class="tf-amt-wrap"><input class="tf-amt" inputmode="decimal" value="${fmt(r.a)}" onchange="setTfExtra(${r.extra},'a',this.value)" onfocus="this.select()"><button class="tf-reset" title="Remove row" onclick="deleteTfExtra(${r.extra})"></button></span></div>`
   ).join('')||`<div class="tf-note">No other expenses yet.</div>`;
 
   ge('tf_schedC').innerHTML=`<div class="card-title">Schedule C · Profit or Loss From Business <small>${year}</small></div>
@@ -3392,7 +3433,7 @@ function renderTaxForms(){
     ${fixed('30b','Business-use sq ft',R.sqft?String(R.sqft):'—','Set in "Home Office Sq Ft" above')}
     ${line('30','Business use of home','C30',{sub:R.sqft?`Simplified method: ${R.sqft} sq ft × $5`:'Enter sq ft above if you have a home office'})}
     ${line('31','Net profit or (loss)','C31',{key:true,sub:'Goes to Schedule 1 line 3 and Schedule SE line 2'})}
-    ${val.C31<0?fixed('32a','All investment is at risk','☑ Checked'):''}
+    ${val.C31<0?fixed('32a','All investment is at risk','Checked'):''}
     ${part('Part III · Cost of Goods Sold')}
     ${fixed('33','Method used to value closing inventory','a · Cost')}
     ${fixed('34','Change in determining inventory?','No')}
@@ -3408,7 +3449,7 @@ function renderTaxForms(){
     ${fixed('43–47','Vehicle information','Skip','Only if you claim line 9. Fill it on the PDF.')}
     ${part('Part V · Other Expenses')}
     ${partVRows}
-    <div style="margin:5px 0;"><button class="btn btn-ghost" onclick="addTfExtra()">+ Add other expense</button></div>
+    <div style="margin:5px 0;"><button class="btn btn-ghost" onclick="addTfExtra()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add other expense</button></div>
     ${line('48','Total other expenses','C48',{key:true})}`;
 
   ge('tf_schedSE').innerHTML=`<div class="card-title">Schedule SE · Self-Employment Tax <small>${year}</small></div>
@@ -3455,7 +3496,7 @@ function renderTaxForms(){
     const pd=salePayoutDate(s,lag);
     return `<tr><td>${s.date||''}</td><td class="td-title" title="${s.title||''}">${s.title||''}</td><td>${s.notes||''}</td>
       <td>${money((+s.sold||0)-(+s.salestax||0))}</td>
-      <td><input type="date" class="tf-boundary-date" value="${pd}" onchange="setSalePayoutDate(${JSON.stringify(s.id)},this.value)">${s.payoutDate?'':' <span style="font-size:9px;color:var(--text3);">est.</span>'}</td>
+      <td><input type="date" class="tf-boundary-date" value="${pd}" onchange="setSalePayoutDate(${JSON.stringify(s.id)},this.value)">${s.payoutDate?'':' <span style="font-size:11.5px;color:var(--text3);">est.</span>'}</td>
       <td class="fw">${pd.slice(0,4)}</td></tr>`;
   }).join('');
 }
@@ -3551,9 +3592,9 @@ async function exportTaxPdf(id){
   try{
     const bytes=await buildTaxPdf(id);
     tfDownload(bytes, `${tfLast.year} ${TF_PDF[id].title} - FlipLedger.pdf`);
-    toast('📄 '+TF_PDF[id].title+' downloaded');
+    toast(TF_PDF[id].title+' downloaded');
   }catch(e){ console.error(e); alert('Could not fill '+TF_PDF[id].title+': '+e.message); }
-  finally{ if(btn){ btn.disabled=false; btn.textContent='📄 '+TF_PDF[id].title; } }
+  finally{ if(btn){ btn.disabled=false; btn.textContent=TF_PDF[id].title; } }
 }
 async function exportAllTaxPdfs(){
   for(const id of Object.keys(TF_PDF)){ await exportTaxPdf(id); await new Promise(r=>setTimeout(r,600)); }
@@ -3612,7 +3653,7 @@ function resetTfPdfEdits(){
   writeTaxFormSettings(st);
   delete tfEd.mem[id];
   openTfEditor(id);
-  toast('↺ '+TF_PDF[id].title+' back to FlipLedger numbers');
+  toast(TF_PDF[id].title+' back to FlipLedger numbers');
 }
 function tfUpdateEditorStatus(){
   const el=ge('tfEdStatus'); if(!el||!tfEd.id) return;
@@ -3727,10 +3768,10 @@ function addDeposit(){
   showInlineChip('depActionChip');
   ge('dep_amount').value='';ge('dep_note').value='';
   renderSavings();
-  toast('✓ Deposit recorded!');
+  toast('Deposit recorded!');
   ge('dep_amount')?.focus();
 }
-function deleteDeposit(id){if(!confirm('Delete?'))return;deposits=deposits.filter(d=>d.id!==id);save();renderSavings();flashEl(ge('depWrap'),'flash-danger');toast('✕ Deposit deleted');}
+function deleteDeposit(id){if(!confirm('Delete?'))return;deposits=deposits.filter(d=>d.id!==id);save();renderSavings();flashEl(ge('depWrap'),'flash-danger');toast('Deposit deleted');}
 function renderSavings(){
   const rate=+ge('globalTaxRate').value/100;
   const ac=FL.countedSales(sales).map(s=>calcSale(s));
@@ -3743,16 +3784,16 @@ function renderSavings(){
   const pct=owed>0?Math.min(100,totalSaved/owed*100):totalSaved>0?100:0;
   const over=totalSaved>owed;
   ge('savingsHero').innerHTML=`<div class="savings-hero content-fade">
-    <div class="savings-hero-left"><div class="lbl">💰 Total Tax Saved</div><div class="val anim-num" data-key="savings-total-saved" data-value="${totalSaved}">$${totalSaved.toFixed(2)}</div><div class="sub">${deposits.length} deposit${deposits.length!==1?'s':''} recorded</div></div>
-    <div class="savings-hero-right"><div class="lbl">Tax Owed Estimate</div><div class="val r anim-num" data-key="savings-tax-owed" data-value="${owed}">$${owed.toFixed(2)}</div><div style="font-size:10px;color:var(--text3);margin-top:2px;">${over?'🎉 Fully covered!':'$'+remaining.toFixed(2)+' still needed'}</div></div>
+    <div class="savings-hero-left"><div class="lbl">Total Tax Saved</div><div class="val anim-num" data-key="savings-total-saved" data-value="${totalSaved}">$${totalSaved.toFixed(2)}</div><div class="sub">${deposits.length} deposit${deposits.length!==1?'s':''} recorded</div></div>
+    <div class="savings-hero-right"><div class="lbl">Tax Owed Estimate</div><div class="val r anim-num" data-key="savings-tax-owed" data-value="${owed}">$${owed.toFixed(2)}</div><div style="font-size:12px;color:var(--text3);margin-top:2px;">${over?'Fully covered!':'$'+remaining.toFixed(2)+' still needed'}</div></div>
   </div>`;
   animateAllNumbers(ge('savingsHero'));
-  ge('savingsStatus').innerHTML=`<div class="card-title">📊 Coverage Status</div>
-    <div><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:4px;"><span>Saved: $${totalSaved.toFixed(2)}</span><span>Goal: $${owed.toFixed(2)}</span></div>
+  ge('savingsStatus').innerHTML=`<div class="card-title">Coverage Status</div>
+    <div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:4px;"><span>Saved: $${totalSaved.toFixed(2)}</span><span>Goal: $${owed.toFixed(2)}</span></div>
     <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%;background:${over?'var(--accent)':pct>=75?'var(--accent)':pct>=40?'var(--yellow-light)':'var(--red-light)'};"></div></div>
-    <div style="font-size:10px;color:var(--text3);">${pct.toFixed(0)}% of estimated tax covered</div></div>
+    <div style="font-size:12px;color:var(--text3);">${pct.toFixed(0)}% of estimated tax covered</div></div>
     <div class="div"></div>
-    ${tr2('Tax Owed (est.)','$'+owed.toFixed(2),'r')}${tr2('Total Deposited','$'+totalSaved.toFixed(2),'b')}${tr2('Still Needed',over?'✓ Fully covered':'$'+remaining.toFixed(2),over?'g':'y')}${tr2('Tax Rate',(rate*100).toFixed(1)+'%')}`;
+    ${tr2('Tax Owed (est.)','$'+owed.toFixed(2),'r')}${tr2('Total Deposited','$'+totalSaved.toFixed(2),'b')}${tr2('Still Needed',over?'Fully covered':'$'+remaining.toFixed(2),over?'g':'y')}${tr2('Tax Rate',(rate*100).toFixed(1)+'%')}`;
   if(!deposits.length){ge('depBody').innerHTML='';ge('depEmpty').style.display='block';return;}
   ge('depEmpty').style.display='none';
   let running=0;
@@ -3763,8 +3804,8 @@ function renderSavings(){
     <td class="b">$${d.running.toFixed(2)}</td>
     <td>
       <div style="display:flex;gap:4px;">
-        <button class="icon-btn edit-btn" onclick="openEditDeposit(${d.id})" title="Edit">✎</button>
-        <button class="icon-btn del-btn" onclick="deleteDeposit(${d.id})" title="Delete">✕</button>
+        <button class="icon-btn edit-btn" onclick="openEditDeposit(${d.id})" title="Edit" aria-label="Edit"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button>
+        <button class="icon-btn del-btn" onclick="deleteDeposit(${d.id})" title="Delete" aria-label="Delete"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
       </div>
     </td>
   </tr>`).join('');
@@ -3797,7 +3838,7 @@ function exportCSV(){
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
   a.download='flipsales_'+(view.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'account')+'_'+today()+'.csv';
   a.click();
-  toast(view==='All' ? '📊 CSV exported: all accounts' : `📊 CSV exported: ${view} only`);
+  toast(view==='All' ? 'CSV exported: all accounts' : `CSV exported: ${view} only`);
 }
 
 // ═══════════════════════════════════════════
@@ -3818,7 +3859,7 @@ function exportBackup(){
   a.href = URL.createObjectURL(new Blob([json], {type:'application/json'}));
   a.download = 'flipledger_backup_'+today()+'.flbackup';
   a.click();
-  toast('💾 Full backup exported: every account');
+  toast('Full backup exported: every account');
 }
 
 // ═══════════════════════════════════════════
@@ -3857,7 +3898,7 @@ function readImportFile(input){
       importData = parsed;
 
       // Show file info
-      ge('importFileName').textContent = '📂 ' + file.name;
+      ge('importFileName').textContent = file.name;
       const s = parsed.sales    || [];
       const e = parsed.expenses || [];
       const d = parsed.deposits || [];
@@ -3871,7 +3912,7 @@ function readImportFile(input){
         ['Exported',     parsed.exportedAt ? new Date(parsed.exportedAt).toLocaleDateString() : 'Unknown'],
         ['Tax Rate',     parsed.taxRate ? parsed.taxRate+'%' : '—'],
       ].map(([l,v])=>`
-        <div style="display:flex;justify-content:space-between;padding:3px 0;font-size:11px;">
+        <div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px;">
           <span style="color:var(--text3);">${l}</span>
           <span style="color:var(--text);font-weight:600;">${v}</span>
         </div>`).join('');
@@ -3947,7 +3988,7 @@ function confirmImport(){
   if(newForms.length) {
     forms1099 = [...forms1099.filter(f=>!newForms.some(n=>n.accountId===f.accountId && n.year===f.year)), ...newForms];
     save();   // so the accounts are there first
-    store1099(newForms).then(error=>{ if(error) toast('✕ '+error); });
+    store1099(newForms).then(error=>{ if(error) toast(error); });
   }
 
   save();
@@ -3957,8 +3998,8 @@ function confirmImport(){
   renderDashboard();
 
   const msg = mode==='replace'
-    ? `✓ Restored: ${sales.length} sales, ${expenses.length} expenses, ${deposits.length} deposits`
-    : `✓ Merged new records successfully`;
+    ? `Restored: ${sales.length} sales, ${expenses.length} expenses, ${deposits.length} deposits`
+    : `Merged new records successfully`;
   toast(msg);
 }
 
@@ -3994,7 +4035,7 @@ function saveEditDeposit() {
   flagHighlight('deposits', deposits[idx].id);
   closeEditDeposit();
   renderSavings();
-  toast('✓ Deposit updated!');
+  toast('Deposit updated!');
 }
 ge('editDepositModal').addEventListener('click', function(e){ if(e.target===this) closeEditDeposit(); });
 
@@ -4159,19 +4200,19 @@ function readEbayCsv(input) {
       ge('ebayPreviewLabel').textContent = `Found ${ebayPendingOrders.length} new order${ebayPendingOrders.length!==1?'s':''} — preview:`;
       ge('ebayPreviewTable').innerHTML = `
         <thead><tr>
-          <th style="padding:5px 8px;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap;">Date</th>
-          <th style="padding:5px 8px;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);background:var(--surface2);">Title</th>
-          <th style="padding:5px 8px;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap;">Sold For</th>
-          <th style="padding:5px 8px;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap;">eBay Fee</th>
-          <th style="padding:5px 8px;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap;">Shipping</th>
+          <th style="padding:5px 8px;font-size:11.5px;color:var(--text3);border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap;">Date</th>
+          <th style="padding:5px 8px;font-size:11.5px;color:var(--text3);border-bottom:1px solid var(--border);background:var(--surface2);">Title</th>
+          <th style="padding:5px 8px;font-size:11.5px;color:var(--text3);border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap;">Sold For</th>
+          <th style="padding:5px 8px;font-size:11.5px;color:var(--text3);border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap;">eBay Fee</th>
+          <th style="padding:5px 8px;font-size:11.5px;color:var(--text3);border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap;">Shipping</th>
         </tr></thead>
         <tbody>${ebayPendingOrders.slice(0,15).map(o=>`<tr>
-          <td style="padding:5px 8px;font-size:11px;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap;">${o.date}</td>
-          <td style="padding:5px 8px;font-size:11px;color:var(--text);border-bottom:1px solid var(--border);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${o.title}">${o.title}</td>
-          <td style="padding:5px 8px;font-size:11px;color:var(--accent-light);border-bottom:1px solid var(--border);font-weight:600;">$${o.sold.toFixed(2)}</td>
-          <td style="padding:5px 8px;font-size:11px;color:var(--red-light);border-bottom:1px solid var(--border);">$${o.txfee.toFixed(2)}</td>
-          <td style="padding:5px 8px;font-size:11px;color:var(--text2);border-bottom:1px solid var(--border);">$${o.shipping.toFixed(2)}</td>
-        </tr>`).join('')}${ebayPendingOrders.length>15?`<tr><td colspan="5" style="padding:6px 8px;font-size:10px;color:var(--text3);text-align:center;">…and ${ebayPendingOrders.length-15} more</td></tr>`:''}</tbody>`;
+          <td style="padding:5px 8px;font-size:13px;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap;">${o.date}</td>
+          <td style="padding:5px 8px;font-size:13px;color:var(--text);border-bottom:1px solid var(--border);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${o.title}">${o.title}</td>
+          <td style="padding:5px 8px;font-size:13px;color:var(--accent-light);border-bottom:1px solid var(--border);font-weight:600;">$${o.sold.toFixed(2)}</td>
+          <td style="padding:5px 8px;font-size:13px;color:var(--red-light);border-bottom:1px solid var(--border);">$${o.txfee.toFixed(2)}</td>
+          <td style="padding:5px 8px;font-size:13px;color:var(--text2);border-bottom:1px solid var(--border);">$${o.shipping.toFixed(2)}</td>
+        </tr>`).join('')}${ebayPendingOrders.length>15?`<tr><td colspan="5" style="padding:6px 8px;font-size:12px;color:var(--text3);text-align:center;">…and ${ebayPendingOrders.length-15} more</td></tr>`:''}</tbody>`;
       ge('ebayPreviewWrap').style.display = 'block';
       ge('ebayImportBtn').style.display   = 'inline-flex';
     } catch(err) {
@@ -4192,7 +4233,7 @@ function confirmEbayImport() {
   save();
   closeEbayModal();
   goTo('history');
-  toast(`✓ Imported ${toAdd.length} eBay order${toAdd.length!==1?'s':''}!`);
+  toast(`Imported ${toAdd.length} eBay order${toAdd.length!==1?'s':''}!`);
 }
 
 // ═══════════════════════════════════════════
@@ -4277,10 +4318,10 @@ function ebayStatus(kind, text) {
   const el = ge('ebayApiStatus');
   if(!el) return;
   const c = {
-    info:['var(--blue-dim)','var(--blue-light)','rgba(58,96,144,0.25)'],
-    ok  :['var(--accent-dim)','var(--accent-light)','rgba(61,140,110,0.25)'],
-    warn:['var(--yellow-dim)','var(--yellow-light)','rgba(138,120,64,0.25)'],
-    err :['var(--red-dim)','var(--red-light)','rgba(140,74,74,0.25)'],
+    info:['var(--blue-dim)','var(--blue-light)','rgba(108,156,232,0.25)'],
+    ok  :['var(--accent-dim)','var(--accent-light)','rgba(63,185,132,0.25)'],
+    warn:['var(--yellow-dim)','var(--yellow-light)','rgba(217,169,74,0.25)'],
+    err :['var(--red-dim)','var(--red-light)','rgba(229,104,107,0.25)'],
   }[kind] || [];
   el.style.display = text ? 'block' : 'none';
   el.style.background = c[0]; el.style.color = c[1]; el.style.border = '1px solid '+c[2];
@@ -4301,10 +4342,10 @@ function renderEbaySyncPanel() {
   ge('ebaySyncConnected').style.display    = conn ? 'block' : 'none';
   renderEbayReview();
   if(!acct) return;
-  ge('ebayConnectBtn').textContent = `🔗 Connect ${acct.name} to eBay`;
+  ge('ebayConnectBtn').textContent = `Connect ${acct.name} to eBay`;
   if(!conn) return;
   const st = ebaySyncSettings(accountId);
-  ge('ebayConnInfo').textContent = `✓ ${acct.name} is connected to eBay` + (conn.username ? ` as ${conn.username}` : '')
+  ge('ebayConnInfo').textContent = `${acct.name} is connected to eBay` + (conn.username ? ` as ${conn.username}` : '')
     + (conn.expires ? ` · reconnect by ${new Date(conn.expires).toLocaleDateString()}` : '');
   ge('ebaySyncFrom').value = st.from || defaultEbayFrom(accountId);
   const invId = defaultEbayInvId(accountId);
@@ -4324,7 +4365,7 @@ function renderEbayReview() {
   if(!list.length) { wrap.style.display='none'; return; }
   wrap.style.display = 'block';
   const label = {sold:'Sold',salestax:'Tax',txfee:'Tx fee',adfee:'Ad fee',shipping:'Label',refund:'Refund',otherfee:'Other'};
-  const td = 'padding:5px 8px;font-size:11px;border-bottom:1px solid var(--border);';
+  const td = 'padding:5px 8px;font-size:13px;border-bottom:1px solid var(--border);';
   ge('ebayReviewTable').innerHTML = list.map(r=>{
     const s = sales.find(x=>x.id===r.saleId);
     if(!s) return '';
@@ -4332,9 +4373,9 @@ function renderEbayReview() {
     return `<tr>
       <td style="${td}color:var(--text2);white-space:nowrap;">${escHtmlEbay(s.date)}<br><span style="color:var(--text3);">${escHtmlEbay(r.orderId)}</span></td>
       <td style="${td}color:var(--text);">${escHtmlEbay(changes)}</td>
-      <td style="${td}text-align:right;"><button class="btn btn-ghost" style="font-size:11px;padding:3px 8px;" onclick="applyEbayReview(${s.id})">Use eBay</button></td>
+      <td style="${td}text-align:right;"><button class="btn btn-ghost" style="font-size:13px;padding:3px 8px;" onclick="applyEbayReview(${s.id})">Use eBay</button></td>
     </tr>`;
-  }).join('') + (list.length>1 ? `<tr><td colspan="3" style="padding:6px 8px;text-align:right;"><button class="btn btn-ghost" style="font-size:11px;padding:3px 8px;" onclick="applyEbayReview('all')">Use eBay for all ${list.length}</button></td></tr>` : '');
+  }).join('') + (list.length>1 ? `<tr><td colspan="3" style="padding:6px 8px;text-align:right;"><button class="btn btn-ghost" style="font-size:13px;padding:3px 8px;" onclick="applyEbayReview('all')">Use eBay for all ${list.length}</button></td></tr>` : '');
 }
 function applyEbayReview(which) {
   const acct = pickedAccount('ebay_account');
@@ -4350,7 +4391,7 @@ function applyEbayReview(which) {
   save();
   renderEbayReview();
   refreshAll();
-  toast(`✓ Updated ${list.length} sale${list.length!==1?'s':''} from eBay`);
+  toast(`Updated ${list.length} sale${list.length!==1?'s':''} from eBay`);
 }
 
 // Figures FlipLedger stores for an eBay order (naim's rules: Sold For = order total incl. tax,
@@ -4462,8 +4503,8 @@ async function syncEbayNow(manual=false, accountId=null) {
 async function syncEbayAccount(accountId, manual) {
   const acctName = accountById(accountId)?.name || 'eBay';
   const btn = ge('ebaySyncBtn');
-  if(btn) { btn.disabled = true; btn.textContent = '⟳ Syncing…'; }
-  if(manual) ebayStatus('info','⟳ Getting your latest FlipLedger data…');
+  if(btn) { btn.disabled = true; btn.textContent = 'Syncing…'; }
+  if(manual) ebayStatus('info','Getting your latest FlipLedger data…');
   try {
     // 1) Push any pending local edit, then pull the newest cloud copy to merge into.
     if(syncPending) { clearTimeout(syncTimer); await _doSync(false); }
@@ -4472,7 +4513,7 @@ async function syncEbayAccount(accountId, manual) {
     refreshAll();
 
     // 2) Ask eBay.
-    if(manual) ebayStatus('info',`⟳ Reading ${acctName} orders and earnings from eBay…`);
+    if(manual) ebayStatus('info',`Reading ${acctName} orders and earnings from eBay…`);
     const st = ebaySyncSettings(accountId);
     const from = st.from || defaultEbayFrom(accountId);
     const fetchFrom = new Date(Date.now()-EBAY_FETCH_DAYS*864e5);
@@ -4512,22 +4553,22 @@ async function syncEbayAccount(accountId, manual) {
     const summary = parts.join(', ');
     saveEbaySettingsFor(accountId, { last:{ at:new Date().toISOString(), summary } });
 
-    const lines = [`✓ ${acctName} sync done: ${summary}.`];
+    const lines = [`${acctName} sync done: ${summary}.`];
     if(res.added.length) lines.push('Added: '+res.added.map(s=>`${s.notes} ($${(+s.sold).toFixed(2)}, cost $${(+s.cogs).toFixed(2)})`).join('; '));
-    if(res.noStock.length) lines.push('⚠ Inventory ran out for: '+res.noStock.join(', ')+'. Add a batch so the cost is right.');
-    if(res.mismatch.length) lines.push('⚠ Net ex-COGS differs from eBay Order earnings for: '+res.mismatch.map(o=>`${o.orderId} (off $${Math.abs(o.mismatch).toFixed(2)})`).join(', '));
-    if(data.earningsError) lines.push('⚠ eBay earnings were unavailable this time ('+data.earningsError+'). New sales were added; fees fill in on the next sync.');
-    if(!saved.ok) lines.push('⚠ This is on this device but hasn\'t reached the cloud yet. Press ⟳ Sync to try again.');
-    if(res.otherAccount.length) lines.push(`⚠ Sold on ${acctName} but logged under another account, so left alone: `+res.otherAccount.map(o=>`${o.orderId} (${accountById(o.accountId)?.name||'unknown'})`).join(', ')+'. Edit the sale to move it.');
+    if(res.noStock.length) lines.push('Inventory ran out for: '+res.noStock.join(', ')+'. Add a batch so the cost is right.');
+    if(res.mismatch.length) lines.push('Net ex-COGS differs from eBay Order earnings for: '+res.mismatch.map(o=>`${o.orderId} (off $${Math.abs(o.mismatch).toFixed(2)})`).join(', '));
+    if(data.earningsError) lines.push('eBay earnings were unavailable this time ('+data.earningsError+'). New sales were added; fees fill in on the next sync.');
+    if(!saved.ok) lines.push('This is on this device but hasn\'t reached the cloud yet. Press Sync to try again.');
+    if(res.otherAccount.length) lines.push(`Sold on ${acctName} but logged under another account, so left alone: `+res.otherAccount.map(o=>`${o.orderId} (${accountById(o.accountId)?.name||'unknown'})`).join(', ')+'. Edit the sale to move it.');
     if(manual) ebayStatus(!saved.ok||res.mismatch.length||res.noStock.length||res.otherAccount.length||data.earningsError ? 'warn' : 'ok', lines.join('\n'));
-    else if(res.added.length || res.updated.length) toast(`✓ ${acctName}: ${res.added.length} new, ${res.updated.length} updated`);
+    else if(res.added.length || res.updated.length) toast(`${acctName}: ${res.added.length} new, ${res.updated.length} updated`);
     if(ge('ebayModal').classList.contains('open')) renderEbaySyncPanel();
   } catch(err) {
     console.error('eBay sync error:', err);
-    if(manual) ebayStatus('err', '✕ '+err.message);
-    else if(err.code==='ebay_auth') toast(`⚠ ${acctName}: eBay connection expired. Open ⟳ eBay → API Sync to reconnect`);
+    if(manual) ebayStatus('err', err.message);
+    else if(err.code==='ebay_auth') toast(`${acctName}: eBay connection expired. Open eBay → API Sync to reconnect`);
   } finally {
-    if(btn) { btn.disabled = false; btn.textContent = '⟳ Sync now'; }
+    if(btn) { btn.disabled = false; btn.textContent = 'Sync now'; }
   }
 }
 
@@ -4546,7 +4587,7 @@ async function connectEbay() {
   const acct = accountById(pickedAccount('ebay_account'));
   if(!acct) return ebayStatus('err','Choose which account to connect first.');
   if(!confirm(`Connect "${acct.name}" to eBay?\n\nOn the next page, sign in with the eBay login you use for ${acct.name}.`)) return;
-  ebayStatus('info','⟳ Opening eBay sign-in…');
+  ebayStatus('info','Opening eBay sign-in…');
   try {
     if(syncPending) { clearTimeout(syncTimer); await _doSync(false); }   // a brand-new account must be saved first
     const r = await fetch('/api/ebay-connect?account='+encodeURIComponent(acct.id), { headers:{ Authorization: await ebayAuthHeader() } });
@@ -4554,7 +4595,7 @@ async function connectEbay() {
     if(!r.ok || !d.url) throw new Error(d.error || `Server error ${r.status}`);
     location.href = d.url;
   } catch(err) {
-    ebayStatus('err','✕ '+err.message);
+    ebayStatus('err',err.message);
   }
 }
 
@@ -4576,7 +4617,7 @@ async function disconnectEbay() {
     renderEbaySyncPanel();
     ebayStatus('ok',`${acct.name} is disconnected from eBay.`);
   } catch(err) {
-    ebayStatus('err','✕ '+err.message);
+    ebayStatus('err',err.message);
   }
 }
 
@@ -4589,11 +4630,11 @@ async function afterCloudBoot() {
     if(h.get('ebay_error')) {
       openEbayModal(h.get('account'));
       switchEbayTab('api');
-      ebayStatus('err','✕ '+h.get('ebay_error'));
+      ebayStatus('err',h.get('ebay_error'));
     } else if(!ebayConns[h.get('ebay_connected')]) {
       openEbayModal();
       switchEbayTab('api');
-      ebayStatus('err','✕ eBay sign-in finished, but the connection wasn\'t saved. Try Connect again.');
+      ebayStatus('err','eBay sign-in finished, but the connection wasn\'t saved. Try Connect again.');
     } else {
       const accountId = h.get('ebay_connected');
       if(isMainAccount(accountId)) await clearOldEbayConn();
@@ -4660,7 +4701,7 @@ function addInventoryItem() {
   resetAcctPick('inv_account');
   renderInventory();
   populateInvDropdowns();
-  toast('📦 Item added!');
+  toast('Item added!');
   ge('inv_name')?.focus();
 }
 
@@ -4671,7 +4712,7 @@ function deleteInventoryItem(id) {
   renderInventory();
   populateInvDropdowns();
   flashEl(ge('invGrid'),'flash-danger');
-  toast('✕ Item deleted');
+  toast('Item deleted');
 }
 
 let editLots = [];
@@ -4707,13 +4748,13 @@ function renderLotEditor() {
   const box = ge('ei_lots');
   if(!box) return;
   const lots = fifoOrder(editLots);
-  if(!lots.length) { box.innerHTML = '<div style="font-size:11px;color:var(--text3);">No batches yet. Add one below.</div>'; return; }
-  box.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:11px;">
+  if(!lots.length) { box.innerHTML = '<div style="font-size:13px;color:var(--text3);">No batches yet. Add one below.</div>'; return; }
+  box.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px;">
     <thead><tr style="color:var(--text3);text-align:left;"><th style="padding:3px 4px;">Bought on</th><th style="padding:3px 4px;">Left / bought</th><th style="padding:3px 4px;">Cost per unit $</th><th style="padding:3px 4px;">Note</th></tr></thead>
     <tbody>${lots.map(l=>`<tr style="${(+l.qty||0)>0?'':'opacity:.5;'}">
-      <td style="padding:3px 4px;"><input type="date" id="ei_ld_${l.id}" value="${escHtmlEbay(l.date||'')}" style="font-size:11px;padding:3px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:4px;color-scheme:dark;"></td>
+      <td style="padding:3px 4px;"><input type="date" id="ei_ld_${l.id}" value="${escHtmlEbay(l.date||'')}" style="font-size:13px;padding:3px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:4px;color-scheme:dark;"></td>
       <td style="padding:3px 4px;color:var(--text);">${+l.qty||0} / ${+l.orig||+l.qty||0}</td>
-      <td style="padding:3px 4px;"><input type="number" id="ei_lc_${l.id}" value="${(+l.cost||0).toFixed(2)}" step="0.01" min="0" style="width:80px;font-size:11px;padding:3px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:4px;color-scheme:dark;"></td>
+      <td style="padding:3px 4px;"><input type="number" id="ei_lc_${l.id}" value="${(+l.cost||0).toFixed(2)}" step="0.01" min="0" style="width:80px;font-size:13px;padding:3px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:4px;color-scheme:dark;"></td>
       <td style="padding:3px 4px;color:var(--text3);">${escHtmlEbay(l.note||'')}</td>
     </tr>`).join('')}</tbody></table>`;
 }
@@ -4777,7 +4818,7 @@ function saveEditInv() {
   renderInventory();
   populateInvDropdowns();
   flashEl(ge('invGrid'));
-  toast('✓ Item updated!');
+  toast('Item updated!');
 }
 
 ge('editInvModal').addEventListener('click', function(e){ if(e.target===this) closeEditInv(); });
@@ -4807,11 +4848,11 @@ function renderInventory() {
           <div class="inv-card-stock ${s===0?'r':s<=3?'y':'g'}">${s}</div>
           ${badge}
         </div>
-        ${lotsSummary(item)?`<div style="font-size:10px;color:var(--text3);" title="Batches, oldest first">${lotsSummary(item)}</div>`:''}
-        ${item.notes?`<div style="font-size:10px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.notes}</div>`:''}
-        <div class="inv-card-row" style="margin-top:6px;">
-          <button class="icon-btn edit-btn" onclick="openEditInv(${item.id})" title="Edit">✎</button>
-          <button class="icon-btn del-btn"  onclick="deleteInventoryItem(${item.id})" title="Delete">✕</button>
+        ${lotsSummary(item)?`<div style="font-size:12px;color:var(--text3);" title="Batches, oldest first">${lotsSummary(item)}</div>`:''}
+        ${item.notes?`<div style="font-size:12px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.notes}</div>`:''}
+        <div class="inv-card-row" style="margin-top:8px;justify-content:flex-end;gap:4px;">
+          <button class="icon-btn edit-btn" onclick="openEditInv(${item.id})" title="Edit" aria-label="Edit"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button>
+          <button class="icon-btn del-btn"  onclick="deleteInventoryItem(${item.id})" title="Delete" aria-label="Delete"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
         </div>
       </div>`;
     }).join('');
@@ -4904,7 +4945,7 @@ function adjustStockForSale(sale, source) {
   const qty = Math.max(1, parseInt(sale.invQty)||1);
   const lots = lotsOf(item);
   if((item.stock||0)===0) {
-    toast('⚠ Stock already at 0 for: '+item.name);
+    toast('Stock already at 0 for: '+item.name);
   }
   // Re-applying the same sale (edit) takes the same batches back first; otherwise oldest batch first.
   const preferred = sale.lotsItem===item.id ? sale.lotsUsed : null;
@@ -5014,14 +5055,13 @@ function populateInvDropdowns() {
 // ═══════════════════════════════════════════
 function toast(msg) {
   const t=document.createElement('div');t.textContent=msg;
-  t.style.cssText='position:fixed;bottom:16px;right:16px;background:var(--accent);color:#0d0f12;font-family:var(--font);font-weight:700;font-size:12px;padding:7px 13px;border-radius:5px;z-index:999;transform:translateY(10px) scale(.97);opacity:0;transition:transform .24s cubic-bezier(.22,.61,.36,1),opacity .2s ease;';
+  t.className='toast'; t.setAttribute('role','status');
   document.body.appendChild(t);
-  requestAnimationFrame(()=>{ t.style.transform='translateY(0) scale(1)'; t.style.opacity='1'; });
+  requestAnimationFrame(()=>t.classList.add('show'));
   setTimeout(()=>{
-    t.style.transform='translateY(8px) scale(.98)';
-    t.style.opacity='0';
+    t.classList.remove('show');
     setTimeout(()=>t.remove(),220);
-  },1800);
+  },Math.max(2200, msg.length*55));
 }
 
 // ═══════════════════════════════════════════
@@ -5078,7 +5118,7 @@ async function doSignup() {
       'Sign up'
     );
     if(error) { setAuthError(error.message); return; }
-    setAuthError('✓ Check your email to confirm your account, then sign in.');
+    setAuthError('Check your email to confirm your account, then sign in.');
     switchAuthTab('login');
   } catch(err) {
     setAuthError(err?.message || 'Sign up failed. Please try again.');
@@ -5145,8 +5185,8 @@ function showApp(user) {
   currentUser = user;
   ge('authScreen').classList.add('hidden');
   ge('userBadge').style.display  = 'flex';
-  ge('syncBtn').style.display    = 'inline-block';
-  ge('signOutBtn').style.display = 'inline-block';
+  ge('syncBtn').style.display    = 'flex';
+  ge('signOutBtn').style.display = 'flex';
   ge('userEmail').textContent    = user.email;
   // Overlay is dismissed by startup() after initApp() completes
 }
@@ -5253,10 +5293,10 @@ function _doSync(showFeedback=false) {
 
 async function saveToCloud(showFeedback) {
   if(!supa || !currentUser) return { ok:false };
-  if(testMode) { if(showFeedback) toast('🧪 Test version: nothing is saved'); return { ok:false }; }
+  if(testMode) { if(showFeedback) toast('Test version: nothing is saved'); return { ok:false }; }
 
   const btn = ge('syncBtn');
-  if(btn) { btn.textContent='⟳ Syncing…'; btn.disabled=true; }
+  if(btn) { ge('syncBtnText').textContent='Syncing…'; btn.disabled=true; }
   syncChip('syncing','Syncing…');
   progressStart();
 
@@ -5283,15 +5323,15 @@ async function saveToCloud(showFeedback) {
   }
 
   progressDone();
-  if(btn) { btn.textContent='⟳ Sync'; btn.disabled=false; }
+  if(btn) { ge('syncBtnText').textContent='Sync now'; btn.disabled=false; }
 
   if(error) {
     console.error('Supabase sync error:', error.message || error);
-    syncChip('err','✕ Sync failed', 4000);
-    if(showFeedback) toast('✕ Sync failed: '+(error.message || 'Network or server error'));
+    syncChip('err','Sync failed', 4000);
+    if(showFeedback) toast('Sync failed: '+(error.message || 'Network or server error'));
   } else {
-    syncChip('ok','✓ Synced', 2000);
-    if(showFeedback) toast('✓ Synced to cloud!');
+    syncChip('ok','Synced', 2000);
+    if(showFeedback) toast('Synced to cloud!');
   }
   return { ok:!error, duplicateOrder: error?.code==='23505' && /sales_ebay_order_once/.test(error.message||'') };
 }
@@ -5396,9 +5436,9 @@ async function bootSignedInSession(session, source='unknown') {
     const loaded = await loadFromSupabaseWithRetry();
     if(!loaded) {
       console.warn(`Cloud load failed during startup (source: ${source}); using local data fallback.`);
-      syncChip('err','⚠ Using local data', 3500);
+      syncChip('err','Using local data', 3500);
     } else {
-      syncChip('ok','✓ Up to date', 2000);
+      syncChip('ok','Up to date', 2000);
     }
     refreshAll();
     showExtensionFind();
@@ -5489,7 +5529,7 @@ function initApp() {
       startupResolved = true;
       clearTimeout(startupGuardTimer);
       dismissOverlay();
-      syncChip('err', '⚠ Network issue — staying signed in', 3500);
+      syncChip('err', 'Network issue — staying signed in', 3500);
       return;
     }
     const overlay = ge('loadingOverlay');

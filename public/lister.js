@@ -7,69 +7,69 @@
 
   const CSS = `
   .ls{--ls-gap:8px;}
-  .ls input:not([type=checkbox]):not([type=file]),.ls select,.ls textarea{background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:12px;padding:6px 8px;border-radius:5px;outline:none;width:100%;min-width:0;}
+  .ls input:not([type=checkbox]):not([type=file]),.ls select,.ls textarea{background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:13.5px;padding:6px 8px;border-radius:5px;outline:none;width:100%;min-width:0;}
   .ls textarea{resize:vertical;line-height:1.5;}
   .ls input:focus,.ls select:focus,.ls textarea:focus{border-color:var(--accent);}
   .ls input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;cursor:pointer;}
   .ls button:disabled,.ls input:disabled,.ls select:disabled{opacity:.5;cursor:not-allowed;}
   .ls .btn-ghost{color:var(--text2);}
   .ls a{color:var(--accent-light);}
-  .ls-note{font-size:11px;line-height:1.55;color:var(--text2);}
-  .ls-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid var(--border2);background:var(--surface);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.5;}
+  .ls-note{font-size:13px;line-height:1.55;color:var(--text2);}
+  .ls-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid var(--border2);background:var(--surface);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.5;}
   .ls-bar > :first-child{flex:1 1 240px;min-width:0;}
   .ls-bar.warn{border-color:var(--yellow);background:var(--yellow-dim);}
   .ls-bar.bad{border-color:var(--red);background:var(--red-dim);}
   .ls-bar.good{border-color:var(--accent);background:var(--accent-dim);}
-  .ls-red{background:var(--red-dim);color:#d08a8a;border:1px solid var(--red);}
+  .ls-red{background:var(--red-dim);color:var(--red-light);border:1px solid var(--red);}
   .ls-acts{display:flex;flex-wrap:wrap;gap:7px;align-items:center;}
   .ls-file{position:relative;overflow:hidden;display:inline-block;}
   .ls .ls-file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0;}
   .ls-file input:disabled{cursor:not-allowed;}
   .ls-file.off{opacity:.5;}
   .ls-head,.ls-row{display:grid;grid-template-columns:20px 40px minmax(180px,1fr) 76px 56px 76px 78px 146px 92px 34px;gap:var(--ls-gap);align-items:center;}
-  .ls-head{padding:0 11px 5px;font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;}
+  .ls-head{padding:0 11px 5px;font-size:11.5px;color:var(--text2);}
   .ls-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;margin-bottom:6px;}
   .ls-item.open{border-color:var(--border2);}
-  .ls-pic{width:40px;height:40px;border-radius:4px;border:1px solid var(--border2);background:var(--surface2);object-fit:cover;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:14px;}
+  .ls-pic{width:40px;height:40px;border-radius:4px;border:1px solid var(--border2);background:var(--surface2);object-fit:cover;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:15px;}
   .ls-title{position:relative;min-width:0;}
   .ls-title input{padding-right:46px !important;}
-  .ls-count{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--text2);pointer-events:none;}
-  .ls-count.over{color:#d08a8a;font-weight:700;}
-  .ls-f > span:first-child{display:none;font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
-  .ls-num{font-weight:700;font-size:12px;}
-  .ls-pos{color:var(--accent-light);} .ls-neg{color:#d08a8a;}
-  .ls-chip{display:inline-block;font-size:10px;font-weight:600;padding:3px 7px;border-radius:4px;background:var(--surface3);color:var(--text2);white-space:nowrap;}
+  .ls-count{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--text2);pointer-events:none;}
+  .ls-count.over{color:var(--red-light);font-weight:700;}
+  .ls-f > span:first-child{display:none;font-size:12px;color:var(--text2);margin-bottom:3px;}
+  .ls-num{font-weight:700;font-size:13.5px;}
+  .ls-pos{color:var(--accent-light);} .ls-neg{color:var(--red-light);}
+  .ls-chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 7px;border-radius:4px;background:var(--surface3);color:var(--text2);white-space:nowrap;}
   .ls-chip.ok,.ls-chip.live{background:var(--accent-dim);color:var(--accent-light);}
   .ls-chip.fix,.ls-chip.publishing,.ls-chip.queued{background:var(--yellow-dim);color:var(--yellow-light);}
-  .ls-chip.failed{background:var(--red-dim);color:#d08a8a;}
+  .ls-chip.failed{background:var(--red-dim);color:var(--red-light);}
   .ls-open{width:34px;height:30px;padding:0 !important;}
   .ls-more{border-top:1px solid var(--border);margin-top:9px;padding-top:11px;display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;}
   .ls-more > .wide{grid-column:1 / -1;}
-  .ls-h{font-size:11px;font-weight:700;color:var(--text);margin-bottom:6px;}
-  .ls-l{display:block;font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+  .ls-h{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;}
+  .ls-l{display:block;font-size:12px;color:var(--text2);margin-bottom:3px;}
   .ls-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
-  .ls-spec{display:grid;grid-template-columns:minmax(90px,2fr) 3fr 30px;gap:6px;align-items:center;margin-bottom:5px;font-size:11px;color:var(--text2);overflow-wrap:anywhere;}
+  .ls-spec{display:grid;grid-template-columns:minmax(90px,2fr) 3fr 30px;gap:6px;align-items:center;margin-bottom:5px;font-size:13px;color:var(--text2);overflow-wrap:anywhere;}
   .ls-spec .need{color:var(--yellow-light);font-weight:600;}
   .ls-x{width:30px;height:28px;padding:0 !important;}
-  .ls-list{margin:0;padding-left:16px;font-size:11px;line-height:1.6;color:var(--text2);}
-  .ls-check{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.5;color:var(--text2);padding:4px 0;cursor:pointer;}
+  .ls-list{margin:0;padding-left:16px;font-size:13px;line-height:1.6;color:var(--text2);}
+  .ls-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;color:var(--text2);padding:4px 0;cursor:pointer;}
   .ls-photos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
-  .ls-ph{width:76px;font-size:10px;color:var(--text2);text-align:center;}
+  .ls-ph{width:76px;font-size:12px;color:var(--text2);text-align:center;}
   .ls-ph img{width:76px;height:76px;object-fit:cover;border-radius:5px;border:1px solid var(--border2);display:block;margin-bottom:3px;}
   .ls-ph.first img{border-color:var(--accent);}
-  .ls-ph .btn{padding:3px 6px;font-size:10px;}
+  .ls-ph .btn{padding:3px 6px;font-size:12px;}
   .ls-det{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;}
-  .ls-det > summary{cursor:pointer;padding:11px 12px;font-size:12px;font-weight:700;color:var(--text);}
+  .ls-det > summary{cursor:pointer;padding:11px 12px;font-size:13.5px;font-weight:700;color:var(--text);}
   .ls-det > div{padding:0 12px 12px;}
   .ls-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;}
-  .ls-wrap td{padding:7px 11px;font-size:12px;border-bottom:1px solid var(--border);}
+  .ls-wrap td{padding:7px 11px;font-size:13.5px;border-bottom:1px solid var(--border);}
   .ls-prog{height:5px;border-radius:3px;background:var(--surface3);overflow:hidden;margin:8px 0;}
   .ls-prog div{height:100%;background:var(--accent);transition:width .3s;}
   .ls-sel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:9px;}
   .ls-sel select{width:auto;max-width:190px;}
-  .ls-modal-text{font-size:12px;line-height:1.6;color:var(--text);}
+  .ls-modal-text{font-size:13.5px;line-height:1.6;color:var(--text);}
   .ls-modal-text p{margin-bottom:9px;}
-  .ls-big{font-size:15px;font-weight:700;color:var(--text);}
+  .ls-big{font-size:16px;font-weight:700;color:var(--text);}
   @media (max-width:900px){
     .ls-head{display:none;}
     .ls-row{grid-template-columns:20px 44px repeat(3,minmax(0,1fr));align-items:end;}
@@ -89,7 +89,7 @@
     .ls-spec{grid-template-columns:minmax(80px,2fr) 3fr 38px;}
     .ls-check{padding:7px 0;}
     .ls-ph .btn{min-height:36px;min-width:36px;}
-    .ls-note,.ls-list,.ls-check{font-size:12px;}
+    .ls-note,.ls-list,.ls-check{font-size:13.5px;}
     .ls-sel select{max-width:none;flex:1 1 140px;}
   }`;
 
@@ -267,7 +267,7 @@
         : bar('', 'Publish one listing first. After you have checked it on eBay, you can unlock publishing many at once.'));
     }
     if (!a) out.push(bar('warn', 'You are viewing all accounts together. Choose one account at the top to add, change or publish listings.'));
-    else if (!blocked && !A.ebay(a.id)) out.push(bar('warn', `${tag(a)} is not connected to eBay. You can prepare drafts now. To add photos or publish, connect it with ⟳ eBay at the top.`));
+    else if (!blocked && !A.ebay(a.id)) out.push(bar('warn', `${tag(a)} is not connected to eBay. You can prepare drafts now. To add photos or publish, connect it with eBay at the top.`));
 
     const run = S.run;
     if (run) {
@@ -482,7 +482,7 @@
     const m = S.modal, el = $('#ls-modal');
     el.classList.toggle('open', !!m);
     if (!m) { el.innerHTML = ''; return; }
-    el.innerHTML = `<div class="modal" style="width:520px;"><div class="modal-header"><div class="modal-title" id="ls-modal-title">${esc(m.title)}</div>${m.busy ? '' : '<button type="button" class="modal-close" data-do="closemodal" aria-label="Close">×</button>'}</div>
+    el.innerHTML = `<div class="modal" style="width:520px;"><div class="modal-header"><div class="modal-title" id="ls-modal-title">${esc(m.title)}</div>${m.busy ? '' : '<button type="button" class="modal-close" data-do="closemodal" aria-label="Close">' + FLPages.icon('x') + '</button>'}</div>
       <div class="modal-body ls-modal-text">${m.body}${m.type ? `<label for="ls-typed" style="display:block;margin:6px 0 4px;">Type <b>${esc(m.type)}</b> to confirm</label><input id="ls-typed" autocomplete="off" autocapitalize="off" spellcheck="false">` : ''}</div>
       <div class="modal-footer">${m.busy ? '' : `<button type="button" class="btn btn-ghost" data-do="closemodal">${m.ok ? 'Cancel' : 'Close'}</button>`}${m.ok ? `<button type="button" class="btn ${m.danger ? 'ls-red' : 'btn-primary'}" data-do="modalok"${m.type || m.busy || m.off ? ' disabled' : ''}>${esc(m.ok)}</button>` : ''}</div></div>`;
     if (!m.busy) (el.querySelector('#ls-typed') || el.querySelector('.modal-footer .btn'))?.focus();
@@ -578,7 +578,7 @@
     const a = current();
     if (!a) return;
     if (!canSave()) return openModal({ title: 'Not possible yet', body: `<p>${esc(A.whyNot() || 'This page needs the database upgrade first.')} Nothing can be published until then.</p>` });
-    if (!A.ebay(a.id)) return openModal({ title: `${a.name} is not connected`, body: '<p>Connect this account with ⟳ eBay at the top, then come back.</p>' });
+    if (!A.ebay(a.id)) return openModal({ title: `${a.name} is not connected`, body: '<p>Connect this account with eBay at the top, then come back.</p>' });
     await save();
     const chosen = inView().filter(i => editable(i) && S.sel.has(i.id));
     if (chosen.some(i => S.dirty.has(i.id) || S.unsaved.has(i.id))) return openModal({ title: 'Not saved yet', body: '<p>Some of these changes are not saved. Check your connection and try again.</p>' });
@@ -952,7 +952,7 @@
   }
 
   FLPages.register({
-    id: 'lister', title: 'Lister', icon: '🏷',
+    id: 'lister', title: 'Lister', icon: 'tag',
     render(el, app) {
       A = app;
       const who = app.accounts().map(a => a.id).sort()[0] || '';
