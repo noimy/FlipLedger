@@ -1,5 +1,5 @@
 /**
- * Finds an eBay product on Amazon, in tabs behind the page that close again. The panel and FlipLedger both use it.
+ * Finds an eBay product on Amazon, in tabs behind the page that close again. The panel and the finder page both use it.
  * One page at a time with a pause in between. A robot check stops the search and is left to the person.
  * Needs FLMatch (match.js).
  */
@@ -47,7 +47,7 @@
     return pa.filter(p => pb.some(q => p.filter((bit, n) => bit !== q[n]).length <= 5)).length;
   }
 
-  /** One photo, small, as a data: address. FlipLedger can't read these two sites' pictures itself. */
+  /** One photo, small, as a data: address, for the model in photos.js. */
   async function photo(url) {
     if (!OURS.test(url)) return null;
     const blob = await picture(small(url)), bytes = new Uint8Array(await blob.arrayBuffer());
@@ -58,7 +58,7 @@
 
   // ── Reading a page behind the one in front ────────────────
   async function read(url, windowId) {
-    if (/^https:\/\/www\.amazon\.com\//.test(url)) await sleep(Math.max(0, last + PAUSE - Date.now()));
+    await sleep(Math.max(0, last + PAUSE - Date.now()));
     const tab = await chrome.tabs.create({ url, active: false, windowId });
     let stay = false;
     try {
@@ -70,13 +70,13 @@
   }
 
   const known = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)));
-  /** Everything on the first page of Amazon, best match first: { state: 'found', ranked } or { state: 'none' | 'check' | 'error', site }. */
-  async function search(item, windowId, by) {
+  /** Everything on the first page of these Amazon searches, best match first: { state: 'found', ranked } or { state: 'none' | 'check' | 'error' }. */
+  async function search(item, urls, windowId) {
     const seen = new Map();
-    for (const s of M.searches(item).filter(s => by.includes(s.by))) {
-      const got = await read(s.url, windowId);
-      if (got?.kind === 'check') return { state: 'check', site: 'amazon' };
-      if (got?.site !== 'amazon') return { state: 'error', site: 'amazon' };
+    for (const url of urls) {
+      const got = await read(url, windowId);
+      if (got?.kind === 'check') return { state: 'check' };
+      if (got?.site !== 'amazon') return { state: 'error' };
       for (const i of got.items || []) if (!seen.has(i.id)) seen.set(i.id, i);
     }
     const first = M.rank(item, [...seen.values()]).slice(0, 24).map(x => x.item), pictures = await distances(item, first);
@@ -84,30 +84,31 @@
   }
   /** For the panel: { state: 'found', item, match } from the search page alone. */
   async function find(item, { windowId } = {}) {
-    const got = await search(item, windowId, ['name']);
+    const got = await search(item, [M.searches(item)[0].url], windowId);
     if (got.state !== 'found') return got;
     const best = M.best(got.ranked);
     return best ? { state: 'found', ...best } : { state: 'none' };
   }
 
-  // ── For FlipLedger, which goes through the results one by one ──
-  /** Reads the eBay listing, then lists what Amazon shows for it. from: what FlipLedger knows, in case eBay can't show it. */
-  async function list(from, windowId) {
-    let item = { site: 'ebay', url: '', price: null, shipping: null, photos: [], codes: [], ...from };
-    if (from.id) {
-      const got = await read('https://www.ebay.com/itm/' + from.id, windowId);
-      if (got?.kind === 'check') return { state: 'check', site: 'ebay' };
-      if (got?.kind === 'item' && got.item.id === from.id) item = { ...item, ...known(got.item), read: true };
-    }
-    if (!item.title) return { state: 'error', site: 'ebay' };
-    if (!item.photos.length && item.image) item.photos = [item.image];
-    const got = await search(item, windowId, ['name', 'barcode']);
-    return got.state === 'found' ? { ...got, ebay: item } : got;
+  // ── For the finder page, which looks closer ───────────────
+  /** What is on an eBay page of results: { state: 'found', items } */
+  async function results(url, windowId) {
+    const got = await read(url, windowId);
+    return got?.kind === 'check' ? { state: 'check' } : got?.kind === 'list' ? { state: 'found', items: got.items } : got?.site === 'ebay' ? { state: 'none', items: [] } : { state: 'error' };
   }
-  /** Opens one Amazon product and compares everything on its page. ebay and item: as list() gave them. */
+  /** Reads the eBay listing. What was known before is kept where the page doesn't say, or can't be shown. */
+  async function listing(from, windowId) {
+    let ebay = { photos: [], codes: [], ...from };
+    const got = await read('https://www.ebay.com/itm/' + from.id, windowId);
+    if (got?.kind === 'check') return { state: 'check' };
+    if (got?.kind === 'item' && got.item.id === from.id) ebay = { ...ebay, ...known(got.item), read: true };
+    if (!ebay.photos.length && ebay.image) ebay.photos = [ebay.image];
+    return { state: 'found', ebay };
+  }
+  /** Opens one Amazon product and compares everything on its page. */
   async function open(ebay, item, windowId) {
     const got = await read('https://www.amazon.com/dp/' + item.id, windowId);
-    if (got?.kind === 'check') return { state: 'check', site: 'amazon' };
+    if (got?.kind === 'check') return { state: 'check' };
     if (got?.kind !== 'item' || got.item.id !== item.id) return { state: 'none' };
     const full = { ...item, ...known(got.item) };
     if (/unavailable/i.test(full.stock || '')) full.price = null;
@@ -116,5 +117,5 @@
     return { state: 'found', item: full, match: M.compare(ebay, full, alike, await samePhotos(ebay, full)) };
   }
 
-  root.FLFinder = { distances, find, list, open, photo };
+  root.FLFinder = { distances, find, results, listing, search, open, photo };
 })(globalThis);

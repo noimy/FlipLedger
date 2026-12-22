@@ -91,6 +91,20 @@
     return top ? able.filter(x => x.match.level === top.match.level && x.match.score >= top.match.score - 5).reduce((a, b) => (total(b.item) < total(a.item) ? b : a)) : null;
   }
 
+  /**
+   * 'yes', 'no' or 'ask'. match: from compare(). scores: how alike the photos are to the model, 0 to 1, for each of theirs.
+   * From trying it on real listing photos: other products scored 0.32 or less, lookalikes 0.5 to 0.8, the same photo 0.94 and up.
+   * Yes takes more than a photo: sellers use one photo for several sizes and packs, so nothing may speak against it.
+   */
+  const SAME = 0.94, OTHER = 0.45, KIND = 0.6;
+  function decide(match, scores) {
+    const top = scores.length ? Math.max(...scores) : null, twins = scores.filter(s => s >= SAME).length;
+    if (match.level === 'exact') return 'yes';
+    if (top !== null && ((top < OTHER && match.score < 65) || (top < KIND && match.level === 'different'))) return 'no';
+    if (top === null && match.level === 'different') return 'no';
+    return !match.against && twins && (twins > 1 || match.level === 'likely') ? 'yes' : 'ask';
+  }
+
   const LABEL = { exact: 'Exact match', likely: 'Likely match', unsure: 'Not sure', different: 'Probably something else' };
 
   /** What to look for on the other site: by name, and by barcode or model number if the page has one. */
@@ -100,6 +114,11 @@
     if (item.codes?.length) out.push({ by: 'barcode', url: on(item.codes[0]) });
     if (part) out.push({ by: 'model number', url: on(`${item.brand || ''} ${part}`.trim()) });
     return out;
+  }
+  /** The first words only, for when the whole title finds nothing: sellers fill titles with words nobody else uses. '' if it is short already. */
+  function shortSearch(item) {
+    const all = R.cleanPhrase(item.title).split(' ');
+    return all.length > 6 ? R.amazonLink(all.slice(0, 5).join(' ')) : '';
   }
   /** seller: a username, or "str/<shop>". Sold items can only be looked up by username: '' for a shop. */
   function sellerLink(seller, sold) {
@@ -129,5 +148,5 @@
   const listCsv = items => csv([['Title', 'Price', 'Shipping', 'Image', 'Link', 'Seller', 'Sold'], ...items.map(i => [i.title, i.price ?? '', i.shipping ?? '', i.image, i.url, i.seller || '', i.sold || ''])]);
   const foundCsv = found => csv([['Title', 'Match', 'Cost', 'Your price', 'Shipping you pay', 'Profit', 'eBay link', 'Buy link', 'Saved'], ...found.map(f => [f.ebay?.title || f.amazon?.title || '', f.confidence, f.cost ?? '', f.price ?? '', f.shipping ?? '', f.profit ?? '', f.ebay?.url || '', f.amazon?.url || '', f.at])]);
 
-  root.FLMatch = { LABEL, measures, compare, rank, best, searches, sellerLink, total, demand, csv, listCsv, foundCsv };
+  root.FLMatch = { LABEL, measures, compare, rank, best, decide, searches, shortSearch, sellerLink, total, demand, csv, listCsv, foundCsv };
 })(globalThis);

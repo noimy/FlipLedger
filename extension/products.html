@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product finder · FlipLedger</title>
+<link rel="icon" href="icons/icon48.png">
+<style>
+  :root{
+    --bg:#0b0c0e;--surface:#121417;--surface2:#181b1f;--border:#22262c;--border2:#2e333b;--btn:#eceef1;--on:#111316;
+    --accent:#2f9e70;--green:#4cc38f;--red:#f07f7f;--yellow:#d9b45b;--yellow-dim:rgba(217,180,91,.10);
+    --text:#eceef1;--text2:#a9b0ba;--font:Geist,Inter,system-ui,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  [hidden]{display:none !important;}
+  html{background:var(--bg);color-scheme:dark;}
+  body{background:var(--bg);color:var(--text);font:14px/1.45 var(--font);}
+  *:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+  a{color:inherit;}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);}
+  .bar{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  .bar img{width:24px;height:24px;border-radius:6px;}
+  h1{font-size:17px;font-weight:650;margin-right:auto;}
+  main{max-width:1240px;margin:0 auto;padding:22px 24px 60px;display:flex;flex-direction:column;gap:18px;}
+  h2{font-size:15px;font-weight:650;}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;}
+  .setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;}
+  .dim{color:var(--text2);font-size:13px;}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .note{background:var(--yellow-dim);color:var(--yellow);border-radius:8px;padding:10px 14px;}
+  textarea,input[type=number]{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;color:var(--text);font:inherit;padding:8px 10px;}
+  textarea{height:112px;resize:vertical;margin:6px 0 8px;}
+  input[type=number]{height:36px;} input::-webkit-inner-spin-button{-webkit-appearance:none;}
+  .rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px 12px;margin-top:8px;}
+  .rules label{font-size:12.5px;color:var(--text2);display:flex;flex-direction:column;gap:4px;justify-content:flex-end;}
+  button,.btn{height:36px;border:1px solid var(--border2);border-radius:7px;background:var(--surface2);color:var(--text);font:inherit;font-size:13px;font-weight:600;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;}
+  button:hover,.btn:hover{border-color:#4a515c;}
+  button.main{background:var(--btn);border-color:var(--btn);color:var(--on);} button.main:hover{background:#fff;}
+  button.quiet{background:none;border-color:transparent;color:var(--text2);padding:0 8px;} button.quiet:hover{color:var(--text);}
+  button:disabled{opacity:.45;cursor:default;}
+  nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--border);}
+  nav button{background:none;border:none;border-bottom:2px solid transparent;border-radius:0;color:var(--text2);padding:0 12px;height:40px;font-size:14px;}
+  nav button[aria-selected=true]{color:var(--text);border-color:var(--text);}
+  nav b{font-weight:600;color:var(--text2);margin-left:6px;font-variant-numeric:tabular-nums;}
+  .list{border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden;}
+  .find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 150px auto;gap:18px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border);}
+  .find:last-child{border-bottom:none;}
+  .side{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;}
+  .side img,.nopic{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:7px;} .nopic{background:var(--surface2);}
+  .name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-weight:500;text-decoration:none;} a.name:hover{text-decoration:underline;}
+  .num{font-variant-numeric:tabular-nums;} .big{font-size:20px;font-weight:650;} .up{color:var(--green);} .down{color:var(--red);}
+  .empty{padding:40px 20px;text-align:center;color:var(--text2);}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:14px 0;} .pair .shot{width:100%;height:300px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:6px 0 8px;}
+  .more{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-bottom:8px;} .more img{width:100%;height:110px;object-fit:contain;background:#fff;border-radius:6px;}
+  ul{list-style:none;font-size:13px;color:var(--text2);margin-top:6px;} li.bad{color:var(--red);}
+  @media (max-width:820px){
+    .bar,main{padding-left:14px;padding-right:14px;} .setup{grid-template-columns:1fr;} .find{grid-template-columns:1fr;gap:10px;} .pair{gap:10px;} .pair .shot{height:170px;}
+  }
+</style>
+</head>
+<body>
+<header><div class="bar"><img src="icons/icon48.png" alt=""><h1>Product finder</h1><span class="dim" id="status" role="status"></span><div class="row" id="run"></div></div></header>
+<main>
+  <div class="note" id="trouble" role="alert" hidden></div>
+  <section class="panel setup">
+    <div>
+      <h2><label for="words">What to look for on eBay</label></h2>
+      <textarea id="words" spellcheck="false" placeholder="One search on each line, for example&#10;drawer organizer&#10;@seller_name"></textarea>
+      <div class="dim">Start searches eBay for each line and keeps the 10 best sellers of each. @ and a name looks through one seller. Leave it empty to go on with the products that are waiting.</div>
+    </div>
+    <div><h2>What counts as worth selling</h2><div class="rules" id="rules"></div></div>
+  </section>
+  <section class="panel" id="question" aria-label="Is this the same product?" hidden></section>
+  <section>
+    <nav role="tablist" id="tabs"></nav>
+    <div id="list" style="margin-top:14px"></div>
+  </section>
+  <p class="dim">Amazon items can only be listed once you have them in hand: eBay does not allow buying from Amazon after the sale and sending it to your buyer. Profit is after eBay fees and the sales tax you pay, without returns. Amazon's terms don't allow automated reading, so using this is your choice.</p>
+</main>
+<script src="profit-core.js"></script>
+<script src="research-core.js"></script>
+<script src="ui.js"></script>
+<script src="match.js"></script>
+<script src="finder.js"></script>
+<script src="finds.js"></script>
+<script src="runner.js"></script>
+<script src="photos.js"></script>
+<script src="products.js"></script>
+</body>
+</html>
