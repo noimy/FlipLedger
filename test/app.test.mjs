@@ -1,4 +1,5 @@
 // Run with:  npm test
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeCloud } from './fake-cloud.mjs';
@@ -349,4 +350,16 @@ test('an account that still has listings or orders in the cloud can\'t be remove
   cloud.offline = false; cloud.keep = [];
   await remove(); await app.sync();
   assert.deepEqual(app.json('accounts.map(a=>a.name)'), ['AirPods']);
+});
+
+test('the app to install: its file and icons are there, and the button is only for computers', async () => {
+  const at = f => new URL('../public/' + f, import.meta.url), html = fs.readFileSync(at('index.html'), 'utf8'), m = JSON.parse(fs.readFileSync(at('app.webmanifest'), 'utf8'));
+  assert.match(html, /<link rel="manifest" href="\/app\.webmanifest">/); assert.match(html, /<button id="installBtn" hidden/); assert.match(html, /#installBtn\[hidden\]\{display:none;\}/, 'the menu shows its buttons as flex, which would undo hidden');
+  assert.equal(m.display, 'standalone'); assert.equal(m.start_url, '/');
+  for (const i of m.icons) { const png = fs.readFileSync(at(i.src.slice(1))); assert.equal(png.toString('latin1', 1, 4), 'PNG'); assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), i.sizes); }
+  const code = html.match(/function onComputer\(\) \{[^]*?\n\}/)[0], on = navigator => new Function('navigator', code + '; return onComputer();')(navigator);
+  assert.equal(on({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/150', userAgentData: { mobile: false }, maxTouchPoints: 10 }), true, 'also a laptop with a touch screen');
+  assert.equal(on({ userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 9) Chrome/150 Mobile', userAgentData: { mobile: true } }), false);
+  assert.equal(on({ userAgent: 'Mozilla/5.0 (Linux; Android 16; Tablet) Chrome/150', userAgentData: { mobile: false } }), false);
+  assert.equal(on({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0) Mobile Safari' }), false); assert.equal(on({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X) Safari', maxTouchPoints: 5 }), false, 'an iPad');
 });
