@@ -1,15 +1,10 @@
 /**
  * Do two photos show the same product? A small free model (DINOv2 small, Apache 2.0, about 23 MB) runs in this browser.
  * No key and no cost. The photos stay on this computer; only the model itself is downloaded, the first time it is needed.
- *
- * What it can and can't do, from trying it on 28 real listing photos: other products scored 0.32 or less, lookalikes of
- * the same kind mostly 0.5 to 0.8, a very similar photo 0.9, and the same photo in another size 0.98. So a low score is a safe no, a very high
- * one supports a yes, and everything in between is a question for the person.
+ * photos.html runs it for the Chrome extension, which decides what the numbers mean (decide in extension/match.js).
  */
 (function (root) {
   'use strict';
-  const SAME = 0.94, OTHER = 0.45, KIND = 0.6;
-
   // The library's address has its version in it, and its contents are checked. It runs in a worker, which can't reach the page or its sign-in.
   const WORKER = `
     const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js', HASH = 'sha256-i1oxcfiHa6srGCCn1l64dijj0wu16oW53TmOdus03ss=';
@@ -51,17 +46,5 @@
     return a.length ? b.map(v => Math.max(...a.map(m => alike(m, v)))) : [];
   }
 
-  /**
-   * 'yes', 'no' or 'ask'. match: what the extension made of the titles, sizes, brands and barcodes. scores: from compare().
-   * Yes takes more than a photo: sellers use one photo for several sizes and packs, so nothing may speak against it.
-   */
-  function decide(match, scores) {
-    const top = scores.length ? Math.max(...scores) : null, twins = scores.filter(s => s >= SAME).length;
-    if (match.level === 'exact') return 'yes';
-    if (top !== null && ((top < OTHER && match.score < 65) || (top < KIND && match.level === 'different'))) return 'no';
-    if (top === null && match.level === 'different') return 'no';
-    return !match.against && twins && (twins > 1 || match.level === 'likely') ? 'yes' : 'ask';
-  }
-
-  root.FLPhotoCheck = { compare, decide, works: () => !broken };
+  root.FLPhotoCheck = { compare, works: () => !broken };
 })(globalThis);

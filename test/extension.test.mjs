@@ -7,9 +7,9 @@ import { createHash } from 'node:crypto';
 
 const file = f => new URL('../extension/' + f, import.meta.url);
 const text = f => fs.readFileSync(file(f), 'utf8');
-const ctx = vm.createContext({ URL, TextEncoder, btoa });
-for (const f of ['profit-core.js', 'research-core.js', 'clean.js', 'match.js']) vm.runInContext(text(f), ctx);
-const M = ctx.FLMatch;
+const box = {}, ctx = vm.createContext({ URL, URLSearchParams, TextEncoder, btoa, crypto: globalThis.crypto, chrome: { storage: { local: { get: async k => (k === null ? { ...box } : { [k]: box[k] }), set: async o => void Object.assign(box, structuredClone(o)), remove: async list => list.forEach(k => delete box[k]) } } } });
+for (const f of ['profit-core.js', 'research-core.js', 'clean.js', 'match.js', 'finds.js', 'runner.js']) vm.runInContext(text(f), ctx);
+const M = ctx.FLMatch, F = ctx.FLFinds, RUN = ctx.FLRunner, plain = v => JSON.parse(JSON.stringify(v));
 const { sourceOf, cleanUrl, cleanTitle, saveLink } = ctx.FLClean;
 const unpack = link => JSON.parse(Buffer.from(link.split('#save=')[1], 'base64url').toString('utf8'));
 
@@ -22,16 +22,18 @@ test('it may only see eBay and Amazon pages, and the tab it is clicked on', () =
   assert.deepEqual(m.externally_connectable, { matches: ['https://flipledger-seven.vercel.app/*'] }, 'only FlipLedger may ask it something');
   const id = [...createHash('sha256').update(Buffer.from(m.key, 'base64')).digest('hex').slice(0, 32)].map(c => String.fromCharCode(97 + parseInt(c, 16))).join('');
   assert.ok(fs.readFileSync(new URL('../public/extension-link.js', import.meta.url), 'utf8').includes(`'${id}'`), 'the app asks for the id that follows from the key');
-  for (const f of ['page.js', 'match.js', 'clean.js', 'background.js']) assert.doesNotMatch(text(f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|\.click\(|eval\(/, f + ' loads nothing and clicks nothing');
-  assert.doesNotMatch(text('panel.js'), /fetch\(/); assert.equal(text('finder.js').match(/fetch\(/g).length, 1, 'only the pictures that are compared');
-  for (const f of ['page.js', 'panel.js']) assert.doesNotMatch(text(f), /(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write|eval\(/, f + ' never turns text from a page into HTML');
-  assert.doesNotMatch(text('panel.js') + text('background.js') + text('finder.js'), /setInterval|chrome\.alarms/, 'no timers: a search starts from a click or from a product you open');
-  assert.doesNotMatch(text('panel.html'), /https?:\/\/|<script>|\son\w+=/, 'nothing loaded from elsewhere, no inline scripts (Chrome blocks them)');
+  for (const f of ['page.js', 'match.js', 'clean.js', 'background.js', 'finds.js', 'runner.js', 'photos.js', 'products.js', 'ui.js'].filter(f => f !== 'products.js')) assert.doesNotMatch(text(f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|\.click\(|eval\(/, f + ' loads nothing and clicks nothing');
+  assert.doesNotMatch(text('panel.js') + text('products.js'), /fetch\(/); assert.equal(text('finder.js').match(/fetch\(/g).length, 1, 'only the pictures that are compared');
+  for (const f of ['page.js', 'panel.js', 'products.js', 'ui.js', 'photos.js']) assert.doesNotMatch(text(f), /(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write|eval\(/, f + ' never turns text from a page into HTML');
+  assert.doesNotMatch(text('panel.js') + text('background.js') + text('finder.js') + text('products.js') + text('runner.js'), /setInterval|chrome\.alarms/, 'no timers: a search starts from a click or from a product you open');
+  for (const f of ['panel.html', 'products.html']) assert.doesNotMatch(text(f), /https?:\/\/|<script>|\son\w+=/, 'nothing loaded from elsewhere, no inline scripts (Chrome blocks them)');
+  assert.doesNotMatch(text('background.js'), /FLFinder|FLRunner|runner\.js|finder\.js/, 'FlipLedger can fill the list and read it, but never start a search');
+  assert.ok(fs.readFileSync(new URL('../public/photos.html', import.meta.url), 'utf8').includes(`chrome-extension://${id}'`), 'the photo page listens to this extension only');
   for (const [size, icon] of Object.entries(m.icons)) {
     const png = fs.readFileSync(file(icon));
     assert.equal(png.toString('latin1', 1, 4), 'PNG'); assert.equal(png.readUInt32BE(16), +size); assert.equal(png.readUInt32BE(20), +size);
   }
-  for (const f of [m.side_panel.default_path, m.background.service_worker, 'page.js', ...[...text('panel.html').matchAll(/src="([^"]+)"/g)].map(x => x[1])]) assert.ok(fs.existsSync(file(f)), f);
+  for (const f of [m.side_panel.default_path, m.background.service_worker, 'page.js', ...[...(text('panel.html') + text('products.html')).matchAll(/src="([^"]+)"/g)].map(x => x[1])]) assert.ok(fs.existsSync(file(f)), f);
 });
 
 test('the profit math and the title cleaning are the same files as in the app', () => {
@@ -74,6 +76,80 @@ test('the best match comes first, and the page order decides between equals', ()
   const items = [{ id: '1', title: 'Mug' }, { id: '2', title: LAMP }, { id: '3', title: 'Spoon' }, { id: '4', title: LAMP }];
   assert.deepEqual([...M.rank({ title: LAMP }, items)].map(x => x.item.id), ['2', '4', '1', '3']);
   assert.equal(M.rank({ title: LAMP }, items, new Map([['4', 1]]))[0].match.reasons.some(r => r.text === 'Same picture'), true);
+});
+
+test('the photo check: a clear no, a yes that takes more than a photo, and a question for the rest', () => {
+  const say = (level, score, against, scores) => M.decide({ level, score, against }, scores);
+  assert.equal(say('exact', 95, 0, []), 'yes', 'a barcode is enough');
+  assert.equal(say('likely', 70, 0, [0.3, 0.95]), 'yes'); assert.equal(say('unsure', 50, 0, [0.95, 0.96]), 'yes', 'two of the same photos');
+  assert.equal(say('unsure', 50, 0, [0.95]), 'ask'); assert.equal(say('likely', 70, 0, [0.91]), 'ask', 'a lookalike');
+  assert.equal(say('likely', 90, 0.5, [0.99, 0.99]), 'ask', 'the same photos in another color or pack'); assert.equal(say('unsure', 60, 1, [1, 1, 1]), 'ask', 'or in another size');
+  assert.equal(say('unsure', 50, 0, [0.3]), 'no'); assert.equal(say('likely', 80, 0, [0.3]), 'ask', 'nearly the same title: a person looks');
+  assert.equal(say('different', 20, 0, [0.55]), 'no'); assert.equal(say('different', 20, 0, [0.7]), 'ask');
+  assert.equal(say('likely', 80, 0, []), 'ask', 'never a yes without the photos'); assert.equal(say('different', 20, 0, []), 'no');
+});
+
+// ── The product finder ──────────────────────────────────────
+const RULES = { ...F.RULES };
+test('worth selling: profit after fees and the tax you pay, and both minimums count', () => {
+  const q = F.quote(RULES, 39.99, 17.49);
+  assert.equal(q.cost, 18.89, '17.49 and 8% tax'); assert.equal(q.profit, ctx.FLProfit.quote({ price: 39.99, cost: 18.89, salesTaxPct: 8 }).profit); assert.equal(q.good, true);
+  assert.equal(F.quote({ ...RULES, profit: 50 }, 39.99, 17.49).good, false); assert.equal(F.quote({ ...RULES, margin: 90 }, 39.99, 17.49).good, false);
+  assert.equal(F.quote(RULES, null, 5), null); assert.equal(F.quote(RULES, 20, null), null);
+  for (const price of [15, 22.5, 39.99, 120]) { const most = F.mostToPay(RULES, price); assert.ok(F.quote(RULES, price, most).good, 'the most it says still works at ' + price); assert.equal(F.quote(RULES, price, most + 0.03).good, false, 'and a little more does not'); }
+  assert.equal(F.mostToPay(RULES, 5), 0);
+  const f = { state: 'thin', sure: true, own: null, ebay: { price: 39.99, shipping: 0 }, item: { price: 17.49, shipping: 0 } };
+  assert.equal(F.settle(f, RULES).state, 'good'); assert.equal(F.settle({ ...f, sure: false }, RULES).state, 'ask'); assert.equal(F.settle({ ...f, own: 25 }, RULES).state, 'thin', 'your own price goes first');
+});
+test('winners: new, sold often, in the price range, and no risky brands', () => {
+  const item = more => ({ id: '1', title: 'Drawer Organizer Bamboo', price: 29.99, shipping: 0, sold: '1.2K+', ...more }), why = more => F.winner(item(more), RULES).why;
+  assert.equal(why(), ''); assert.equal(why({ sold: '9' }), 'too few sold'); assert.equal(why({ sold: '10+' }), ''); assert.equal(why({ sold: '' }), 'too few sold');
+  assert.equal(why({ used: true }), 'not new'); assert.equal(why({ abroad: true }), 'ships from abroad'); assert.equal(why({ price: 9 }), 'price outside your range'); assert.equal(why({ price: null }), 'no price');
+  assert.match(why({ title: 'Nike Air Shoes' }), /brand/); assert.match(why({ title: 'Vintage Lamp' }), /one of a kind/);
+  assert.deepEqual([...F.winners([item({ id: 'a', sold: '12' }), item({ id: 'b' }), item({ id: 'c', price: 500 })], RULES)].map(x => x.id), ['b', 'a'], 'the best seller first');
+  const u = new URL(F.searchLink('drawer & organizer', RULES)); assert.deepEqual([u.host, u.searchParams.get('_nkw'), u.searchParams.get('_udlo'), u.searchParams.get('LH_ItemCondition')], ['www.ebay.com', 'drawer & organizer', '15', '1000']);
+  assert.equal(new URL(F.searchLink('@some_shop', RULES)).searchParams.get('_ssn'), 'some_shop');
+});
+test('the list: only eBay products get in, once, and dropped ones stay out', async () => {
+  assert.deepEqual(plain(await F.add([{ id: '110000000001', title: ' A  lamp ', price: 20, image: 'javascript:x', own: 'x', extra: 1 }, { id: '110000000001', title: 'again' }, { id: '../x', title: 'x' }, { id: '110000000002', title: '' }, null])), { added: 1, known: 1, full: false });
+  const [f] = await F.all(); assert.deepEqual([f.ebay.title, f.ebay.image, f.own, f.state, f.ebay.url], ['A lamp', '', null, 'new', 'https://www.ebay.com/itm/110000000001']);
+  await F.put({ ...f, state: 'dropped' }); assert.equal((await F.add([{ id: '110000000001', title: 'A lamp' }])).added, 0);
+  await F.add(Array.from({ length: 700 }, (_, n) => ({ id: String(120000000000 + n), title: 'x' }))); assert.equal((await F.all()).length, 600, 'it never grows past its limit');
+  assert.ok(!(await F.all()).some(x => x.id === '110000000001'), 'a finished one makes room'); await F.remove((await F.all()).map(x => x.id)); assert.equal((await F.all()).length, 0);
+});
+
+/** A made-up shelf: what Amazon shows for a search, and what each product's own page says. */
+function looking(shelf, more = {}) {
+  const opened = [], searched = [], item = id => ({ id, site: 'amazon', url: 'https://www.amazon.com/dp/' + id, title: id, image: 'i' + id, photos: ['i' + id], shipping: 0, price: shelf[id].price });
+  const match = id => ({ level: shelf[id].level, score: shelf[id].score ?? 60, against: 0, reasons: [] });
+  const site = {
+    listing: async e => ({ state: 'found', ebay: { ...e, photos: ['mine'] } }), search: async (e, urls) => { searched.push(urls.length); return { state: 'found', ranked: Object.keys(shelf).map(id => ({ item: item(id), match: { ...match(id), level: shelf[id].level === 'exact' ? 'likely' : shelf[id].level } })) }; },
+    open: async (e, i) => { opened.push(i.id); return shelf[i.id].gone ? { state: 'none' } : { state: 'found', item: item(i.id), match: match(i.id) }; }, ...more,
+  };
+  const photos = async (mine, theirs) => theirs.map(u => shelf[u.slice(1)].alike ?? 0.7);
+  return { opened, searched, go: (f, extra) => RUN.look(f, { site, photos, rules: RULES, ...extra }) };
+}
+const FIND = { id: '110000000001', state: 'new', own: null, ebay: { site: 'ebay', id: '110000000001', title: 'Desk Lamp', price: 39.99, shipping: 0 } };
+test('one product from start to end: a clear no and a price without profit are never opened', async () => {
+  const w = looking({ WRONG: { price: 5, level: 'unsure', alike: 0.1 }, DEAR: { price: 38, level: 'likely', alike: 0.99 }, GONE: { price: 12, level: 'likely', score: 90, alike: 0.96, gone: true }, RIGHT: { price: 17.49, level: 'exact', alike: 0.9 } });
+  const f = await w.go(FIND); assert.deepEqual(w.opened, ['GONE', 'RIGHT']); assert.deepEqual([f.state, f.item.id, f.cost, f.match.level], ['good', 'RIGHT', 18.89, 'exact']);
+  const dear = await looking({ DEAR: { price: 38, level: 'likely', alike: 0.99 } }).go(FIND); assert.deepEqual([dear.state, dear.item.id], ['thin', 'DEAR']); assert.ok(dear.profit < 5);
+  const none = await looking({ WRONG: { price: 5, level: 'different', alike: 0.1 } }).go(FIND); assert.equal(none.state, 'none'); assert.match(none.why, /None of 1/);
+  assert.match((await looking({}).go({ ...FIND, ebay: { ...FIND.ebay, price: 5 } })).why, /Too cheap/);
+});
+test('a question stops at one result, a no goes on with the next one, and a yes makes it a match', async () => {
+  const w = looking({ A: { price: 15, level: 'unsure', score: 60 }, B: { price: 14, level: 'unsure', score: 50 } });
+  let f = await w.go(FIND); assert.deepEqual([f.state, f.item.id, w.opened.length], ['ask', 'A', 1]);
+  const yes = RUN.answer(f, true, RULES); assert.deepEqual([yes.state, yes.match.level, yes.item.id], ['good', 'likely', 'A']);
+  f = RUN.answer(f, false, RULES); assert.deepEqual([f.state, f.item], ['new', undefined]);
+  f = await w.go(f); assert.deepEqual([f.state, f.item.id], ['ask', 'B']); assert.equal(w.searched.length, 1, 'without searching again');
+  assert.equal(RUN.answer(f, false, RULES).state, 'none');
+});
+test('a robot check ends it at once, and stopping leaves nothing half done', async () => {
+  const shelf = { A: { price: 15, level: 'unsure' } }, check = async () => ({ state: 'check' });
+  for (const [step, where] of [['listing', 'ebay'], ['search', 'amazon'], ['open', 'amazon']]) { const f = await looking(shelf, { [step]: check }).go(FIND); assert.deepEqual([f.state, f.site], ['check', where], step); }
+  assert.equal(await looking(shelf).go(FIND, { stopped: () => true }), null);
+  const long = { ...FIND, ebay: { ...FIND.ebay, title: 'Adjustable Bamboo Kitchen Drawer Organizer Expandable Cutlery Tray Holder' } }, w = looking({}); await w.go(long); assert.equal(w.searched.length, 2, 'nothing found with every word: once more with the first five');
 });
 
 test('searches go to the other site, sellers to eBay, and nowhere else', () => {

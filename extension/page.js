@@ -111,7 +111,7 @@
       if (!title || price === null) continue;
       seen.add(id);
       const who = [...box.querySelectorAll('span, a')].map(shown).map(t => t.match(/^([\w.*-]{2,64})\s*(?:\([\d.,]+[KM]?\)\s*)?\d{1,3}(?:\.\d+)?%/)).find(Boolean);
-      items.push({ site, id, url: 'https://www.ebay.com/itm/' + id, title: title.slice(0, 300), image: picture(img), price, shipping: shippingIn(box), sold: soldIn(text), soldOn: soldDay(text), loose: !!fewer && !!(fewer.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING), seller: who ? who[1] : onPage });
+      items.push({ site, id, url: 'https://www.ebay.com/itm/' + id, title: title.slice(0, 300), image: picture(img), price, shipping: shippingIn(box), sold: soldIn(text), soldOn: soldDay(text), used: /\b(?:pre-owned|used|refurbished|open box|for parts|parts only)\b/i.test(text.replace(title, ' ')), abroad: /\b(?:from|located in)\s+(?:china|hong kong|taiwan|japan|india|korea|vietnam|thailand|united kingdom|canada|germany|israel|turkey|ukraine)\b/i.test(text.replace(title, ' ')), loose: !!fewer && !!(fewer.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING), seller: who ? who[1] : onPage });
     }
     return { site, kind: 'list', items, seller: onPage, sold: /[?&]LH_Sold=1\b/.test(location.search) };
   }

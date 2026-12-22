@@ -67,12 +67,15 @@ const PAGES = {
     <div id="corePriceDisplay_desktop_feature_div"><span class="a-price a-text-price"><span class="a-offscreen">$49.99</span></span><span class="a-price"><span class="a-offscreen">$17.49</span><span aria-hidden="true">$17<sup>49</sup></span></span></div><div id="mir-layout-DELIVERY_BLOCK">FREE delivery Tuesday, December 29</div><div id="availability">In Stock</div>
     <table id="productDetails_detailBullets_sections1"><tr><th>Item model number</th><td>BW-2040</td></tr><tr><th>UPC</th><td>712345678904</td></tr></table>`,
   'www.amazon.com/robot': '<title>Amazon.com</title><form method="get" action="/errors/validateCaptcha"><input id="captchacharacters"></form>',
+  'flipledger-seven.vercel.app/photos.html': fs.readFileSync(new URL('../public/photos.html', import.meta.url), 'utf8').replace(/<!DOCTYPE html>/, ''),
   'www.acme-supplies.test/p/1': '<title>Desk Lamp | Acme Supplies</title><h1>Desk Lamp</h1>',
 };
 const asked = [];
 function answer(url) {
   const u = new URL(url), page = PAGES[u.hostname + u.pathname], picture = PICTURES[(u.pathname.match(/\/(lampSmall|lamp|mug)[/.]/) || [])[1]];
   asked.push(u.hostname + u.pathname);
+  // Stands in for the model: a photo is read through the extension, and lamps look like lamps
+  if (u.pathname === '/photo-check.js') return { type: 'text/javascript', body: Buffer.from(`FLPhotoCheck = { works: () => true, compare: async (mine, theirs, get) => { for (const p of [...mine, ...theirs]) if (!/^data:image/.test(await get(p))) throw new Error('no photo ' + p); const lamp = s => /lamp/i.test(s); return theirs.map(t => (mine.some(m => lamp(m) === lamp(t)) ? 0.97 : 0.2)); } }`) };
   if (picture) return { type: 'image/png', body: picture };
   return { type: 'text/html; charset=utf-8', body: Buffer.from('<!DOCTYPE html><html><body>' + (page ?? '<title>empty</title>') + '</body></html>') };
 }
@@ -154,6 +157,7 @@ try {
   assert.equal(await P(`document.querySelectorAll('#main .item').length`), 3, 'the "Shop on eBay" filler is left out');
   assert.match(t, /Brightwell BW-2040[^\n]*White\s+\$39\.99 free shipping · 1\.2K\+ sold/); assert.match(t, /\nCoffee Mug 16 oz Blue Ceramic\s+\$8\.50 \+ \$5\.25 shipping · 14 sold/); assert.match(t, /Buy under \$\d/);
   assert.match(t, /<img src=x onerror=/); assert.equal(await P('window.hacked'), undefined);
+  assert.match(t, /1 of these look like winners/, 'the mug is too cheap and the shade has no sales'); await press('Add 1 to the finder'); await see('it was added', /1 added to the product finder/); await press('Add 1 to the finder'); await see('only once', /0 added to the product finder, 1 there already/);
   await shot('1-ebay-list'); step('eBay search: titles, prices, shipping and sold counts, and a nasty title stays text');
 
   await press('Find the first 3 on Amazon');
@@ -239,24 +243,38 @@ try {
   assert.equal(await inPage('FLExtension.hello()', SHOP), null, 'no other site gets an answer');
   await visit('https://flipledger-seven.vercel.app/?2'); await until('FlipLedger again', () => inPage('location.search === "?2" && location.host === "flipledger-seven.vercel.app" && document.readyState === "complete"')); await inPage(LINK + ';1');
   assert.deepEqual(await inPage('FLExtension.hello()'), { version: JSON.parse(fs.readFileSync(path.join(EXTENSION, 'manifest.json'), 'utf8')).version });
-  const frontTab = () => P('chrome.tabs.query({ active: true }).then(t => t[0].id)'), was = await frontTab(), open = await P(`chrome.tabs.query({}).then(t => t.length)`);
-  const got = await inPage("FLExtension.list({ id: '110000000001', title: 'Lamp', image: '' })");
-  assert.equal(got.state, 'found'); assert.deepEqual(got.ranked.map(x => x.item.id).sort(), ['B0TESTLMP1', 'B0TESTLMP2', 'B0TESTMUG1'], 'every result, also the ones that do not fit'); assert.equal(got.ranked[0].item.id, 'B0TESTLMP1');
-  assert.deepEqual([got.ebay.read, got.ebay.price, got.ebay.shipping, got.ebay.codes, got.ebay.photos.length], [true, 39.99, 0, ['0712345678904'], 2]);
-  const hit = await inPage(`FLExtension.open(${JSON.stringify(got.ebay)}, ${JSON.stringify(got.ranked[0].item)})`);
-  assert.equal(hit.state, 'found'); assert.equal(hit.match.level, 'exact'); assert.equal(hit.match.against, 0); assert.deepEqual([hit.item.id, hit.item.url, hit.item.price, hit.item.shipping, hit.item.photos.length], ['B0TESTLMP1', 'https://www.amazon.com/dp/B0TESTLMP1', 17.49, 0, 2]);
-  assert.match(hit.match.reasons.map(r => r.text).join(' | '), /Same barcode.*2 of the same photos/);
-  assert.match(await inPage("FLExtension.photo('https://i.ebayimg.com/images/g/lamp/s-l1600.png')"), /^data:image\/png;base64,iVBOR/); assert.equal(await inPage("FLExtension.photo('https://www.amazon.com/s')"), null, 'photos of the two sites, and nothing else');
-  assert.equal(await inPage("FLExtension.open({}, { id: '../x' })"), null, 'only an Amazon product number');
-  assert.equal(await frontTab(), was, 'FlipLedger stays in front'); assert.equal(await P(`chrome.tabs.query({}).then(t => t.length)`), open, 'its tabs are closed again');
-  step('FlipLedger asks: every result of the first page, one product compared by barcode, model and photos, and photos to look at');
+  // The finder: FlipLedger adds a product, the owner presses Start once
+  assert.deepEqual(await inPage("FLExtension.add([{ id: '110000000005', title: 'Garden Hose Expandable 50 ft Green', price: 20, shipping: 0 }, { id: 'x', title: 'nothing' }])"), { added: 1, known: 0, full: false });
+  assert.deepEqual(await inPage("FLExtension.show()"), { ok: true }); const page = await until('the finder', async () => [...targets.values()].find(x => x.type === 'page' && x.url.endsWith('/products.html'))), Q = code => run(page.session, code);
+  await inPage("FLExtension.show()"); assert.equal([...targets.values()].filter(x => x.type === 'page' && x.url.endsWith('/products.html')).length, 1, 'one finder page, not two');
+  await until('its list', async () => /Waiting\s*2/.test(await Q('document.body.innerText'))); await sleep(500); const quiet = asked.length; await sleep(1200); assert.equal(asked.length, quiet, 'nothing is opened before Start');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false }, page.session);
+  const snap = async (name, width = 1280) => { await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false }, page.session); await sleep(400); assert.ok(await Q('document.documentElement.scrollWidth <= innerWidth'), name + ' fits the width'); if (process.env.SHOTS) fs.writeFileSync(path.join(process.env.SHOTS, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: await Q('document.documentElement.scrollHeight'), scale: 1 } }, page.session)).data, 'base64')); };
+  await snap('8-finder-waiting');
+  const tabs = await P('chrome.tabs.query({}).then(t => t.length)');
+  await Q(`(() => { const w = document.getElementById('words'); w.value = 'desk lamp'; w.dispatchEvent(new Event('input')); document.getElementById('start').click(); })()`);
+  await until('the run is over', async () => /^Start$/.test(await Q("document.getElementById('start')?.textContent || ''")) && (await inPage('FLExtension.finds()')).finds.every(f => f.state !== 'new'));
+  const { finds } = await inPage('FLExtension.finds()'), lampFind = finds.find(f => f.id === '110000000001');
+  assert.deepEqual([lampFind.state, lampFind.item.id, lampFind.item.price, lampFind.cost, lampFind.level, lampFind.sent], ['good', 'B0TESTLMP1', 17.49, 18.89, 'exact', false]); assert.equal(finds.length, 2, 'the search for "desk lamp" found the one that was there already');
+  assert.equal(finds.find(f => f.id === '110000000005').state, 'none'); assert.equal(await Q("document.getElementById('words').value"), '', 'a search that is done leaves the box');
+  assert.ok(asked.includes('flipledger-seven.vercel.app/photos.html')); assert.equal(await Q('FLPhotos.works()'), true, 'the photos were compared');
+  assert.match(await Q("document.getElementById('t-good').click(), document.getElementById('list').innerText"), /BW-2040[^]*\$39\.99[^]*\$17\.49[^]*\$1\d\.\d\d\s+\d\d\.\d% margin/); await snap('9-finder-good'); await snap('9-finder-phone', 390);
+  assert.equal(await P('chrome.tabs.query({}).then(t => t.length)'), tabs, 'its tabs are closed'); step('the finder: one press searches eBay and Amazon, compares words and photos, and keeps what makes money');
+
+  // A question: the same lamp, but the page no longer gives a barcode or a model number
+  const exact = PAGES['www.amazon.com/dp/B0TESTLMP1']; PAGES['www.amazon.com/dp/B0TESTLMP1'] = exact.replace(/<table[^]*<\/table>/, '').replace(/BW-2040, /, '').replace(/lampSmall/g, 'mug').replace('12 inch', '12 inch, Pack of 2');
+  await Q("FLFinds.all().then(l => FLFinds.put({ ...FLFinds.fresh({ id: '110000000001', title: 'Lamp' }) }))"); await until('it waits', async () => /1 product waiting/.test(await Q("document.getElementById('status').textContent"))); await Q("document.getElementById('start').click()");
+  await until('the question', () => Q("!document.getElementById('question').hidden")); await until('it is done', () => Q("!!document.getElementById('start')")); assert.match(await Q("document.getElementById('question').innerText"), /Is this the same product[^]*It would make \$/); await Q("document.getElementById('more')?.click()"); await snap('10-finder-question');
+  await Q("dispatchEvent(new KeyboardEvent('keydown', { key: 'y' }))"); await until('it is a match', async () => (await inPage('FLExtension.finds()')).finds.find(f => f.id === '110000000001').state === 'good'); PAGES['www.amazon.com/dp/B0TESTLMP1'] = exact;
+  await inPage("FLExtension.got(['110000000001'])"); await until('it says so', async () => /In FlipLedger/.test(await Q("document.getElementById('list').innerText"))); step('an unsure one waits for a yes or no, and FlipLedger takes the good ones');
+
+  const list = PAGES['www.amazon.com/s']; PAGES['www.amazon.com/s'] = PAGES['www.amazon.com/robot']; await inPage("FLExtension.add([{ id: '110000000006', title: 'Hose Reel Wall Mount', price: 30 }, { id: '110000000004', title: 'Floor Lamp', price: 59 }])"); const tries = asked.filter(a => a === 'www.amazon.com/s').length;
+  await until('they wait', async () => /2 products waiting/.test(await Q("document.getElementById('status').textContent"))); await Q("document.getElementById('start').click()"); await until('it stops', async () => /Amazon wants to check that a person is there/.test(await Q("document.getElementById('trouble').textContent"))); await sleep(3500);
+  assert.equal(asked.filter(a => a === 'www.amazon.com/s').length, tries + 1, 'nothing more is tried'); assert.match(await Q("document.getElementById('status').textContent"), /2 products waiting/, 'and nothing is lost'); PAGES['www.amazon.com/s'] = list; step('a robot check stops the finder and is left to you');
 
   assert.deepEqual(problems, [], 'no errors in the panel');
   const hosts = new Set(asked.map(a => a.split('/')[0]));
   assert.deepEqual([...hosts].sort(), ['flipledger-seven.vercel.app', 'i.ebayimg.com', 'ir.ebaystatic.com', 'm.media-amazon.com', 'www.acme-supplies.test', 'www.amazon.com', 'www.ebay.com']);
-  const E = 'www.ebay.com/', A = 'www.amazon.com/', visits = asked.filter(a => (a.startsWith(E) || a.startsWith(A)) && !a.endsWith('/favicon.ico'));
-  assert.deepEqual(visits, [E + 'sch/i.html', A + 's', A + 's', A + 's', E + 'sch/sold', E + 'sch/i.html', A + 's', A + 'dp/B0TESTLMP1', E + 'itm/110000000001', A + 's', A + 'dp/B0TESTLMP1', E + 'str/lampoutlet', A + 's', A + 's', A + 'dp/B0TESTLMP1', E + 'sch/i.html', E + 'itm/110000000005', A + 's', E + 'itm/110000000006', E + 'str/lampoutlet', A + 's', A + 'robot', E + 'str/lampoutlet', E + 'itm/110000000001', A + 's', A + 's', A + 'dp/B0TESTLMP1'], 'one search for each product, and nothing else');
-  step('it only opened the pages that were asked for');
   console.log(`\n${checks} checks passed in Chrome`);
 } catch (err) {
   console.error('\n✖ ' + (err.stack || err)); if (problems.length) console.error('In the panel:', problems); console.error('Last pages:', asked.slice(-6)); process.exitCode = 1;

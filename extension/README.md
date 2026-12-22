@@ -11,22 +11,27 @@ other way round), with the profit after eBay fees. What you save shows up on the
 4. Click **Load unpacked** and choose the `extension` folder.
 5. Click the puzzle piece next to the address bar and pin **FlipLedger**.
 
-## Use it from FlipLedger
+## The product finder
 
-On the Research page, under **Saved products**, press **Find on Amazon**. For each product:
+Click the FlipLedger button, then **Product finder**. (Or press **Open the finder** on the Research page in FlipLedger.)
 
-1. This extension reads the eBay listing and the first page of Amazon's results.
-2. FlipLedger compares the photos with a small free model that runs in your browser (about 23 MB, downloaded once; no key,
-   no cost, and your photos aren't uploaded). Results that are clearly something else are dropped without opening them.
-3. The closest ones, eight at most, are opened one by one. A sure match is shown with its profit. When it isn't sure, the
-   page asks you: **Y** yes, **N** no, **M** more photos. The other products go on meanwhile.
+1. Write what to look for on eBay, one search on each line. `@name` looks through one seller.
+2. Set what counts as worth selling: minimum profit and margin, how many sold, the price range, and the sales tax you pay.
+3. Press **Start** once. For each search it keeps the 10 best sellers that are new, in your price range and not a risky brand.
+   Then it goes through the products one by one: reads the eBay listing, searches Amazon, compares titles, sizes, brands,
+   barcodes and photos, opens the closest results that are cheap enough (four at most), and works out the profit.
+4. **Worth selling** goes to FlipLedger by itself while FlipLedger is open, or when you press **Send to FlipLedger**.
+   There it is saved on the Research page, once, and a product that has a cost already is never changed.
+5. When it isn't sure, it asks: **Y** yes, **N** no, **M** more photos. The other products go on meanwhile.
 
-**Find matches by itself** does this without pressing the button: while FlipLedger is open, one product a minute at most and
-20 a day. Sure matches are saved and have an undo; questions wait for you and don't hold up the rest. A robot check pauses it.
-It is off until you switch it on, on each computer. Opening FlipLedger with #noauto at the end of the address leaves it out.
+One start looks up 40 products at most, a few seconds apart. Keep the page open while it runs. A robot check stops it: answer
+it yourself, then press Start again. Nothing is lost.
 
-Otherwise nothing is saved until you press **Yes**, **Use this** or **Use the good matches**. Only FlipLedger's own address can ask
-this extension for anything.
+Products also get into the finder from an eBay page (**Add to the finder** in the panel) and from FlipLedger
+(**Send … without a match**, or **Send … to the product finder** under a search). FlipLedger can fill the list and read it, but it can't start a search.
+
+Photos are compared by a small free model that runs in your browser (about 23 MB, downloaded once; no key, no cost, and your
+photos aren't uploaded). It can't be loaded inside an extension, so it runs in `photos.html` on FlipLedger's address, in a hidden frame.
 
 ## Use the panel
 
@@ -53,7 +58,7 @@ from Amazon after the sale and sending it to your buyer.
 
 - It reads the eBay or Amazon page in front, while the panel is open. On other sites it sees only the title and link of
   the tab you click it on.
-- By itself it opens one Amazon search for an eBay product you open. For a list it does so when you press the button: at
+- The finder opens pages only after you press Start. The panel by itself opens one Amazon search for an eBay product you open. For a list it does so when you press the button: at
   most 10 at a time, a few seconds apart. If Amazon asks for a robot check, it stops and leaves that to you.
 - Amazon's conditions do not allow automated reading of its pages, so use this on a small scale and at your own choice.
 - The list is kept in this browser. Nothing is sent anywhere except to FlipLedger, when you press Save.

@@ -6,29 +6,15 @@
  */
 (async function () {
   'use strict';
-  const R = FLResearch, M = FLMatch, C = FLClean;
+  const R = FLResearch, M = FLMatch, C = FLClean, F = FLFinds, { h, button, photo, money } = FLUi;
   const el = id => document.getElementById(id);
-  const money = n => (n === null || n === undefined ? '–' : (n < 0 ? '-$' : '$') + Math.abs(n).toFixed(2));
   const SITE = { ebay: 'eBay', amazon: 'Amazon' }, OTHER = { ebay: 'amazon', amazon: 'ebay' };
-
-  /** Builds an element. Text from web pages only ever goes in as text, never as HTML. */
-  function h(tag, props, ...kids) {
-    const e = document.createElement(tag);
-    for (const [k, v] of Object.entries(props || {})) {
-      if (v === undefined || v === null || v === false) continue;
-      if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v);
-    }
-    e.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false && x !== ''));
-    return e;
-  }
-  const button = (text, onclick, cls = '', more = {}) => h('button', { type: 'button', class: cls, onclick, ...more }, text);
-  const photo = item => (/^https:\/\//.test(item?.image || '') ? h('img', { src: item.image, alt: '', referrerPolicy: 'no-referrer' }) : h('div', { class: 'nopic' }));
 
   // ── What is remembered, on this computer only ─────────────
   const kept = { target: null, queue: [], found: [], sellers: [], costs: { ship: 0, ad: 0, tax: 8, min: 3 }, byItself: true };
   Object.assign(kept, await chrome.storage.local.get(Object.keys(kept)));
   const keep = () => chrome.storage.local.set(kept);
-  const windowId = (await chrome.windows.getCurrent()).id;
+  const windowId = (await chrome.windows.getCurrent()).id, rules = await F.rules();
   let page = null, turn = 0, view = 'page', filter = '', sort = 'page', pictures = new Map(), message = '';
   const ticked = new Map();
 
@@ -162,6 +148,20 @@
       h('div', { class: 'dim' }, `${d.sellers ? `From ${n(d.sellers, 'seller')}. ` : ''}Only this page is counted, and each listing once.${d.left ? ` ${n(d.left, 'result')} left out: eBay added them although they match fewer of the words.` : ''}`))];
   }
 
+  // ── To the product finder ─────────────────────────────────
+  const showFinder = () => chrome.runtime.sendMessage({ show: 'finder', windowId });
+  async function toFinder(items) {
+    const { added, known } = await F.add(items);
+    message = `${added} added to the product finder${known ? `, ${known} there already` : ''}.`; draw();
+  }
+  function winnersCard() {
+    const good = page.site === 'ebay' ? F.winners(page.items, rules) : [];
+    if (page.site !== 'ebay') return null;
+    return h('div', { class: 'card', id: 'winners' }, h('div', { style: 'font-weight:600' }, good.length ? `${good.length} of these look like winners` : 'No winners on this page'),
+      h('div', { class: 'dim', style: 'margin:2px 0 8px' }, `New, ${rules.sold} or more sold, ${money(rules.low)} to ${money(rules.high)}, and no risky brands. You can change this in the finder.`),
+      h('div', { class: 'row' }, good.length > 0 && button(`Add ${good.length} to the finder`, () => toFinder(good), 'main small', { id: 'add-winners' }), button('Open the finder', showFinder, 'small')));
+  }
+
   // ── A page with many items ────────────────────────────────
   function listView() {
     const ranked = ranking() ? M.rank(kept.target, page.items, pictures) : null;
@@ -181,6 +181,7 @@
     return [
       ranked && lookingFor(),
       page.site === 'ebay' && page.seller && h('div', { class: 'card' }, sellerRow(page.seller)),
+      !ranked && winnersCard(),
       sums, h('div', { class: 'row f', style: 'flex-wrap:nowrap' }, h('input', { type: 'search', class: 'search', placeholder: `Search these ${page.items.length} items`, 'aria-label': 'Search these items', value: filter, oninput: e => { filter = e.target.value; fill(); } }), pick),
       !ranked && page.site === 'ebay' && h('div', { class: 'row' }, button(findLabel(), () => lookUp(ticked.size ? page.items.filter(i => ticked.has(i.id)) : toFind(inList)), 'main small', { id: 'all', disabled: !ticked.size && !toFind().length }), button('Go through the ticked ones', goThrough, 'small', { id: 'go', disabled: !ticked.size }), button('Download as CSV', () => download('ebay-items.csv', M.listCsv(page.items)), 'small')),
       !ranked && page.site === 'ebay' && h('div', { id: 'line' }, lineBody()),
@@ -263,7 +264,7 @@
     return [
       h('div', { class: 'card' }, h('div', { class: 'item plain' }, photo(item), h('div', {}, h('div', { class: 'name' }, item.title), h('div', {}, priceLine(item)), facts && h('div', { class: 'dim' }, facts))),
         h('div', { class: 'row', style: 'margin-top:8px' }, autoButton(item), findButtons(item)), item.site === 'ebay' && h('div', { style: 'margin-top:8px' }, sellerRow(item.seller)),
-        item.site === 'ebay' && h('div', { class: 'row', style: 'margin-top:8px' }, button('Sold prices on eBay', () => open(R.soldLink(R.cleanPhrase(item.title))), 'small')),
+        item.site === 'ebay' && h('div', { class: 'row', style: 'margin-top:8px' }, button('Add to the finder', () => toFinder([item]), 'small'), button('Sold prices on eBay', () => open(R.soldLink(R.cleanPhrase(item.title))), 'small')),
         item.site === 'ebay' && autoBox(item),
         item.site === 'ebay' && h('label', { class: 'dim', style: 'display:flex;gap:6px;align-items:center;margin-top:8px' }, h('input', { type: 'checkbox', id: 'by-itself', checked: kept.byItself, onchange: e => { kept.byItself = e.target.checked; keep(); } }), 'Search Amazon by itself when I open an eBay product')),
       calc.card, item.site === 'amazon' && amazonNote(),
@@ -304,7 +305,7 @@
       : page.kind === 'list' ? listView() : comparing() ? compareView() : page.kind === 'item' ? itemView() : otherView();
     el('main').replaceChildren(...[message && view === 'page' && h('div', { class: 'card up', role: 'status' }, message), ...body].filter(Boolean));
   }
-  el('again').addEventListener('click', look);
+  el('again').addEventListener('click', look); el('finder').addEventListener('click', showFinder);
   for (const v of ['page', 'saved']) el('t-' + v).addEventListener('click', () => { view = v; draw(); });
   draw();
   look();

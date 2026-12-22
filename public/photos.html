@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>FlipLedger photo check</title>
+</head>
+<body>
+<!-- The Chrome extension opens this page in a hidden frame to compare photos. It has no sign-in and saves nothing. -->
+<script src="/photo-check.js"></script>
+<script>
+(() => {
+  const BOSS = 'chrome-extension://nmgdbiphcaijpaifhmpaogpkdhecbbin', asked = new Map();
+  if (parent === window) return;
+  /** Asks the extension for a photo, because this page can't read eBay's and Amazon's pictures. */
+  const get = url => new Promise(ok => { if (!asked.has(url)) { asked.set(url, []); parent.postMessage({ want: url }, BOSS); } asked.get(url).push(ok); });
+  addEventListener('message', async ({ origin, source, data }) => {
+    if (origin !== BOSS || source !== parent || !data) return;
+    if (typeof data.photo === 'string') { for (const ok of asked.get(data.photo) || []) ok(data.data); asked.delete(data.photo); }
+    else if (data.id) { const scores = await FLPhotoCheck.compare(data.mine, data.theirs, get).catch(() => []); parent.postMessage({ id: data.id, scores, works: FLPhotoCheck.works() }, BOSS); }
+  });
+  parent.postMessage({ ready: true }, BOSS);
+})();
+</script>
+</body>
+</html>
