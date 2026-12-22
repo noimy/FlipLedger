@@ -18,11 +18,13 @@ Click the FlipLedger button, then **Product finder**. (Or press **Open the finde
 1. Write what to look for on eBay, one search on each line. `@name` looks through one seller.
 2. Set what counts as worth selling: minimum profit and margin, how many sold, the price range, and the sales tax you pay.
 3. Press **Start** once. For each search it keeps the 10 best sellers that are new, in your price range and not a risky brand.
-   Then it goes through the products one by one: reads the eBay listing, searches Amazon, compares titles, sizes, brands,
-   barcodes and photos, opens the closest results that are cheap enough (four at most), and works out the profit.
+   Then it goes through the products one by one: reads the eBay listing, searches Amazon for its whole name,
+   compares photos, names, sizes and barcodes, opens the closest results that are cheap enough (three at most), and works out the profit.
 4. **Worth selling** goes to FlipLedger by itself while FlipLedger is open, or when you press **Send to FlipLedger**.
    There it is saved on the Research page, once, and a product that has a cost already is never changed.
-5. When it isn't sure, it asks: **Y** yes, **N** no, **M** more photos. The other products go on meanwhile.
+5. When it isn't sure, it shows the closest products on Amazon next to the eBay one, always with the first two Amazon showed.
+   Click the right one (or press its number), or **N** for none of these. The other products go on meanwhile. **No match** keeps
+   the closest ones too, so you can still look at them.
 
 One start looks up 40 products at most, a few seconds apart. Keep the page open while it runs. A robot check stops it: answer
 it yourself, then press Start again. Nothing is lost.

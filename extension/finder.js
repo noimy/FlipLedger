@@ -77,16 +77,19 @@
       const got = await read(url, windowId);
       if (got?.kind === 'check') return { state: 'check' };
       if (got?.site !== 'amazon') return { state: 'error' };
-      for (const i of got.items || []) if (!seen.has(i.id)) seen.set(i.id, i);
+      (got.items || []).forEach((i, place) => { if (!seen.has(i.id)) seen.set(i.id, { i, place }); });
     }
-    const first = M.rank(item, [...seen.values()]).slice(0, 24).map(x => x.item), pictures = await distances(item, first);
-    return first.length ? { state: 'found', ranked: M.rank(item, first, pictures) } : { state: 'none' };
+    // Amazon's first results always count, however their names compare. After that the ones whose names fit best.
+    const all = [...seen.values()], top = all.filter(x => x.place < 16).map(x => x.i), rest = M.rank(item, all.filter(x => x.place >= 16).map(x => x.i)).slice(0, 8).map(x => x.item);
+    const first = [...top, ...rest], pictures = await distances(item, first);
+    return first.length ? { state: 'found', ranked: M.rank(item, first, pictures).map(x => ({ ...x, place: seen.get(x.item.id).place })) } : { state: 'none' };
   }
   /** For the panel: { state: 'found', item, match } from the search page alone. */
   async function find(item, { windowId } = {}) {
     const got = await search(item, [M.searches(item)[0].url], windowId);
     if (got.state !== 'found') return got;
-    const best = M.best(got.ranked);
+    // Nothing that fits well: Amazon's own first answer, if the names have anything in common
+    const best = M.best(got.ranked) || got.ranked.filter(x => x.match.share >= 0.3 && M.total(x.item) !== null).sort((a, b) => a.place - b.place)[0];
     return best ? { state: 'found', ...best } : { state: 'none' };
   }
 
@@ -111,6 +114,7 @@
     if (got?.kind === 'check') return { state: 'check' };
     if (got?.kind !== 'item' || got.item.id !== item.id) return { state: 'none' };
     const full = { ...item, ...known(got.item) };
+    if (!got.item.named) full.title = item.title;   // the name in the search results is better than a guess
     if (/unavailable/i.test(full.stock || '')) full.price = null;
     if (!full.photos?.length && full.image) full.photos = [full.image];
     const alike = (await distances(ebay, [full])).get(full.id) ?? null;

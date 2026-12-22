@@ -10,6 +10,7 @@
   const UNITS = [
     ['in', 'inches|inch|in(?!\\s*-?\\s*\\d)|"|”|\'\''], ['ft', 'feet|foot|ft'], ['cm', 'cm'], ['mm', 'mm'], ['oz', 'fl\\.? ?oz|ounces?|oz'], ['lb', 'pounds?|lbs?'], ['kg', 'kg'], ['ml', 'ml'],
     ['l', 'liters?|litres?|l'], ['gal', 'gallons?|gal'], ['qt', 'quarts?|qt'], ['gb', 'gb'], ['tb', 'tb'], ['mah', 'mah'], ['w', 'watts?|w'], ['v', 'volts?|v'],
+    ['tier', 'tiers?'], ['bin', 'bins?'], ['pair', 'pairs?'], ['step', 'steps?'], ['drawer', 'drawers?'],
   ];
   const COLORS = ['black', 'white', 'gray', 'silver', 'gold', 'red', 'blue', 'navy', 'green', 'yellow', 'orange', 'purple', 'pink', 'brown', 'beige', 'teal', 'clear', 'bronze', 'copper', 'ivory'];
   const norm = s => String(s ?? '').toLowerCase().normalize('NFKC').replace(/\bgrey\b/g, 'gray');
@@ -78,7 +79,7 @@
     }
     score = Math.max(0, Math.min(100, Math.round(score - against * 25)));
     const level = sameCode && against < 1 ? 'exact' : samePart && sameBrand && !against ? 'exact' : against < 1 && score >= 65 ? 'likely' : score >= 35 ? 'unsure' : 'different';
-    return { level, score: level === 'exact' ? Math.max(score, 95) : score, reasons, against };
+    return { level, score: level === 'exact' ? Math.max(score, 95) : score, reasons, against, share };
   }
 
   /** Best match first. pictures: item id → distance to the target's picture. */
@@ -92,17 +93,20 @@
   }
 
   /**
-   * 'yes', 'no' or 'ask'. match: from compare(). scores: how alike the photos are to the model, 0 to 1, for each of theirs.
-   * From trying it on real listing photos: other products scored 0.32 or less, lookalikes 0.5 to 0.8, the same photo 0.94 and up.
-   * Yes takes more than a photo: sellers use one photo for several sizes and packs, so nothing may speak against it.
+   * Is it clearly the same product, so that nobody has to be asked? match: from compare(). photos: how alike they are to the
+   * model, 0 to 1. On real listing photos lookalikes scored 0.5 to 0.8 and the same photo 0.94 and up. A photo alone is not
+   * enough: sellers use one photo for several sizes and packs, so nothing may speak against it.
    */
-  const SAME = 0.94, OTHER = 0.45, KIND = 0.6;
-  function decide(match, scores) {
-    const top = scores.length ? Math.max(...scores) : null, twins = scores.filter(s => s >= SAME).length;
-    if (match.level === 'exact') return 'yes';
-    if (top !== null && ((top < OTHER && match.score < 65) || (top < KIND && match.level === 'different'))) return 'no';
-    if (top === null && match.level === 'different') return 'no';
-    return !match.against && twins && (twins > 1 || match.level === 'likely') ? 'yes' : 'ask';
+  function same(match, photos) {
+    if (match.level === 'exact') return true;
+    const top = Math.max(0, ...photos), twins = photos.filter(p => p >= 0.94).length;
+    return !match.against && (twins > 1 || (top >= 0.94 && match.share >= 0.35) || (top >= 0.88 && match.share >= 0.65));
+  }
+  /** For sorting what a person chooses from: photos first, then words, and Amazon's own order. From about 0 to 1.15. */
+  const CLOSE = 0.45;
+  function closeness(match, photos, place) {
+    const words = match.share || 0, first = Math.max(0, 8 - place) / 8 * 0.15;
+    return Math.max(0, (photos.length ? Math.max(...photos) * 0.6 + words * 0.4 : words) + first - (match.against || 0) * 0.1);
   }
 
   const LABEL = { exact: 'Exact match', likely: 'Likely match', unsure: 'Not sure', different: 'Probably something else' };
@@ -110,7 +114,9 @@
   /** What to look for on the other site: by name, and by barcode or model number if the page has one. */
   function searches(item) {
     const on = item.site === 'ebay' ? R.amazonLink : phrase => 'https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(phrase);
-    const part = item.mpn || (/\d/.test(item.model || '') ? item.model : ''), out = [{ by: 'name', url: on(R.cleanPhrase(item.title) || item.title.slice(0, 80)) }];
+    // To Amazon the whole name goes, as if you had copied it: Amazon sorts out itself which words count
+    const whole = String(item.title ?? '').normalize('NFKC').replace(/[^\p{L}\p{N}\s.,'"&+%/()-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 200), byName = item.site === 'ebay' ? whole : R.cleanPhrase(item.title);
+    const part = item.mpn || (/\d/.test(item.model || '') ? item.model : ''), out = [{ by: 'name', url: on(byName || item.title.slice(0, 80)) }];
     if (item.codes?.length) out.push({ by: 'barcode', url: on(item.codes[0]) });
     if (part) out.push({ by: 'model number', url: on(`${item.brand || ''} ${part}`.trim()) });
     return out;
@@ -148,5 +154,5 @@
   const listCsv = items => csv([['Title', 'Price', 'Shipping', 'Image', 'Link', 'Seller', 'Sold'], ...items.map(i => [i.title, i.price ?? '', i.shipping ?? '', i.image, i.url, i.seller || '', i.sold || ''])]);
   const foundCsv = found => csv([['Title', 'Match', 'Cost', 'Your price', 'Shipping you pay', 'Profit', 'eBay link', 'Buy link', 'Saved'], ...found.map(f => [f.ebay?.title || f.amazon?.title || '', f.confidence, f.cost ?? '', f.price ?? '', f.shipping ?? '', f.profit ?? '', f.ebay?.url || '', f.amazon?.url || '', f.at])]);
 
-  root.FLMatch = { LABEL, measures, compare, rank, best, decide, searches, shortSearch, sellerLink, total, demand, csv, listCsv, foundCsv };
+  root.FLMatch = { LABEL, measures, compare, rank, best, same, closeness, CLOSE, searches, shortSearch, sellerLink, total, demand, csv, listCsv, foundCsv };
 })(globalThis);
