@@ -1,4 +1,4 @@
-importScripts('profit-core.js', 'research-core.js', 'match.js', 'finds.js', 'scan.js');
+importScripts('profit-core.js', 'research-core.js', 'match.js', 'finds.js', 'scan.js', 'watch.js');
 
 // Opens the panel next to the page when the FlipLedger button is clicked. That click is also what lets
 // the panel see the title and link of a page that is not eBay or Amazon.
@@ -8,7 +8,7 @@ chrome.action.onClicked.addListener(tab => {
 });
 
 /** Opens the hunter or the scanner, or shows the one that is open already. */
-const PAGES = { finder: 'products.html', scanner: 'competitors.html' };
+const PAGES = { finder: 'products.html', scanner: 'competitors.html', tracker: 'tracker.html' };
 async function showFinder(windowId, which = 'finder') {
   const url = chrome.runtime.getURL(PAGES[which]), there = (await chrome.tabs.query({})).find(t => (t.url || t.pendingUrl) === url);
   if (there) { await chrome.tabs.update(there.id, { active: true }); await chrome.windows.update(there.windowId, { focused: true }); }
@@ -28,9 +28,11 @@ const short = i => i && { id: i.id, url: i.url, title: i.title, image: i.image, 
 async function change(list, how) { const have = await FLFinds.all(); for (const f of have.filter(f => list.includes(f.id))) await FLFinds.put(how(f)); return { ok: true }; }
 const ASKS = {
   hello: () => ({ version: chrome.runtime.getManifest().version }),
-  show: (ask, from) => showFinder(from.tab?.windowId, ask.page === 'scanner' ? 'scanner' : 'finder'),
+  show: (ask, from) => showFinder(from.tab?.windowId, Object.hasOwn(PAGES, ask.page) ? ask.page : 'finder'),
   sellers: ask => FLScan.add(Array.isArray(ask.names) ? ask.names.slice(0, 200) : []),
   scans: async () => ({ sellers: (await FLScan.all()).map(({ name, scanned, items }) => ({ name, scanned, items: items.length })) }),
+  watch: ask => FLWatch.add(Array.isArray(ask.items) ? ask.items.slice(0, 500) : []),
+  watched: async () => ({ items: (await FLWatch.all()).filter(w => !w.off).map(({ id, live, price, was, moved, stock, gone, checked }) => ({ id, live: !!live, price, was: was ?? null, moved: moved || 0, stock, gone: !!gone, checked })) }),
   add: ask => FLFinds.add(Array.isArray(ask.items) ? ask.items.slice(0, 200) : []),
   finds: async () => ({ finds: (await FLFinds.all()).map(({ id, uid, row, state, sent, name, price, cost, profit, margin, why, match, ebay, item, options }) => ({ id, uid, row, state, sent: !!sent, name, price, cost, profit, margin, why, level: match?.level, score: match?.score, ebay: short(ebay), item: short(item), options: (options || []).map(o => ({ ...short(o.item), place: o.place, photo: o.photo, share: o.share, close: o.close })) })) }),
   got: ask => change(ids(ask.ids), f => ({ ...f, sent: Date.now() })),

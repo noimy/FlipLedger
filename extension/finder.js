@@ -1,13 +1,15 @@
 /**
  * Finds an eBay product on Amazon, in tabs behind the page that close again. The panel and the finder page both use it.
- * One page at a time with a pause in between. A robot check stops the search and is left to the person.
+ * One to three pages at a time, each with a pause in between. A robot check stops the search and is left to the person.
  * Needs FLMatch (match.js).
  */
 (function (root) {
   'use strict';
   const M = root.FLMatch, PAUSE = 3000;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  let last = 0;
+  const last = [];   // per lane: when its last page was done
+  let robots = 0;    // robot checks seen so far
+  let open1 = 0;     // and when the next page may open at all: never two at the same moment
 
   // ── Are the pictures the same? ────────────────────────────
   // Copies often use the maker's own photo. The pictures are the ones the page already shows, made very small and compared.
@@ -57,24 +59,27 @@
   }
 
   // ── Reading a page behind the one in front ────────────────
-  async function read(url, windowId) {
-    await sleep(Math.max(0, last + PAUSE - Date.now()));
+  async function read(url, windowId, lane = 0) {
+    const at = Math.max(Date.now(), (last[lane] || 0) + PAUSE, open1), before = robots;
+    open1 = at + 1000;
+    await sleep(at - Date.now());
+    if (robots > before) return { kind: 'check' };   // another page met a robot check meanwhile: this one is not opened
     const tab = await chrome.tabs.create({ url, active: false, windowId });
     let stay = false;
     try {
       for (let i = 0; i < 100; i++) { const t = await chrome.tabs.get(tab.id); if (t.status === 'complete' && /^https:/.test(t.url || '')) break; await sleep(200); }
       const got = (await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['page.js'] }))[0]?.result;
-      if (got?.kind === 'check') { stay = true; await chrome.tabs.update(tab.id, { active: true }); }
+      if (got?.kind === 'check') { stay = true; robots++; await chrome.tabs.update(tab.id, { active: true }); }
       return got;
-    } finally { last = Date.now(); if (!stay) await chrome.tabs.remove(tab.id).catch(() => {}); }
+    } finally { last[lane] = Date.now(); if (!stay) await chrome.tabs.remove(tab.id).catch(() => {}); }
   }
 
   const known = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)));
   /** Everything on the first page of these Amazon searches, best match first: { state: 'found', ranked } or { state: 'none' | 'check' | 'error' }. */
-  async function search(item, urls, windowId) {
+  async function search(item, urls, windowId, lane) {
     const seen = new Map();
     for (const url of urls) {
-      const got = await read(url, windowId);
+      const got = await read(url, windowId, lane);
       if (got?.kind === 'check') return { state: 'check' };
       if (got?.site !== 'amazon') return { state: 'error' };
       (got.items || []).forEach((i, place) => { if (!seen.has(i.id)) seen.set(i.id, { i, place }); });
@@ -95,27 +100,32 @@
 
   // ── For the finder page, which looks closer ───────────────
   /** What is on an eBay page of results: { state: 'found', items } */
-  async function results(url, windowId) {
-    const got = await read(url, windowId);
+  async function results(url, windowId, lane) {
+    const got = await read(url, windowId, lane);
     return got?.kind === 'check' ? { state: 'check' } : got?.kind === 'list' ? { state: 'found', items: got.items } : got?.site === 'ebay' ? { state: 'none', items: [] } : { state: 'error' };
   }
   /** When an eBay listing was bought: { state: 'found', sales } */
-  async function history(url, windowId) {
-    const got = await read(url, windowId);
+  async function history(url, windowId, lane) {
+    const got = await read(url, windowId, lane);
     return got?.kind === 'check' ? { state: 'check' } : got?.kind === 'history' ? { state: 'found', sales: got.sales } : { state: got?.site === 'ebay' ? 'none' : 'error' };
   }
   /** Reads the eBay listing. What was known before is kept where the page doesn't say, or can't be shown. */
-  async function listing(from, windowId) {
+  async function listing(from, windowId, lane) {
     let ebay = { photos: [], codes: [], ...from };
-    const got = await read('https://www.ebay.com/itm/' + from.id, windowId);
+    const got = await read('https://www.ebay.com/itm/' + from.id, windowId, lane);
     if (got?.kind === 'check') return { state: 'check' };
     if (got?.kind === 'item' && got.item.id === from.id) ebay = { ...ebay, ...known(got.item), read: true };
     if (!ebay.photos.length && ebay.image) ebay.photos = [ebay.image];
     return { state: 'found', ebay };
   }
+  /** One Amazon product: { state: 'found', item }, or 'none' if Amazon doesn't show it any more. */
+  async function product(id, windowId, lane) {
+    const got = await read('https://www.amazon.com/dp/' + id, windowId, lane);
+    return got?.kind === 'check' ? { state: 'check' } : got?.site !== 'amazon' ? { state: 'error' } : got.kind === 'item' && got.item.id === id ? { state: 'found', item: got.item } : { state: 'none' };
+  }
   /** Opens one Amazon product and compares everything on its page. */
-  async function open(ebay, item, windowId) {
-    const got = await read('https://www.amazon.com/dp/' + item.id, windowId);
+  async function open(ebay, item, windowId, lane) {
+    const got = await read('https://www.amazon.com/dp/' + item.id, windowId, lane);
     if (got?.kind === 'check') return { state: 'check' };
     if (got?.kind !== 'item' || got.item.id !== item.id) return { state: 'none' };
     const full = { ...item, ...known(got.item) };
@@ -126,5 +136,26 @@
     return { state: 'found', item: full, match: M.compare(ebay, full, alike, await samePhotos(ebay, full)) };
   }
 
-  root.FLFinder = { distances, find, results, history, listing, search, open, photo };
+  /**
+   * Works through a list, a few pages at a time. work(x, lane) answers 'check' or 'error' when a page could not be read.
+   * A robot check stops all of it. Answers what went wrong, in words, or ''.
+   */
+  async function many(list, { pages = 1, site, stopped, tell, work }) {
+    let next = 0, failed = 0, wrong = '';
+    const lane = async n => {
+      while (!wrong && !stopped() && next < list.length) {
+        const x = list[next++];
+        tell(next, list.length);
+        let state;
+        try { state = await work(x, n); } catch (err) { console.error(err); wrong ||= 'Something went wrong, so it stopped. You can go on where it was.'; return; }
+        if (state === 'check') wrong ||= `${site} wants to check that a person is there. Answer it in the tab that opened, then go on here.`;
+        failed = state === 'error' ? failed + 1 : 0;
+        if (failed > 2) wrong ||= 'Several pages could not be read, so it stopped. Check your connection and try again.';
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(3, Math.max(1, pages)) }, (_, n) => lane(n)));
+    return wrong;
+  }
+
+  root.FLFinder = { distances, find, results, history, listing, search, product, open, many, photo };
 })(globalThis);

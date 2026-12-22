@@ -55,6 +55,7 @@
   .options{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;align-content:start;}
   .option button{width:100%;height:auto;flex-direction:column;align-items:stretch;gap:6px;padding:8px;text-align:left;font-weight:500;} .option button:hover{border-color:var(--green);} .option .shot{height:150px;margin:0;} .option .dim{padding:4px 2px 0;}
   .more{display:flex;gap:6px;margin-bottom:8px;} .more button{padding:2px;width:52px;height:52px;background:#fff;} .more img{width:100%;height:100%;object-fit:contain;}
+  .rules select{height:36px;width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;color:var(--text);font:inherit;padding:0 10px;}
   ul{list-style:none;font-size:13px;color:var(--text2);margin-top:6px;} li.bad{color:var(--red);}
   @media (max-width:820px){
     .bar,main{padding-left:14px;padding-right:14px;} .setup{grid-template-columns:1fr;} .find{grid-template-columns:1fr;gap:10px;} .choose{grid-template-columns:1fr;gap:14px;} .choose .shot{height:190px;} .options{grid-template-columns:1fr 1fr;gap:8px;} .options .shot{height:120px;}
@@ -62,7 +63,7 @@
 </style>
 </head>
 <body>
-<header><div class="bar"><img src="icons/icon48.png" alt=""><nav class="steps" aria-label="Steps"><a href="competitors.html">1. Competitors</a><a href="products.html" aria-current="page">2. Product hunter</a><a href="https://flipledger-seven.vercel.app/#finds" target="flipledger">3. FlipLedger</a></nav><span class="dim" id="status" role="status"></span><div class="row" id="run"></div></div></header>
+<header><div class="bar"><img src="icons/icon48.png" alt=""><nav class="steps" aria-label="Steps"><a href="competitors.html">1. Competitors</a><a href="products.html" aria-current="page">2. Product hunter</a><a href="https://flipledger-seven.vercel.app/#finds" target="flipledger">3. FlipLedger</a><a href="tracker.html">4. Tracker</a></nav><span class="dim" id="status" role="status"></span><div class="row" id="run"></div></div></header>
 <main>
   <div class="note" id="trouble" role="alert" hidden></div>
   <section class="panel setup">
@@ -71,11 +72,12 @@
       <textarea id="words" spellcheck="false" placeholder="One search on each line, for example&#10;drawer organizer&#10;@seller_name"></textarea>
       <div class="dim">Start searches eBay for each line and keeps the 10 best sellers of each. @ and a name looks through one seller. Leave it empty to go on with the products that are waiting, such as those from the scanner.</div>
     </div>
-    <div><h2>What counts as worth selling</h2><div class="rules" id="rules"></div><div class="dim" style="margin-top:8px">Markup sets your price from what Amazon asks: $12.99 and 80% is $23.99. At 0 you ask what the eBay listing asks.</div></div>
+    <div><h2>What counts as worth selling</h2><div class="rules" id="rules"></div><div class="rules"><label>Pages at once<select id="pages"><option value="1">1, the calmest</option><option value="2">2</option><option value="3">3, the fastest</option></select></label></div><div class="dim" style="margin-top:8px">Markup sets your price from what Amazon asks: $12.99 and 80% is $23.99. At 0 you ask what the eBay listing asks.</div></div>
   </section>
   <section class="panel" id="question" aria-label="Which one is the same product?" hidden></section>
   <section>
     <nav role="tablist" id="tabs"></nav>
+    <div id="titles" class="row" style="margin-top:14px" hidden></div>
     <div id="list" style="margin-top:14px"></div>
   </section>
   <p class="dim">Amazon items can only be listed once you have them in hand: eBay does not allow buying from Amazon after the sale and sending it to your buyer. Profit is after eBay fees and the sales tax you pay, without returns. Amazon's terms don't allow automated reading, so using this is your choice.</p>
@@ -88,6 +90,7 @@
 <script src="finds.js"></script>
 <script src="runner.js"></script>
 <script src="photos.js"></script>
+<script src="titles.js"></script>
 <script src="products.js"></script>
 </body>
 </html>

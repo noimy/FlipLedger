@@ -9,8 +9,9 @@
   const A_RUN = 100, EACH = 10, HOME = 'https://flipledger-seven.vercel.app/';
   const windowId = (await chrome.windows.getCurrent()).id, words = el('words');
   let rules = await F.rules(), finds = [], tab = 'good', asked = '';
-  const S = { on: false, halt: false, doing: '', now: '', trouble: '' };
-  const site = { listing: e => FLFinder.listing(e, windowId), search: (e, urls) => FLFinder.search(e, urls, windowId), open: (e, i) => FLFinder.open(e, i, windowId) };
+  let { pages = 2 } = await chrome.storage.local.get('pages'), ai = 'no';
+  const S = { on: false, halt: false, doing: '', now: new Map(), trouble: '', writing: '' };   // now: product → what is being done with it
+  const site = lane => ({ listing: e => FLFinder.listing(e, windowId, lane), search: (e, urls) => FLFinder.search(e, urls, windowId, lane), open: (e, i) => FLFinder.open(e, i, windowId, lane) });
 
   // ── The list ───────────────────────────────────────────────
   const save = async f => { if (f.state === 'good' && !f.name) f = { ...f, name: F.titleFor(f.ebay, f.item) }; const i = finds.findIndex(x => x.id === f.id); if (i < 0) finds.push(f); else finds[i] = f; await F.put(f); draw(); };
@@ -32,7 +33,7 @@
   const lines = () => [...new Set(words.value.split('\n').map(s => s.trim().slice(0, 100)).filter(Boolean))];
   const keepWords = () => chrome.storage.local.set({ words: words.value });
   const tell = text => { S.doing = text; drawTop(); };
-  const robot = where => { S.halt = true; S.trouble = `${where} wants to check that a person is there. Answer it in the tab that opened, then press Start again.`; };
+  const robot = where => { if (S.halt && S.trouble) return; S.halt = true; S.trouble = `${where} wants to check that a person is there. Answer it in the tab that opened, then press Start again.`; };
 
   async function start() {
     if (S.on) return;
@@ -43,7 +44,7 @@
       S.on = true; S.halt = false; draw();
       try { await searchEbay(); await lookUp(); }
       catch (err) { console.error(err); S.trouble = 'Something went wrong, so it stopped. Press Start to go on.'; }
-      Object.assign(S, { on: false, halt: false, doing: '', now: '' });
+      S.now.clear(); Object.assign(S, { on: false, halt: false, doing: '' });
     });
     if (!FLPhotos.works() && !S.trouble) S.trouble = 'The photo check could not run, so you are asked about more products.';
     draw();
@@ -62,18 +63,24 @@
     await reload();
   }
   async function lookUp() {
-    for (let n = 0; n < A_RUN && !S.halt; n++) {
-      const f = finds.filter(x => x.state === 'new').sort((a, b) => a.at - b.at)[0];
-      if (!f) return;
-      S.now = f.id; draw();
-      const got = await FLRunner.look(f, { site, photos: FLPhotos.compare, rules, tell, stopped: () => S.halt }).catch(err => { console.error(err); return { ...f, state: 'error', site: 'amazon' }; });
-      S.now = '';
-      const kept = finds.find(x => x.id === f.id);
-      if (!got || !kept || kept.state === 'dropped') continue;   // stopped, or dropped while it was looked up
-      if (got.state === 'check') { robot(got.site === 'ebay' ? 'eBay' : 'Amazon'); await save({ ...got, state: 'new' }); return; }
-      await save(got);
-      if (got.state === 'error' && finds.filter(x => x.state === 'error').length > 2) { S.trouble = 'Several pages could not be read, so it stopped. Check your connection and press Start again.'; return; }
-    }
+    let n = 0;
+    const lane = async at => { while (n < A_RUN && !S.halt && await lookAt(at)) n++; };
+    await Promise.all(Array.from({ length: Math.min(3, pages) }, (_, at) => lane(at)));
+  }
+  /** Looks up the next product. false: there is none, or it has to stop. */
+  async function lookAt(lane) {
+    const f = finds.filter(x => x.state === 'new' && !S.now.has(x.id)).sort((a, b) => a.at - b.at)[0];
+    if (!f) return false;
+    const say = text => { S.now.set(f.id, text); tell(S.now.size > 1 ? `Looking up ${S.now.size} products` : text); };
+    S.now.set(f.id, 'Starting'); draw();
+    const got = await FLRunner.look(f, { site: site(lane), photos: FLPhotos.compare, rules, tell: say, stopped: () => S.halt }).catch(err => { console.error(err); return { ...f, state: 'error', site: 'amazon' }; });
+    S.now.delete(f.id);
+    const kept = finds.find(x => x.id === f.id);
+    if (!got || !kept || kept.state === 'dropped') return true;   // stopped, or dropped while it was looked up
+    if (got.state === 'check') { robot(got.site === 'ebay' ? 'eBay' : 'Amazon'); await save({ ...got, state: 'new' }); return false; }
+    await save(got);
+    if (got.state === 'error' && finds.filter(x => x.state === 'error').length > 2) { S.trouble = 'Several pages could not be read, so it stopped. Check your connection and press Start again.'; S.halt = true; return false; }
+    return true;
   }
   async function begin() { for (const f of finds.filter(x => x.state === 'error')) await F.put({ ...f, state: 'new' }); await reload(); return start(); }
 
@@ -92,8 +99,8 @@
   const side = i => h('div', { class: 'side' }, photo(i), h('div', {}, h('a', { class: 'name', href: i.url, target: '_blank', title: i.title }, i.title), priceLine(i)));
   const sums = f => h('div', { class: 'num' }, h('div', { class: 'big ' + (f.state === 'thin' ? 'down' : 'up') }, money(f.profit)), h('div', { class: 'dim' }, `${f.margin.toFixed(1)}% margin`), h('div', { class: 'dim' }, `${money(f.cost)} cost with tax`), f.price > 0 && f.price !== M.total(f.ebay) && h('div', { class: 'dim' }, `at your price of ${money(f.price)}`), f.price > M.total(f.ebay) && h('div', { class: 'down', style: 'font-size:13px' }, 'Above the eBay listing'));
   function row(f) {
-    const busy = S.now === f.id;
-    return h('div', { class: 'find', id: 'f-' + f.id }, side(f.ebay), f.item ? side(f.item) : h('div', { class: 'dim' }, busy ? S.doing + '…' : f.state === 'new' ? 'Not looked up yet' : f.state === 'error' ? 'A page could not be read. Start tries again.' : f.why || ''),
+    const busy = S.now.has(f.id);
+    return h('div', { class: 'find', id: 'f-' + f.id }, side(f.ebay), f.item ? side(f.item) : h('div', { class: 'dim' }, busy ? S.now.get(f.id) + '…' : f.state === 'new' ? 'Not looked up yet' : f.state === 'error' ? 'A page could not be read. Start tries again.' : f.why || ''),
       f.item && f.profit !== undefined ? sums(f) : h('div', {}),
       h('div', { class: 'row' }, f.state === 'good' && h('span', { class: 'dim' }, f.sent ? 'In FlipLedger' : 'Not sent yet'), f.state === 'none' && f.options?.length && button(`See the closest ${f.options.length}`, () => save({ ...f, state: 'ask' })), f.state === 'none' && button('Try again', () => save({ ...f, state: 'new' })), button('Drop', () => save({ ...f, state: 'dropped' }), 'quiet', { disabled: busy, title: 'Take it off the list. It is not looked up again.' })),
       f.state === 'good' && !f.sent && h('div', { class: 'list-as' }, h('input', { type: 'text', maxLength: 80, value: f.name || F.titleFor(f.ebay, f.item), 'aria-label': 'Your title', title: 'Your title, 80 characters at most', onchange: e => save({ ...f, name: e.target.value.trim().slice(0, 80) }) }), h('input', { type: 'number', min: '0', step: 'any', value: f.price, 'aria-label': 'Your price', title: 'Your price', onchange: e => { const n = +e.target.value; e.target.blur(); save(F.settle({ ...f, own: n > 0 ? n : null }, rules)); } })));
@@ -122,10 +129,34 @@
     if (b) { ev.preventDefault(); b.click(); }
   });
 
+  // ── Titles by Chrome's own AI, where the computer has it ──
+  const untitled = () => finds.filter(f => f.state === 'good' && !f.sent && !f.ai);
+  function drawTitles() {
+    const n = untitled().length, box = el('titles');
+    box.hidden = ai === 'no' || tab !== 'good' || !(n || S.writing);
+    box.replaceChildren(S.writing ? h('span', { class: 'dim', role: 'status' }, S.writing) : button(`Write ${count(n, 'better title')}`, writeTitles, '', { id: 'write' }), h('span', { class: 'dim' }, ai === 'download' && !S.writing ? 'Uses the free AI inside Chrome. Chrome downloads it once, a few GB. Nothing leaves this computer.' : 'Free, on this computer.'));
+  }
+  async function writeTitles() {
+    if (S.writing) return;
+    const say = text => { S.writing = text; drawTitles(); };
+    say('Getting the AI ready…');
+    try {
+      const writer = await FLTitles.open(p => say(`Chrome is downloading its AI: ${p}%`)), list = untitled();
+      ai = 'ready';
+      for (const [i, f] of list.entries()) {
+        say(`Writing title ${i + 1} of ${list.length}…`);
+        const name = await writer.write(f.ebay, f.item), now = finds.find(x => x.id === f.id);
+        if (now && now.state === 'good' && !now.sent) await save({ ...now, ai: true, ...(name && now.name === f.name ? { name } : {}) });   // not over one you changed meanwhile
+      }
+      writer.close();
+    } catch (err) { console.error(err); S.trouble = 'Chrome could not start its AI, so the titles stay as they are.'; ai = 'no'; }
+    S.writing = ''; draw();
+  }
+
   const EMPTY = { good: 'Nothing yet. Write what to look for and press Start.', ask: 'No questions.', new: 'Nothing is waiting. Write a search above, or add products from an eBay page or from FlipLedger.', thin: 'Nothing here.', none: 'Nothing here.' };
   function draw() {
     if (el('list').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') { drawTop(); return drawQuestion(); }   // not while a title or price is being typed
-    drawTop(); drawQuestion();
+    drawTop(); drawQuestion(); drawTitles();
     el('tabs').replaceChildren(...Object.entries(TABS).filter(([id]) => id !== 'ask').map(([id, [name]]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === id), id: 't-' + id, onclick: () => { tab = id; draw(); } }, name, h('b', {}, String(inTab(id).length)))));
     const list = inTab(tab);
     el('list').replaceChildren(list.length ? h('div', { class: 'list' }, list.slice(0, 200).map(row)) : h('div', { class: 'list empty' }, EMPTY[tab]));
@@ -140,6 +171,7 @@
     for (const f of finds.filter(f => !f.sent && /good|ask|thin/.test(f.state))) { const again = F.settle(f, rules); if (again.state !== f.state || again.profit !== f.profit) await save(again); }
     draw();
   } }))));
+  el('rules').append(el('pages').closest('label')); el('pages').value = pages; el('pages').addEventListener('change', e => { pages = +e.target.value; chrome.storage.local.set({ pages }); });
   words.value = (await chrome.storage.local.get('words')).words || '';
   words.addEventListener('input', () => { keepWords(); drawTop(); });
   await reload();
@@ -147,4 +179,5 @@
   for (const f of finds.filter(f => !f.how && !f.sent && (/ask|none/.test(f.state) || /^chat history$/i.test(f.item?.title)))) await F.put({ id: f.id, uid: f.uid, at: f.at, row: f.row, own: f.own, ebay: f.ebay, state: 'new' });
   await reload();
   if (!inTab('good').length && inTab('new').length) { tab = 'new'; draw(); }
+  ai = await FLTitles.state(); drawTitles();
 })();

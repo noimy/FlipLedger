@@ -16,12 +16,17 @@ other way round), with the profit after eBay fees. What you save shows up on the
 1. **Find sellers.** Open a best seller on Amazon that is generic, not a big brand, and press **Search on eBay** at the bottom of the page.
    On eBay press **Add sellers**: that adds everyone who asks at least a tenth more than Amazon. Do this for a few products.
 2. **Scan them.** Press **Competitors**, then **Scan**. It reads what each seller sold in the last 30 days, one page for each.
-   **Count sales** reads eBay's sales history of each product: how many were bought in 30 days. Then ask for 3 or more.
+   **Count sales** reads eBay's sales history of each product: how many were bought in 30 days, and in all. Then ask for 3 or more.
 3. **Hunt.** **Send to the hunter**, open **Product hunter** and press **Start** once. For each product it reads the eBay listing, searches Amazon
    for its whole name, compares photos, names, sizes and barcodes, and works out the profit.
 4. **Price and title.** Set **Your markup %** to price from what Amazon asks ($12.99 and 80% is $23.99), or leave it at 0 to ask what the eBay
    listing asks. Each good product gets a title of its own that you can change, and so can its price.
 5. **FlipLedger.** Good ones go to the Research page by themselves while FlipLedger is open. There you make drafts of them on the List page.
+6. **Track.** **Tracker** follows the Amazon price and stock of what the hunter found and of what is live on eBay. Press **Check**, or let it look
+   once a day while the page is open. **Store Tools** in FlipLedger shows what sold out and can set those listings to 0.
+
+**Pages at once** (1 to 3) sets the speed of all three. **Write better titles** shows up in the hunter if your Chrome has its own AI (138 or newer,
+22 GB free, and a graphics card over 4 GB or 16 GB of memory). It is free and runs on your computer. A title with a word that is in neither name is not used.
 
 When the hunter isn't sure, it shows the closest products on Amazon next to the eBay one, always with the first two Amazon showed.
 Click the right one (or press its number), or **N** for none of these. The other products go on meanwhile. **No match** keeps the closest ones too.
@@ -62,7 +67,7 @@ from Amazon after the sale and sending it to your buyer.
 
 - On eBay and Amazon pages it reads the page to show its buttons. You can switch those off under *My list* in the panel. On other sites it sees only the title and link of
   the tab you click it on.
-- The scanner and the hunter open pages only after you press Scan, Count sales or Start. The panel by itself opens one Amazon search for an eBay product you open. For a list it does so when you press the button: at
+- The scanner and the hunter open pages only after you press Scan, Count sales or Start, the tracker after Check or once a day if you switch that on. The panel by itself opens one Amazon search for an eBay product you open. For a list it does so when you press the button: at
   most 10 at a time, a few seconds apart. If Amazon asks for a robot check, it stops and leaves that to you.
 - Amazon's and eBay's conditions do not allow automated reading of their pages, so use this on a small scale and at your own choice.
 - The list is kept in this browser. Nothing is sent anywhere except to FlipLedger, when you press Save.

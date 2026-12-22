@@ -32,6 +32,9 @@
   /** How many were bought in the last 30 days. sales: [{ day, n }] */
   const recent = (sales, today) => sales.filter(s => age(s.day, today) <= 30).reduce((n, s) => n + s.n, 0);
 
+  /** Everything eBay's history of it shows. */
+  const ever = sales => sales.reduce((n, s) => n + s.n, 0);
+
   /**
    * One list out of what all sellers sold. The same thing from several sellers is one line, with how many of them sold it:
    * copied titles are how one of them follows the other. show: { count, low, high, words, brands, sort }
@@ -52,7 +55,7 @@
       return price >= (show.low || 0) && price <= (show.high || Infinity) && words.every(w => title.includes(w)) && !(show.brands && F.risky(l.title));
     });
     const sold = l => l.count ?? 1, enough = l => sold(l) >= (show.count || 1);
-    const order = { sold: (a, b) => sold(b) - sold(a) || b.sellers.length - a.sellers.length || (a.soldOn < b.soldOn ? 1 : -1), sellers: (a, b) => b.sellers.length - a.sellers.length || sold(b) - sold(a), day: (a, b) => (a.soldOn < b.soldOn ? 1 : a.soldOn > b.soldOn ? -1 : 0), price: (a, b) => M.total(b) - M.total(a) }[show.sort] || (() => 0);
+    const order = { ever: (a, b) => (b.ever ?? sold(b)) - (a.ever ?? sold(a)), sold: (a, b) => sold(b) - sold(a) || b.sellers.length - a.sellers.length || (a.soldOn < b.soldOn ? 1 : -1), sellers: (a, b) => b.sellers.length - a.sellers.length || sold(b) - sold(a), day: (a, b) => (a.soldOn < b.soldOn ? 1 : a.soldOn > b.soldOn ? -1 : 0), price: (a, b) => M.total(b) - M.total(a) }[show.sort] || (() => 0);
     return { all: lines.size, uncounted: fits.filter(l => l.count === undefined), lines: fits.filter(enough).sort(order) };
   }
 
@@ -69,7 +72,8 @@
     return { added, total: have.size };
   }
   /** Writes how many were sold to every seller who has the item. */
-  async function setCount(id, count) { for (const s of await all()) if (s.items.some(i => i.id === id)) await put({ ...s, items: s.items.map(i => (i.id === id ? { ...i, count } : i)) }); }
+  let turn = Promise.resolve();   // one after the other: two products of one seller can be counted at the same time
+  const setCount = (id, count, ever) => (turn = turn.catch(() => {}).then(async () => { for (const s of await all()) if (s.items.some(i => i.id === id)) await put({ ...s, items: s.items.map(i => (i.id === id ? { ...i, count, ...(ever === undefined ? {} : { ever }) } : i)) }); }));
 
-  root.FLScan = { KEY, valid, sellersOn, soldLink, historyLink, kept, recent, together, all, put, remove, add, setCount };
+  root.FLScan = { KEY, valid, sellersOn, soldLink, historyLink, kept, recent, ever, together, all, put, remove, add, setCount };
 })(globalThis);
