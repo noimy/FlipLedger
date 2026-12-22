@@ -317,6 +317,19 @@ test('as shipped: live eBay prices are only shown, and never used to suggest a p
   assert.equal(db.research_items[0].data.beat, 30); assert.deepEqual(db.research_items[0].data.rivals, []);
 });
 
+test('a match for a product that was saved without a cost goes into that product', async () => {
+  const saved = { id: 'r1', title: 'Saved lamp', phrase: 'desk lamp', account_id: null, source: 'other', source_url: null, cost: null, shipping_cost: null, target_price: 25, note: 'my note', confidence: 'unsure', ebay_item_id: '110000000001', last_price: 31, data: {}, created_at: '2026-12-01', updated_at: '2026-12-01' };
+  const { app, db, press } = await openResearch({ rows: { research_items: [saved] } });
+  const send = async more => { app.run(`FLResearchPage.prefill(${JSON.stringify({ ...AMAZON, ebay: 'https://www.ebay.com/itm/110000000001', confidence: 'likely', ...more })})`); await app.settle(); };
+  await send();
+  assert.equal(app.el('rs-e-price').value, '25', 'your price stays'); assert.equal(app.el('rs-e-cost').value, '10'); assert.equal(app.el('rs-e-note').value, 'my note');
+  app.set({ 'rs-e-confidence': 'likely', 'rs-e-source': 'amazon' }); await press('save-edit');
+  assert.equal(db.research_items.length, 1);
+  assert.deepEqual([db.research_items[0].id, db.research_items[0].cost, db.research_items[0].target_price, db.research_items[0].note, db.research_items[0].source], ['r1', 10, 25, 'my note', 'amazon']);
+  await send({ cost: 7 }); app.set({ 'rs-e-confidence': 'likely', 'rs-e-source': 'amazon' }); await press('save-edit');
+  assert.equal(db.research_items.length, 2, 'one that has a cost already is never written over');
+});
+
 test('saving twice keeps one copy', async () => {
   const { app, db, saves, press } = await openResearch();
   app.run(`FLResearchPage.prefill(${JSON.stringify(AMAZON)})`);

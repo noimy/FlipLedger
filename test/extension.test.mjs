@@ -21,7 +21,7 @@ test('it may only see eBay and Amazon pages, and the tab it is clicked on', () =
   for (const f of ['page.js', 'match.js', 'clean.js', 'background.js']) assert.doesNotMatch(text(f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|\.click\(|eval\(/, f + ' loads nothing and clicks nothing');
   assert.equal(text('panel.js').match(/fetch\(/g).length, 1, 'only the pictures that are compared');
   for (const f of ['page.js', 'panel.js']) assert.doesNotMatch(text(f), /(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write|eval\(/, f + ' never turns text from a page into HTML');
-  assert.doesNotMatch(text('panel.js') + text('background.js'), /setInterval|chrome\.alarms/, 'nothing goes on by itself');
+  assert.doesNotMatch(text('panel.js') + text('background.js'), /setInterval|chrome\.alarms/, 'no timers: a search starts from a click or from a product you open');
   assert.doesNotMatch(text('panel.html'), /https?:\/\/|<script>|\son\w+=/, 'nothing loaded from elsewhere, no inline scripts (Chrome blocks them)');
   for (const [size, icon] of Object.entries(m.icons)) {
     const png = fs.readFileSync(file(icon));
@@ -78,6 +78,13 @@ test('searches go to the other site, sellers to eBay, and nowhere else', () => {
   assert.equal(links({ site: 'ebay', title: 'Mug' }).length, 1);
   assert.equal(M.sellerLink('a&b', true), 'https://www.ebay.com/sch/i.html?_ssn=a%26b&LH_Sold=1&LH_Complete=1');
   assert.deepEqual([M.sellerLink('str/lampoutlet'), M.sellerLink('str/lampoutlet', true)], ['https://www.ebay.com/str/lampoutlet', '']);
+});
+test('the one picked by itself: the best match, or a cheaper one that fits as well', () => {
+  const x = (id, price, level, score, shipping = 0) => ({ item: { id, price, shipping }, match: { level, score } });
+  const pick = (...list) => M.best(list)?.item.id ?? null;
+  assert.equal(pick(x('a', 20, 'likely', 90), x('b', 15, 'likely', 87), x('c', 5, 'likely', 70), x('d', 1, 'unsure', 60)), 'b');
+  assert.equal(pick(x('a', 20, 'likely', 90), x('b', 15, 'likely', 90, 9)), 'a', 'shipping counts');
+  assert.equal(pick(x('a', null, 'exact', 99), x('b', 9, 'unsure', 50)), 'b'); assert.equal(pick(x('a', 9, 'different', 20)), null); assert.equal(pick(), null);
 });
 test('demand: counts only real matches, by day, and says what was left out', () => {
   const sold = (price, soldOn, seller, more) => ({ price, shipping: 0, soldOn, seller, ...more });

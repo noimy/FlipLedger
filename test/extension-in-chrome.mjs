@@ -54,6 +54,7 @@ const PAGES = {
   'www.ebay.com/str/lampoutlet': `<title>Lamp Outlet | eBay Stores</title><main><div class="srp"><ul>
     <li class="s-item"><div class="s-item__image"><a href="https://www.ebay.com/itm/Old-Layout-Lamp/110000000001?hash=x"><img src="https://i.ebayimg.com/images/g/lamp/s-l225.png"></a></div><div class="s-item__info"><a class="s-item__link" href="https://www.ebay.com/itm/110000000001"><h3 class="s-item__title"><span class="LIGHT_HIGHLIGHT">New Listing</span>${TITLE}</h3></a><span class="s-item__price">$39.99</span><span class="s-item__shipping">Free shipping</span></div></li>
     <li class="s-item"><div class="s-item__info"><a class="s-item__link" href="https://www.ebay.com/itm/110000000004"><h3 class="s-item__title">Floor Lamp 60 in Black</h3></a><span class="s-item__price">$59.00</span><span class="s-item__shipping">+$12.00 shipping</span></div></li></ul></div></main>`,
+  'www.ebay.com/itm/110000000005': '<title>Garden Hose | eBay</title><main><h1>Garden Hose Expandable 50 ft Green</h1><div class="x-price-primary">US $20.00</div></main>', 'www.ebay.com/itm/110000000006': '<title>Hose Reel | eBay</title><main><h1>Hose Reel Wall Mount</h1><div class="x-price-primary">US $30.00</div></main>',
   'www.ebay.com/itm/110000000001': `<title>${TITLE} | eBay</title><script type="application/ld+json">{"@type":"Product","name":"x","gtin13":"0712345678904","offers":{"price":"39.99"}}</script><main id="mainContent">
     <div class="ux-image-carousel"><img src="https://i.ebayimg.com/images/g/lamp/s-l1600.png"></div><h1 class="x-item-title__mainTitle"><span>${TITLE}</span></h1><div class="x-sellercard-atf"><a href="https://www.ebay.com/str/lampoutlet?_trksid=1">Lamp Outlet</a><a href="https://www.ebay.com/sch/i.html?_ssn=lamp_outlet&store_name=lampoutlet">Seller's other items</a></div>
     <div class="x-price-primary"><span>US $39.99</span></div><div><span>More than 10 available</span><span>1,204 sold</span></div><div class="ux-labels-values ux-labels-values--shipping"><div class="ux-labels-values__labels">Shipping:</div><div class="ux-labels-values__values">Free Standard Shipping. See details</div></div>
@@ -112,12 +113,13 @@ async function run(session, expression, more = {}) {
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
   return r.result.value;
 }
-async function until(what, check) { for (let i = 0; i < 100; i++) { const v = await check().catch(() => null); if (v) return v; await sleep(100); } throw new Error('Never happened: ' + what); }
+async function until(what, check) { for (let i = 0; i < 250; i++) { const v = await check().catch(() => null); if (v) return v; await sleep(100); } throw new Error('Never happened: ' + what); }
 
 let checks = 0;
 const step = name => { checks++; console.log('✔ ' + name); };
 try {
   await send('Target.setDiscoverTargets', { discover: true });
+  await send('Fetch.enable', { patterns: [{ urlPattern: 'http*' }] });   // for the whole browser: a tab opened behind the page starts loading before it can be asked
   await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
   const { id } = await send('Extensions.loadUnpacked', { path: EXTENSION });
   const front = await until('a first tab', async () => [...targets.values()].find(t => t.type === 'page'));
@@ -154,6 +156,14 @@ try {
   assert.match(t, /<img src=x onerror=/); assert.equal(await P('window.hacked'), undefined);
   await shot('1-ebay-list'); step('eBay search: titles, prices, shipping and sold counts, and a nasty title stays text');
 
+  await press('Find the first 3 on Amazon');
+  assert.match(await see('the line', /2 waiting/), /Searching Amazon/);
+  await until('all three', async () => /^Not sure\s+on Amazon/.test(await P(`document.getElementById('auto-110000000003').innerText`)));
+  assert.equal(await active(), 'https://www.ebay.com/sch/i.html?_nkw=desk+lamp', 'your page stays in front'); assert.equal(await P(`chrome.tabs.query({}).then(t => t.filter(x => /amazon/.test(x.url)).length)`), 0, 'its tabs are closed');
+  assert.match(await P(`document.getElementById('auto-110000000001').innerText`), /^Likely match\s+on Amazon[^]*BW-2040[^]*\$17\.49 free shipping[^]*\$1\d\.\d\d profit if you sell for \$39\.99/);
+  assert.match(await P(`document.getElementById('auto-110000000002').innerText`), /Ceramic Coffee Mug[^]*Delivery cost not shown/);
+  assert.match(await text(), /All looked up/); await shot('7-found'); step('Amazon is searched behind the page, one product after the other, with the best match and the profit');
+
   await visit('https://www.ebay.com/sch/sold?_nkw=desk+lamp&LH_Sold=1'); t = await see('the sold results', /sold listing/);
   assert.equal(await P(`document.querySelectorAll('#main .item').length`), 4, 'no notification and nothing from the row below'); assert.doesNotMatch(t, /Goose|Your offer/);
   const days = [...'2026-12-20,2026-12-02,2026-01-05'.split(',')].filter(d => (Date.parse(new Date().toLocaleDateString('en-CA')) - Date.parse(d)) / 864e5 <= 30).length;
@@ -162,7 +172,7 @@ try {
   await shot('6-sold'); step('sold results: how many, when and for how much, without the ones eBay adds');
   await visit('https://www.ebay.com/sch/i.html?_nkw=desk+lamp'); await see('the eBay results again', /Coffee Mug/);
 
-  await press('Find on Amazon');
+  await press('Open Amazon');
   await until('Amazon opens', async () => (await active()).startsWith('https://www.amazon.com/s?k=Brightwell%20BW-2040%20LED%20Desk%20Lamp'));
   t = await see('the picture comparison', /Same picture/);
   const order = await P(`[...document.querySelectorAll('#main .badge')].map(b => b.textContent)`);
@@ -195,12 +205,13 @@ try {
   await P(`chrome.storage.local.set({ x: 1 })`);
   await visit('https://www.ebay.com/itm/110000000001'); t = await see('the eBay product', /Barcode/);
   assert.match(t, /Brand: Brightwell · Barcode: 0712345678904/); assert.match(t, /\$39\.99 free shipping · 1,204 sold · More than 10 available/); assert.match(t, /Seller: lamp_outlet/, 'the username, not the name of the shop'); assert.doesNotMatch(t, /Does Not Apply/i);
+  assert.match(await P(`document.getElementById('auto-110000000001').innerText`), /Likely match/, 'found before, so not searched again');
   await shot('5-ebay-item'); await press('By barcode'); await until('a search by barcode', async () => (await active()) === 'https://www.amazon.com/s?k=0712345678904'); await see('its results', /Looking for this eBay item/);
   await visit('https://www.amazon.com/dp/B0TESTLMP1'); t = await see('the barcode match', /Same barcode/); assert.match(t, /Exact match/);
   step('an eBay product page: barcode, brand, seller, stock, and a match by barcode');
 
   await visit('https://www.ebay.com/str/lampoutlet'); t = await see('the shop', /Floor Lamp/);
-  assert.match(t, /Shop: lampoutlet/); assert.doesNotMatch(t, /What they sold/); assert.match(t, /\$59\.00 \+ \$12\.00 shipping/); assert.equal(await P(`document.querySelectorAll('#main .item').length`), 2);
+  assert.match(t, /Shop: lampoutlet/); assert.doesNotMatch(t, /What they sold/); assert.match(t, /\$59\.00 \+ \$12\.00 shipping/); assert.equal(await P(`document.querySelectorAll('#main .card.item').length`), 2); assert.match(t, /Find the next 1 on Amazon/, 'the lamp was looked up before');
   await P(`document.querySelectorAll('#main input[type=checkbox]').forEach(c => c.click())`); await press('Go through the ticked ones');
   await see('the first of two', /Next item \(1 left\)/); await press('Next item'); await until('the second', async () => /Floor%20Lamp/.test(await active()));
   await see('the second one, looked for', /Looking for this eBay item[^]*Floor Lamp 60 in Black[^]*Compare/);
@@ -209,6 +220,14 @@ try {
   await press('Stop'); await visit('https://www.amazon.com/dp/B0TESTLMP1'); await see('the Amazon product', /Model: BW-2040/); await press('Find on eBay');
   await until('eBay opens', async () => (await active()).startsWith('https://www.ebay.com/sch/i.html?_nkw=LED%20Desk%20Lamp')); t = await see('eBay sellers of it', /Likely match|Exact match/); step('the other way round: from Amazon to who sells it on eBay');
 
+  await press('Stop'); await visit('https://www.ebay.com/itm/110000000005'); await see('a product opened by you is looked up by itself', /Nothing like it on the first page/);
+  await P(`document.getElementById('by-itself').click()`); assert.equal(await P(`chrome.storage.local.get().then(x => JSON.stringify(x).includes('"byItself":false'))`), true, 'the switch is remembered'); await visit('https://www.ebay.com/itm/110000000006'); await see('the next one', /Open Amazon/); await sleep(800);
+  assert.equal(await P(`document.getElementById('auto-110000000006').innerText`), ''); step('an eBay product is looked up when you open it, unless you switch that off');
+
+  const shop = PAGES['www.amazon.com/s']; PAGES['www.amazon.com/s'] = PAGES['www.amazon.com/robot'];
+  await visit('https://www.ebay.com/str/lampoutlet'); await see('the shop again', /Floor Lamp/); const before = asked.filter(a => a === 'www.amazon.com/s').length;
+  await P(`document.querySelectorAll('#main input[type=checkbox]').forEach(c => { if (!c.checked) c.click(); })`); await press('Find the ticked 2 on Amazon'); await until('the robot check comes to the front', async () => (await active()).startsWith('https://www.amazon.com/s')); await sleep(3500);
+  assert.equal(asked.filter(a => a === 'www.amazon.com/s').length, before + 1, 'the rest is not tried'); PAGES['www.amazon.com/s'] = shop; step('a robot check stops the search and is shown to you');
   await visit('https://www.amazon.com/robot'); await see('the robot check', /Answer it on the page yourself/); step('a robot check is left to you');
   await visit('https://www.acme-supplies.test/p/1'); await see('another shop', /click the FlipLedger button/); step('other shops: nothing is read without a click');
 
@@ -216,8 +235,8 @@ try {
   const hosts = new Set(asked.map(a => a.split('/')[0]));
   assert.deepEqual([...hosts].sort(), ['flipledger-seven.vercel.app', 'i.ebayimg.com', 'm.media-amazon.com', 'www.acme-supplies.test', 'www.amazon.com', 'www.ebay.com']);
   const E = 'www.ebay.com/', A = 'www.amazon.com/', visits = asked.filter(a => (a.startsWith(E) || a.startsWith(A)) && !a.endsWith('/favicon.ico'));
-  assert.deepEqual(visits, [E + 'sch/i.html', E + 'sch/sold', E + 'sch/i.html', A + 's', A + 'dp/B0TESTLMP1', E + 'itm/110000000001', A + 's', A + 'dp/B0TESTLMP1', E + 'str/lampoutlet', A + 's', A + 's', A + 'dp/B0TESTLMP1', E + 'sch/i.html', A + 'robot'], 'one page for each click, and nothing by itself');
-  step('it only opened the pages that were clicked');
+  assert.deepEqual(visits, [E + 'sch/i.html', A + 's', A + 's', A + 's', E + 'sch/sold', E + 'sch/i.html', A + 's', A + 'dp/B0TESTLMP1', E + 'itm/110000000001', A + 's', A + 'dp/B0TESTLMP1', E + 'str/lampoutlet', A + 's', A + 's', A + 'dp/B0TESTLMP1', E + 'sch/i.html', E + 'itm/110000000005', A + 's', E + 'itm/110000000006', E + 'str/lampoutlet', A + 's', A + 'robot'], 'one search for each product, and nothing else');
+  step('it only opened the pages that were asked for');
   console.log(`\n${checks} checks passed in Chrome`);
 } catch (err) {
   console.error('\n✖ ' + (err.stack || err)); if (problems.length) console.error('In the panel:', problems); console.error('Last pages:', asked.slice(-6)); process.exitCode = 1;
